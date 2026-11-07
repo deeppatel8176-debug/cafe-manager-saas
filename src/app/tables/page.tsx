@@ -23,9 +23,11 @@ import { useCafeStore } from '@/lib/store/cafe-store';
 import { TableStatus, CafeTable } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { TableQrModal } from '@/components/tables/table-qr-modal';
+import { TableQrGenerator } from '@/components/tables/table-qr-generator';
 
 export default function TablesPage() {
   const { tables, orders, addTable, updateTable, setTableStatus, settings } = useCafeStore();
+  const [activeView, setActiveView] = useState<'map' | 'qr'>('map');
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedQrTable, setSelectedQrTable] = useState<CafeTable | null>(null);
@@ -72,7 +74,21 @@ export default function TablesPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setActiveView(activeView === 'qr' ? 'map' : 'qr')}
+            className={
+              activeView === 'qr'
+                ? 'bg-amber-600 text-white border-amber-600'
+                : 'border-amber-300 text-amber-900 hover:bg-amber-50'
+            }
+          >
+            <QrCode className="w-4 h-4 mr-1.5 text-amber-700" />
+            {activeView === 'qr' ? 'View Seating Map' : 'QR Standee Generator'}
+          </Button>
+
           <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
             <Plus className="w-4 h-4 mr-1.5" />
             Add New Table
@@ -80,119 +96,156 @@ export default function TablesPage() {
         </div>
       </div>
 
-      {/* Section Filter Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1">
+      {/* Main Mode Tabs */}
+      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">
         <button
-          onClick={() => setSelectedSection('all')}
-          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-            selectedSection === 'all'
+          onClick={() => setActiveView('map')}
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
+            activeView === 'map'
               ? 'bg-amber-600 text-white shadow-sm'
-              : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
           }`}
         >
-          All Floor Sections ({tables.length})
+          <Grid className="w-4 h-4" />
+          Seating Map & Live Tables ({tables.length})
         </button>
-        {sections.map((sec) => (
-          <button
-            key={sec}
-            onClick={() => setSelectedSection(sec)}
-            className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
-              selectedSection === sec
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
-            }`}
-          >
-            {sec}
-          </button>
-        ))}
+
+        <button
+          onClick={() => setActiveView('qr')}
+          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
+            activeView === 'qr'
+              ? 'bg-amber-600 text-white shadow-sm'
+              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+          }`}
+        >
+          <QrCode className="w-4 h-4" />
+          Table QR Standee Generator
+        </button>
       </div>
 
-      {/* Visual Table Grid */}
-      {tables.length === 0 ? (
-        <div className="py-16 text-center border-2 border-dashed border-zinc-200 rounded-2xl bg-white space-y-3">
-          <Utensils className="w-12 h-12 text-zinc-300 mx-auto" />
-          <h3 className="text-base font-bold text-zinc-800">No Cafe Tables Configured</h3>
-          <p className="text-xs text-zinc-500 max-w-sm mx-auto">
-            Set up your restaurant or cafe seating by clicking &quot;Add New Table&quot; above.
-          </p>
-          <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2">
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add First Table
-          </Button>
-        </div>
-      ) : (
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
-          {filteredTables.map((tbl) => {
-            const style = statusStyles[tbl.status];
-            const activeOrder = tbl.current_order_id
-              ? orders.find((o) => o.id === tbl.current_order_id)
-              : undefined;
+      {/* VIEW 1: DEDICATED QR CODE GENERATOR HUB */}
+      {activeView === 'qr' && settings && (
+        <TableQrGenerator tables={tables} settings={settings} />
+      )}
 
-            return (
-              <div
-                key={tbl.id}
-                className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-sm transition-all hover:shadow-md ${style.border}`}
+      {/* VIEW 2: VISUAL SEATING & LIVE TABLE MAP */}
+      {activeView === 'map' && (
+        <>
+          {/* Section Filter Pills */}
+          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+            <button
+              onClick={() => setSelectedSection('all')}
+              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                selectedSection === 'all'
+                  ? 'bg-amber-600 text-white shadow-sm'
+                  : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+              }`}
+            >
+              All Floor Sections ({tables.length})
+            </button>
+            {sections.map((sec) => (
+              <button
+                key={sec}
+                onClick={() => setSelectedSection(sec)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+                  selectedSection === sec
+                    ? 'bg-amber-600 text-white shadow-sm'
+                    : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
+                }`}
               >
-                <div>
-                  <div className="flex items-center justify-between mb-2">
-                    <span className="font-mono font-black text-lg text-zinc-900">
-                      {tbl.table_number}
-                    </span>
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        onClick={() => setSelectedQrTable(tbl)}
-                        className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
-                        title="View / Print Table QR Code"
-                      >
-                        <QrCode className="w-3.5 h-3.5" />
-                      </button>
-                      <span
-                        className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
-                      >
-                        {tbl.status}
-                      </span>
-                    </div>
-                  </div>
+                {sec}
+              </button>
+            ))}
+          </div>
 
-                  <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-3">
-                    <Users className="w-3.5 h-3.5" />
-                    <span>{tbl.capacity} Seats ({tbl.section_name})</span>
-                  </div>
+          {/* Visual Table Grid */}
+          {tables.length === 0 ? (
+            <div className="py-16 text-center border-2 border-dashed border-zinc-200 rounded-2xl bg-white space-y-3">
+              <Utensils className="w-12 h-12 text-zinc-300 mx-auto" />
+              <h3 className="text-base font-bold text-zinc-800">No Cafe Tables Configured</h3>
+              <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+                Set up your restaurant or cafe seating by clicking &quot;Add New Table&quot; above.
+              </p>
+              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2">
+                <Plus className="w-4 h-4 mr-1.5" />
+                Add First Table
+              </Button>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+              {filteredTables.map((tbl) => {
+                const style = statusStyles[tbl.status];
+                const activeOrder = tbl.current_order_id
+                  ? orders.find((o) => o.id === tbl.current_order_id)
+                  : undefined;
 
-                  {activeOrder ? (
-                    <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
-                      <div className="flex justify-between font-bold text-zinc-900">
-                        <span>{activeOrder.order_number}</span>
-                        <span>{formatCurrency(activeOrder.total_amount)}</span>
-                      </div>
-                      <p className="text-[11px] text-zinc-500">
-                        {activeOrder.items.length} items • Status: {activeOrder.order_status}
-                      </p>
-                    </div>
-                  ) : (
-                    <div className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-xs text-zinc-400 text-center">
-                      No active bill
-                    </div>
-                  )}
-                </div>
-
-                {/* Status Action Switcher */}
-                <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-1">
-                  <select
-                    value={tbl.status}
-                    onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
-                    className="text-xs bg-zinc-50 border border-zinc-200 rounded px-2 py-1 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer w-full"
+                return (
+                  <div
+                    key={tbl.id}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-sm transition-all hover:shadow-md ${style.border}`}
                   >
-                    <option value="available">Mark Available</option>
-                    <option value="occupied">Mark Occupied</option>
-                    <option value="reserved">Mark Reserved</option>
-                    <option value="cleaning">Mark Cleaning</option>
-                  </select>
-                </div>
-              </div>
-            );
-          })}
-        </div>
+                    <div>
+                      <div className="flex items-center justify-between mb-2">
+                        <span className="font-mono font-black text-lg text-zinc-900">
+                          {tbl.table_number}
+                        </span>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            onClick={() => setSelectedQrTable(tbl)}
+                            className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
+                            title="View / Print Table QR Code"
+                          >
+                            <QrCode className="w-3.5 h-3.5" />
+                          </button>
+                          <span
+                            className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
+                          >
+                            {tbl.status}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-3">
+                        <Users className="w-3.5 h-3.5" />
+                        <span>{tbl.capacity} Seats ({tbl.section_name})</span>
+                      </div>
+
+                      {activeOrder ? (
+                        <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
+                          <div className="flex justify-between font-bold text-zinc-900">
+                            <span>{activeOrder.order_number}</span>
+                            <span>{formatCurrency(activeOrder.total_amount)}</span>
+                          </div>
+                          <p className="text-[11px] text-zinc-500">
+                            {activeOrder.items.length} items • Status: {activeOrder.order_status}
+                          </p>
+                        </div>
+                      ) : (
+                        <div className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-xs text-zinc-400 text-center">
+                          No active bill
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Status Action Switcher */}
+                    <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-1">
+                      <select
+                        value={tbl.status}
+                        onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
+                        className="text-xs bg-zinc-50 border border-zinc-200 rounded px-2 py-1 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer w-full"
+                      >
+                        <option value="available">Mark Available</option>
+                        <option value="occupied">Mark Occupied</option>
+                        <option value="reserved">Mark Reserved</option>
+                        <option value="cleaning">Mark Cleaning</option>
+                      </select>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </>
       )}
 
       {/* Add Table Modal */}
