@@ -29,6 +29,16 @@ export function Sidebar() {
   const { currentProfile, switchUser } = useAuthStore();
   const { settings, orders, inventory } = useCafeStore();
 
+  // Hide staff sidebar on customer-facing pages (QR menu, invoices)
+  if (
+    pathname?.startsWith('/invoice') ||
+    pathname?.startsWith('/t/') ||
+    pathname === '/t' ||
+    pathname?.startsWith('/m/')
+  ) {
+    return null;
+  }
+
   const preparingCount = orders.filter((o) => o.order_status === 'preparing' || o.order_status === 'confirmed').length;
   const lowStockCount = inventory.filter((i) => i.current_stock <= i.min_stock_alert).length;
 

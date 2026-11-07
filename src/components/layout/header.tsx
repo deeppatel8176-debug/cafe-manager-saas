@@ -68,6 +68,16 @@ export function Header() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
+  // Hide staff header on customer-facing pages (QR menu, invoices)
+  if (
+    pathname?.startsWith('/invoice') ||
+    pathname?.startsWith('/t/') ||
+    pathname === '/t' ||
+    pathname?.startsWith('/m/')
+  ) {
+    return null;
+  }
+
   return (
     <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30 select-none">
       {/* Left: Quick Actions */}

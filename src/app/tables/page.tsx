@@ -13,6 +13,7 @@ import {
   X,
   Coffee,
   ArrowRightLeft,
+  QrCode,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -21,11 +22,13 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/com
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { TableStatus, CafeTable } from '@/types';
 import { formatCurrency } from '@/lib/utils';
+import { TableQrModal } from '@/components/tables/table-qr-modal';
 
 export default function TablesPage() {
-  const { tables, orders, addTable, updateTable, setTableStatus } = useCafeStore();
+  const { tables, orders, addTable, updateTable, setTableStatus, settings } = useCafeStore();
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
+  const [selectedQrTable, setSelectedQrTable] = useState<CafeTable | null>(null);
   const [newTableNum, setNewTableNum] = useState('');
   const [newTableCapacity, setNewTableCapacity] = useState(4);
   const [newTableSection, setNewTableSection] = useState('Indoor AC Hall');
@@ -135,11 +138,20 @@ export default function TablesPage() {
                     <span className="font-mono font-black text-lg text-zinc-900">
                       {tbl.table_number}
                     </span>
-                    <span
-                      className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
-                    >
-                      {tbl.status}
-                    </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        onClick={() => setSelectedQrTable(tbl)}
+                        className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
+                        title="View / Print Table QR Code"
+                      >
+                        <QrCode className="w-3.5 h-3.5" />
+                      </button>
+                      <span
+                        className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
+                      >
+                        {tbl.status}
+                      </span>
+                    </div>
                   </div>
 
                   <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-3">
@@ -255,6 +267,16 @@ export default function TablesPage() {
             </div>
           </form>
         </div>
+      )}
+
+      {/* Table QR Standee Modal */}
+      {selectedQrTable && settings && (
+        <TableQrModal
+          table={selectedQrTable}
+          settings={settings}
+          isOpen={!!selectedQrTable}
+          onClose={() => setSelectedQrTable(null)}
+        />
       )}
     </div>
   );
