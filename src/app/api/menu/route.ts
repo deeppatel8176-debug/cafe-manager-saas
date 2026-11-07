@@ -17,7 +17,7 @@ export async function GET() {
     if (error) {
       return NextResponse.json({ error: error.message }, { status: 400 });
     }
-    return NextResponse.json({ menuItems: data || [] });
+    return NextResponse.json({ menuItems: data || [], menu_items: data || [] });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }

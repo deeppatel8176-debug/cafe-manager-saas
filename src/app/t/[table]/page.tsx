@@ -94,14 +94,15 @@ export default function CustomerTableMenuPage() {
       try {
         const [catRes, menuRes, tblRes, setRes] = await Promise.all([
           fetch('/api/categories').then((r) => r.json()).catch(() => ({ categories: [] })),
-          fetch('/api/menu').then((r) => r.json()).catch(() => ({ menu_items: [] })),
+          fetch('/api/menu').then((r) => r.json()).catch(() => ({ menuItems: [], menu_items: [] })),
           fetch('/api/tables').then((r) => r.json()).catch(() => ({ tables: [] })),
           fetch('/api/settings').then((r) => r.json()).catch(() => ({ settings: null })),
         ]);
 
         const loadedCats: Category[] = catRes.categories || [];
-        const loadedItems: MenuItem[] = (menuRes.menu_items || []).filter(
-          (i: MenuItem) => i.is_available !== false
+        const rawItems: MenuItem[] = menuRes.menuItems || menuRes.menu_items || menuRes.items || [];
+        const loadedItems: MenuItem[] = rawItems.filter(
+          (i: MenuItem) => i && i.is_available !== false
         );
         const loadedTables: CafeTable[] = tblRes.tables || [];
 

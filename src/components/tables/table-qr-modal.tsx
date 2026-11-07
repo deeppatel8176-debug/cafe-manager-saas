@@ -287,3 +287,4 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
     </div>
   );
 }
+
