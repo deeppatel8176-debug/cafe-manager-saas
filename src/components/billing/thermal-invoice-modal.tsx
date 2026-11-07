@@ -255,10 +255,10 @@ export function ThermalInvoiceModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95 max-h-[94vh]">
         {/* Left Side: Payment Settlement Controls */}
-        <div className="p-6 bg-zinc-50 flex flex-col justify-between border-r border-zinc-200">
+        <div className="p-4 sm:p-6 bg-zinc-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 overflow-y-auto max-h-[480px] md:max-h-none">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
               <h2 className="text-base font-bold text-zinc-900">Order Payment Settlement</h2>

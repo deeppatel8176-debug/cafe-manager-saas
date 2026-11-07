@@ -46,15 +46,15 @@ export default function KitchenPage() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 select-none">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
         <div className="flex items-center gap-3">
-          <div className="h-10 w-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-600/20">
+          <div className="h-10 w-10 rounded-xl bg-orange-600 text-white flex items-center justify-center shadow-md shadow-orange-600/20 shrink-0">
             <ChefHat className="h-6 w-6" />
           </div>
           <div>
-            <h1 className="text-2xl font-bold tracking-tight text-zinc-900">
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
               Kitchen Display System (KDS)
             </h1>
             <p className="text-xs text-zinc-500">
@@ -64,7 +64,7 @@ export default function KitchenPage() {
         </div>
 
         {/* Status Filters & Audio Chime Toggle */}
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             onClick={() => setSoundEnabled(!soundEnabled)}
             className={`p-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors ${
@@ -77,7 +77,7 @@ export default function KitchenPage() {
             <span>{soundEnabled ? 'Chime Active' : 'Muted'}</span>
           </button>
 
-          <div className="flex items-center bg-white border border-zinc-200 p-1 rounded-xl shadow-sm text-xs">
+          <div className="flex items-center bg-white border border-zinc-200 p-1 rounded-xl shadow-sm text-xs overflow-x-auto">
             {(
               [
                 { key: 'preparing', label: 'Preparing / In Progress' },

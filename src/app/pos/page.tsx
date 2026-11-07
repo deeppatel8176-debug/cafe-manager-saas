@@ -53,6 +53,8 @@ export default function PosPage() {
 
   // Right dock tab: 'cart' vs 'pending_bills'
   const [rightDockTab, setRightDockTab] = useState<'cart' | 'pending_bills'>('cart');
+  // Mobile responsive view switcher: 'menu' | 'cart' | 'bills'
+  const [mobilePosView, setMobilePosView] = useState<'menu' | 'cart' | 'bills'>('menu');
 
   // Modals
   const [showTableModal, setShowTableModal] = useState(false);
@@ -86,6 +88,7 @@ export default function PosPage() {
     if (table) cart.setSelectedTable(table);
     if (customer) cart.setSelectedCustomer(customer);
     setRightDockTab('cart');
+    setMobilePosView('menu');
   };
 
   // Filtered menu items
@@ -222,11 +225,51 @@ export default function PosPage() {
   };
 
   return (
-    <div className="flex h-[calc(100vh-4rem)] overflow-hidden select-none">
+    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] overflow-hidden select-none relative">
+      {/* Mobile Top View Switcher (Visible on screens < lg) */}
+      <div className="lg:hidden flex bg-amber-100/70 border-b border-amber-200 p-1.5 gap-1 shrink-0">
+        <button
+          onClick={() => setMobilePosView('menu')}
+          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+            mobilePosView === 'menu'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'text-zinc-700 hover:bg-white/50'
+          }`}
+        >
+          ☕ Menu ({filteredItems.length})
+        </button>
+        <button
+          onClick={() => {
+            setRightDockTab('cart');
+            setMobilePosView('cart');
+          }}
+          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
+            mobilePosView === 'cart'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'text-zinc-700 hover:bg-white/50'
+          }`}
+        >
+          🛒 Cart {cart.items.length > 0 && `(${cart.items.length})`}
+        </button>
+        <button
+          onClick={() => {
+            setRightDockTab('pending_bills');
+            setMobilePosView('bills');
+          }}
+          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
+            mobilePosView === 'bills'
+              ? 'bg-amber-600 text-white shadow-xs'
+              : 'text-zinc-700 hover:bg-white/50'
+          }`}
+        >
+          ⚡ Bills {pendingOrders.length > 0 && `(${pendingOrders.length})`}
+        </button>
+      </div>
+
       {/* =========================================================================
           LEFT SECTION: MENU CATALOG & SEARCH
       ========================================================================= */}
-      <div className="flex-1 flex flex-col border-r border-amber-200/60 bg-[#FDFBF7] overflow-hidden">
+      <div className={`flex-1 flex flex-col border-r border-amber-200/60 bg-[#FDFBF7] overflow-hidden ${mobilePosView !== 'menu' ? 'hidden lg:flex' : 'flex'}`}>
         {/* Top Filter Bar */}
         <div className="p-4 bg-white border-b border-amber-100 flex items-center justify-between gap-4">
           {/* Search Box */}
@@ -414,12 +457,50 @@ export default function PosPage() {
             </div>
           )}
         </div>
+
+        {/* Floating Bottom Cart Bar for Mobile */}
+        {cart.items.length > 0 && mobilePosView === 'menu' && (
+          <div className="lg:hidden fixed bottom-16 left-0 right-0 z-30 p-3 pointer-events-none">
+            <button
+              onClick={() => {
+                setRightDockTab('cart');
+                setMobilePosView('cart');
+              }}
+              className="pointer-events-auto w-full bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-xl p-3 shadow-2xl flex items-center justify-between border border-amber-500/50 active:scale-98 transition-all"
+            >
+              <div className="flex items-center gap-2.5">
+                <span className="w-6 h-6 rounded-lg bg-white/25 flex items-center justify-center font-bold text-xs font-mono">
+                  {cart.items.length}
+                </span>
+                <span className="text-xs font-bold truncate max-w-[150px]">
+                  {cart.selectedTable ? `Table ${cart.selectedTable.table_number}` : 'Current Cart'}
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5 text-xs font-black font-mono">
+                <span>{formatCurrency(totals.totalAmount)}</span>
+                <span className="bg-white/20 px-2 py-0.5 rounded-lg font-bold font-sans">Checkout →</span>
+              </div>
+            </button>
+          </div>
+        )}
       </div>
 
       {/* =========================================================================
           RIGHT SECTION: SHOPPING CART & RUNNING BILLS DOCK
       ========================================================================= */}
-      <div className="w-96 flex-shrink-0 bg-white flex flex-col h-full border-l border-amber-200/80 shadow-lg">
+      <div className={`w-full lg:w-96 flex-shrink-0 bg-white flex flex-col h-full border-l border-amber-200/80 shadow-lg ${mobilePosView === 'menu' ? 'hidden lg:flex' : 'flex'}`}>
+        {/* Mobile Back to Menu Header Button */}
+        <div className="lg:hidden p-2.5 bg-amber-50/90 border-b border-amber-200 flex items-center justify-between">
+          <button
+            onClick={() => setMobilePosView('menu')}
+            className="flex items-center gap-1.5 text-xs font-bold text-amber-900 bg-white px-3 py-1.5 rounded-xl border border-amber-300 shadow-2xs active:scale-95 transition-all"
+          >
+            ← Back to Menu Catalog
+          </button>
+          <span className="text-xs font-bold text-zinc-600">
+            {rightDockTab === 'cart' ? 'Order Cart' : `Active Bills (${pendingOrders.length})`}
+          </span>
+        </div>
         {/* Right Section Header Tab Switcher */}
         <div className="flex border-b border-amber-200 bg-amber-50/80 p-1.5 gap-1.5">
           <button

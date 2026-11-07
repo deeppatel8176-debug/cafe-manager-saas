@@ -126,12 +126,12 @@ export default function InventoryPage() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 select-none">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
-            <Boxes className="w-6 h-6 text-amber-700" />
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900 flex items-center gap-2">
+            <Boxes className="w-5 h-5 sm:w-6 sm:h-6 text-amber-700" />
             Inventory & Ingredient Stock
           </h1>
           <p className="text-xs text-zinc-500 mt-0.5">
@@ -141,9 +141,9 @@ export default function InventoryPage() {
 
         <Button
           variant="primary"
-          size="md"
+          size="sm"
           onClick={() => setShowAddModal(true)}
-          className="shadow-md shadow-amber-600/20 font-bold text-xs"
+          className="shadow-md shadow-amber-600/20 font-bold text-xs w-full sm:w-auto"
         >
           <Plus className="w-4 h-4 mr-1.5" />
           Add Raw Material / Ingredient

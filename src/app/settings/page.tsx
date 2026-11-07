@@ -37,11 +37,11 @@ export default function SettingsPage() {
   };
 
   return (
-    <div className="p-6 max-w-5xl mx-auto space-y-6">
+    <div className="p-3 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Application Settings</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Application Settings</h1>
           <p className="text-xs text-zinc-500 mt-0.5">
             Manage your cafe branding, legal GST credentials, billing rules, and staff accounts
           </p>
@@ -54,7 +54,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">
+      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
         {[
           { key: 'cafe', label: 'Cafe Profile & Branding', icon: Store },
           { key: 'billing', label: 'GST & Invoice Config', icon: Receipt },

@@ -18,16 +18,19 @@ import {
   ShieldCheck,
   Bell,
   ArrowRightLeft,
+  X,
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useCafeStore } from '@/lib/store/cafe-store';
+import { useUiStore } from '@/lib/store/ui-store';
 import { UserRole } from '@/types';
 
 export function Sidebar() {
   const pathname = usePathname();
   const { currentProfile, switchUser } = useAuthStore();
   const { settings, orders, inventory } = useCafeStore();
+  const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
   // Hide staff sidebar on customer-facing pages (QR menu, invoices)
   if (
@@ -125,28 +128,57 @@ export function Sidebar() {
   };
 
   return (
-    <aside className="w-64 flex-shrink-0 bg-white border-r border-amber-100/80 flex flex-col h-screen sticky top-0 select-none shadow-[1px_0_10px_rgba(0,0,0,0.02)]">
-      {/* Brand Header */}
-      <div className="p-4 border-b border-amber-100/60 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
-            <img
-              src="/logo.png"
-              alt="Pie Cafe Logo"
-              className="h-full w-full object-cover"
-            />
+    <>
+      {/* Mobile Backdrop Overlay */}
+      {isMobileSidebarOpen && (
+        <div
+          onClick={closeMobileSidebar}
+          className="md:hidden fixed inset-0 z-40 bg-black/60 backdrop-blur-xs animate-in fade-in duration-200"
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        className={cn(
+          'bg-white border-r border-amber-100/80 flex flex-col h-screen select-none shadow-[1px_0_10px_rgba(0,0,0,0.02)] transition-transform duration-200 ease-in-out',
+          // Desktop fixed sidebar
+          'hidden md:flex md:w-64 md:flex-shrink-0 md:sticky md:top-0 md:translate-x-0 z-30',
+          // Mobile slide-over drawer
+          isMobileSidebarOpen
+            ? 'flex fixed inset-y-0 left-0 w-72 max-w-[85vw] z-50 translate-x-0 shadow-2xl'
+            : ''
+        )}
+      >
+        {/* Brand Header */}
+        <div className="p-4 border-b border-amber-100/60 flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+              <img
+                src="/logo.png"
+                alt="Pie Cafe Logo"
+                className="h-full w-full object-cover"
+              />
+            </div>
+            <div className="overflow-hidden">
+              <h1 className="font-bold text-sm tracking-tight text-zinc-900 truncate">
+                {settings.cafe_name || 'Pie Cafe'}
+              </h1>
+              <p className="text-[11px] text-zinc-500 flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                GST: {settings.gstin ? 'Verified' : 'Unregistered'}
+              </p>
+            </div>
           </div>
-          <div className="overflow-hidden">
-            <h1 className="font-bold text-sm tracking-tight text-zinc-900 truncate">
-              {settings.cafe_name || 'Pie Cafe'}
-            </h1>
-            <p className="text-[11px] text-zinc-500 flex items-center gap-1">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-              GST: {settings.gstin ? 'Verified' : 'Unregistered'}
-            </p>
-          </div>
+
+          {/* Close button on mobile drawer */}
+          <button
+            onClick={closeMobileSidebar}
+            className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            title="Close navigation"
+          >
+            <X className="w-5 h-5" />
+          </button>
         </div>
-      </div>
 
       {/* Role Switcher Pill */}
       <div className="px-3 pt-3 pb-2">
@@ -190,6 +222,7 @@ export function Sidebar() {
             <Link
               key={item.href}
               href={item.href}
+              onClick={closeMobileSidebar}
               className={cn(
                 'flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all group',
                 isActive
@@ -248,6 +281,7 @@ export function Sidebar() {
         </span>
       </div>
     </aside>
+  </>
   );
 }
 

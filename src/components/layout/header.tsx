@@ -12,11 +12,13 @@ import {
   CheckCircle2,
   AlertTriangle,
   X,
+  Menu,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { usePosCartStore } from '@/lib/store/pos-cart-store';
 import { useAuthStore } from '@/lib/store/auth-store';
+import { useUiStore } from '@/lib/store/ui-store';
 
 export function Header() {
   const router = useRouter();
@@ -24,6 +26,7 @@ export function Header() {
   const { notifications, markNotificationRead, clearNotifications, settings, syncWithSupabase } = useCafeStore();
   const { heldOrders, resumeHeldOrder } = usePosCartStore();
   const { currentProfile } = useAuthStore();
+  const { toggleMobileSidebar } = useUiStore();
 
   const [time, setTime] = useState<string>('');
   const [showNotifications, setShowNotifications] = useState(false);
@@ -79,13 +82,32 @@ export function Header() {
   }
 
   return (
-    <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30 select-none">
-      {/* Left: Quick Actions */}
-      <div className="flex items-center gap-3">
+    <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
+      {/* Left: Mobile Menu Toggle & Quick Actions */}
+      <div className="flex items-center gap-2 sm:gap-3">
+        <button
+          onClick={toggleMobileSidebar}
+          className="md:hidden p-2 -ml-1 rounded-xl text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+          title="Open Navigation Menu"
+        >
+          <Menu className="w-5 h-5 text-zinc-700" />
+        </button>
+
+        {/* Cafe Logo & Brand in Header for Mobile */}
+        <div className="md:hidden flex items-center gap-2 mr-1">
+          <div className="h-8 w-8 rounded-full bg-[#f6ecd9] border border-amber-200 overflow-hidden shrink-0">
+            <img src="/logo.png" alt="Pie Cafe" className="h-full w-full object-cover" />
+          </div>
+          <span className="font-bold text-xs text-zinc-900 sm:hidden truncate max-w-[80px]">
+            {settings.cafe_name || 'Pie Cafe'}
+          </span>
+        </div>
+
         <Link href="/pos">
-          <Button variant="primary" size="sm" className="shadow-amber-500/20 shadow-md">
-            <ShoppingBag className="w-4 h-4 mr-1.5" />
-            Quick POS (F2)
+          <Button variant="primary" size="sm" className="shadow-amber-500/20 shadow-md px-2.5 sm:px-3 text-xs">
+            <ShoppingBag className="w-4 h-4 sm:mr-1.5" />
+            <span className="hidden sm:inline">Quick POS (F2)</span>
+            <span className="sm:hidden font-bold">POS</span>
           </Button>
         </Link>
 
@@ -96,11 +118,11 @@ export function Header() {
               variant="outline"
               size="sm"
               onClick={() => setShowHeldOrders(!showHeldOrders)}
-              className="border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100 text-xs"
+              className="border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100 text-xs px-2 sm:px-3"
             >
-              <Layers className="w-3.5 h-3.5 mr-1 text-amber-700" />
-              Held Orders
-              <span className="ml-1.5 bg-amber-600 text-white font-bold px-1.5 py-0.2 text-[10px] rounded-full">
+              <Layers className="w-3.5 h-3.5 sm:mr-1 text-amber-700" />
+              <span className="hidden sm:inline">Held Orders</span>
+              <span className="sm:ml-1.5 bg-amber-600 text-white font-bold px-1.5 py-0.2 text-[10px] rounded-full">
                 {heldOrders.length}
               </span>
             </Button>

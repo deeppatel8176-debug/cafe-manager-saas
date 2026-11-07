@@ -64,17 +64,17 @@ export default function TablesPage() {
   };
 
   return (
-    <div className="p-6 max-w-7xl mx-auto space-y-6 select-none">
+    <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Table & Seating Map</h1>
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Table & Seating Map</h1>
           <p className="text-xs text-zinc-500">
             Real-time visual floor plan, occupancy statuses & active table orders
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -97,7 +97,7 @@ export default function TablesPage() {
       </div>
 
       {/* Main Mode Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">
+      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveView('map')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${

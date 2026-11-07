@@ -257,11 +257,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                 <button
                   key={tbl.id}
                   onClick={() => setSelectedTableId(tbl.id)}
-                  className={`p-2.5 rounded-xl border text-left transition-all ${
-                    selectedTableId === tbl.id
+                  className={`p-2.5 rounded-xl border text-left transition-all ${selectedTableId === tbl.id
                       ? 'border-amber-600 bg-amber-50 text-amber-950 ring-2 ring-amber-500/30'
                       : 'border-zinc-200 hover:bg-zinc-50 text-zinc-700'
-                  }`}
+                    }`}
                 >
                   <span className="font-mono font-bold text-xs block">{tbl.table_number}</span>
                   <span className="text-[10px] text-zinc-500 truncate block">{tbl.section_name}</span>
@@ -270,11 +269,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
 
               <button
                 onClick={() => setSelectedTableId('custom')}
-                className={`p-2.5 rounded-xl border text-center transition-all ${
-                  selectedTableId === 'custom'
+                className={`p-2.5 rounded-xl border text-center transition-all ${selectedTableId === 'custom'
                     ? 'border-amber-600 bg-amber-50 text-amber-950 ring-2 ring-amber-500/30 font-bold'
                     : 'border-dashed border-zinc-300 hover:bg-zinc-50 text-zinc-600'
-                }`}
+                  }`}
               >
                 <span className="text-xs font-semibold block">+ Custom Table</span>
               </button>
@@ -301,11 +299,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
             <div className="grid grid-cols-3 gap-2">
               <button
                 onClick={() => setQrSize('standee')}
-                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${
-                  qrSize === 'standee'
+                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'standee'
                     ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
                     : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
-                }`}
+                  }`}
               >
                 Acrylic Tent
                 <span className="text-[10px] text-zinc-400 block font-normal">4 x 6 inch</span>
@@ -313,11 +310,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
 
               <button
                 onClick={() => setQrSize('sticker')}
-                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${
-                  qrSize === 'sticker'
+                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'sticker'
                     ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
                     : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
-                }`}
+                  }`}
               >
                 Table Sticker
                 <span className="text-[10px] text-zinc-400 block font-normal">Square 3x3&quot;</span>
@@ -325,11 +321,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
 
               <button
                 onClick={() => setQrSize('thermal')}
-                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${
-                  qrSize === 'thermal'
+                className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'thermal'
                     ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
                     : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
-                }`}
+                  }`}
               >
                 Thermal Roll
                 <span className="text-[10px] text-zinc-400 block font-normal">80mm Paper</span>
