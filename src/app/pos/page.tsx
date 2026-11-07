@@ -341,7 +341,7 @@ export default function PosPage() {
                   : 'Your menu catalog is ready for live items. Add your coffee and food items to begin taking cashier orders.'}
               </p>
               <a href="/menu" className="mt-4 inline-flex items-center justify-center font-medium rounded-lg bg-amber-600 text-white hover:bg-amber-700 h-8 px-3 text-xs gap-1.5 shadow-sm">
-                + Go to Menu Management
+                Go to Menu Management
               </a>
             </div>
           ) : (
@@ -1030,7 +1030,7 @@ export default function PosPage() {
                             className="h-7 text-[10px] px-2 bg-white"
                             title="Add more items to this table"
                           >
-                            + Add
+                            Add Items
                           </Button>
                         </>
                       ) : (

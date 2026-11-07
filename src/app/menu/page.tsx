@@ -161,7 +161,7 @@ export default function MenuPage() {
             className="border-amber-300 text-amber-900 hover:bg-amber-50"
           >
             <FolderTree className="w-4 h-4 mr-1.5 text-amber-700" />
-            + Add Category
+            Add Category
           </Button>
 
           <Button
@@ -181,7 +181,7 @@ export default function MenuPage() {
             }}
           >
             <Plus className="w-4 h-4 mr-1.5" />
-            + Add Menu Item
+            Add Menu Item
           </Button>
         </div>
       </div>
@@ -291,7 +291,7 @@ export default function MenuPage() {
                               className="mt-2"
                             >
                               <FolderTree className="w-4 h-4 mr-1.5" />
-                              + Create First Category
+                              Create First Category
                             </Button>
                           </div>
                         ) : (
@@ -418,7 +418,7 @@ export default function MenuPage() {
               }}
             >
               <Plus className="w-4 h-4 mr-1.5" />
-              + Add New Category
+              Add New Category
             </Button>
           </div>
 
