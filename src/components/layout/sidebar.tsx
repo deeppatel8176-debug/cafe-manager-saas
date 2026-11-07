@@ -1,0 +1,243 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import {
+  Coffee,
+  LayoutDashboard,
+  UtensilsCrossed,
+  ChefHat,
+  Grid,
+  BookOpen,
+  Boxes,
+  Receipt,
+  BarChart3,
+  Settings,
+  Users,
+  ShieldCheck,
+  Bell,
+  ArrowRightLeft,
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { useAuthStore } from '@/lib/store/auth-store';
+import { useCafeStore } from '@/lib/store/cafe-store';
+import { UserRole } from '@/types';
+
+export function Sidebar() {
+  const pathname = usePathname();
+  const { currentProfile, switchUser } = useAuthStore();
+  const { settings, orders, inventory } = useCafeStore();
+
+  const preparingCount = orders.filter((o) => o.order_status === 'preparing' || o.order_status === 'confirmed').length;
+  const lowStockCount = inventory.filter((i) => i.current_stock <= i.min_stock_alert).length;
+
+  const role = currentProfile?.role || 'cashier';
+
+  const navItems = [
+    {
+      title: 'POS Terminal',
+      href: '/pos',
+      icon: Coffee,
+      shortcut: 'F2',
+      roles: ['super_admin', 'manager', 'cashier'],
+      highlight: true,
+    },
+    {
+      title: 'Dashboard',
+      href: '/dashboard',
+      icon: LayoutDashboard,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Live Orders',
+      href: '/orders',
+      icon: UtensilsCrossed,
+      badge: preparingCount > 0 ? preparingCount : undefined,
+      badgeColor: 'bg-amber-500',
+      roles: ['super_admin', 'manager', 'cashier'],
+    },
+    {
+      title: 'Kitchen (KDS)',
+      href: '/kitchen',
+      icon: ChefHat,
+      badge: preparingCount > 0 ? `${preparingCount} KOT` : undefined,
+      badgeColor: 'bg-orange-600',
+      roles: ['super_admin', 'manager', 'cashier', 'kitchen_staff'],
+    },
+    {
+      title: 'Table Management',
+      href: '/tables',
+      icon: Grid,
+      roles: ['super_admin', 'manager', 'cashier'],
+    },
+    {
+      title: 'Menu Catalog',
+      href: '/menu',
+      icon: BookOpen,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Inventory & BOM',
+      href: '/inventory',
+      icon: Boxes,
+      badge: lowStockCount > 0 ? `${lowStockCount} alert` : undefined,
+      badgeColor: 'bg-rose-500',
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Daily Expenses',
+      href: '/expenses',
+      icon: Receipt,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Reports & GST',
+      href: '/reports',
+      icon: BarChart3,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Settings',
+      href: '/settings',
+      icon: Settings,
+      roles: ['super_admin', 'manager'],
+    },
+  ];
+
+  const allowedNav = navItems.filter((item) => item.roles.includes(role));
+
+  const roleLabels: Record<UserRole, { label: string; badgeClass: string }> = {
+    super_admin: { label: 'Super Admin', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' },
+    manager: { label: 'Store Manager', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' },
+    cashier: { label: 'Cashier Staff', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
+    kitchen_staff: { label: 'Kitchen Chef', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+  };
+
+  return (
+    <aside className="w-64 flex-shrink-0 bg-white border-r border-amber-100/80 flex flex-col h-screen sticky top-0 select-none shadow-[1px_0_10px_rgba(0,0,0,0.02)]">
+      {/* Brand Header */}
+      <div className="p-4 border-b border-amber-100/60 flex items-center justify-between">
+        <div className="flex items-center gap-3">
+          <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+            <img
+              src="/logo.png"
+              alt="Pie Cafe Logo"
+              className="h-full w-full object-cover"
+            />
+          </div>
+          <div className="overflow-hidden">
+            <h1 className="font-bold text-sm tracking-tight text-zinc-900 truncate">
+              {settings.cafe_name || 'Pie Cafe'}
+            </h1>
+            <p className="text-[11px] text-zinc-500 flex items-center gap-1">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              GST: {settings.gstin ? 'Verified' : 'Unregistered'}
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* Role Switcher Pill */}
+      <div className="px-3 pt-3 pb-2">
+        <div className="bg-amber-50/70 border border-amber-200/60 rounded-lg p-2.5">
+          <div className="flex items-center justify-between mb-1.5">
+            <span className="text-[10px] font-semibold tracking-wider text-amber-900 uppercase">
+              Current Session
+            </span>
+            <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded border', roleLabels[role].badgeClass)}>
+              {roleLabels[role].label}
+            </span>
+          </div>
+          <p className="text-xs font-semibold text-zinc-800 truncate mb-2">
+            {currentProfile?.full_name || 'Staff Member'}
+          </p>
+
+          <div className="flex items-center gap-1 text-[11px] text-zinc-600">
+            <ArrowRightLeft className="w-3 h-3 text-amber-700" />
+            <span className="text-[10px] text-zinc-500">Fast switch:</span>
+            <select
+              value={role}
+              onChange={(e) => switchUser(e.target.value as UserRole)}
+              className="text-xs bg-white border border-amber-200 rounded px-1.5 py-0.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
+            >
+              <option value="super_admin">Super Admin</option>
+              <option value="manager">Manager</option>
+              <option value="cashier">Cashier</option>
+              <option value="kitchen_staff">Kitchen Chef</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Navigation Links */}
+      <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto">
+        {allowedNav.map((item) => {
+          const isActive = pathname === item.href;
+          const Icon = item.icon;
+
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                'flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all group',
+                isActive
+                  ? item.highlight
+                    ? 'bg-amber-600 text-white shadow-sm'
+                    : 'bg-amber-100 text-amber-900 font-semibold'
+                  : item.highlight
+                  ? 'bg-amber-50 text-amber-800 hover:bg-amber-100/80 border border-amber-200/60'
+                  : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
+              )}
+            >
+              <div className="flex items-center gap-3">
+                <Icon
+                  className={cn(
+                    'h-4 w-4 transition-transform group-hover:scale-110',
+                    isActive ? (item.highlight ? 'text-white' : 'text-amber-800') : 'text-zinc-500'
+                  )}
+                />
+                <span>{item.title}</span>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                {item.shortcut && (
+                  <kbd
+                    className={cn(
+                      'text-[9px] px-1.5 py-0.5 rounded font-mono border',
+                      isActive && item.highlight
+                        ? 'border-amber-400 bg-amber-700/50 text-amber-100'
+                        : 'border-zinc-200 bg-zinc-100 text-zinc-500'
+                    )}
+                  >
+                    {item.shortcut}
+                  </kbd>
+                )}
+                {item.badge && (
+                  <span
+                    className={cn(
+                      'text-[10px] text-white font-bold px-1.5 py-0.2 rounded-full leading-tight',
+                      item.badgeColor
+                    )}
+                  >
+                    {item.badge}
+                  </span>
+                )}
+              </div>
+            </Link>
+          );
+        })}
+      </nav>
+
+      {/* Footer Info */}
+      <div className="p-3 border-t border-amber-100/60 text-[11px] text-zinc-500 flex items-center justify-between bg-zinc-50/50">
+        <span className="font-mono text-[10px] text-zinc-400">Petpooja Engine v1.0</span>
+        <span className="flex items-center gap-1 text-emerald-600 font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online
+        </span>
+      </div>
+    </aside>
+  );
+}
+

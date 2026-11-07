@@ -1,0 +1,228 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { useRouter, usePathname } from 'next/navigation';
+import {
+  Bell,
+  Clock,
+  Sparkles,
+  ShoppingBag,
+  Layers,
+  CheckCircle2,
+  AlertTriangle,
+  X,
+} from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useCafeStore } from '@/lib/store/cafe-store';
+import { usePosCartStore } from '@/lib/store/pos-cart-store';
+import { useAuthStore } from '@/lib/store/auth-store';
+
+export function Header() {
+  const router = useRouter();
+  const pathname = usePathname();
+  const { notifications, markNotificationRead, clearNotifications, settings, syncWithSupabase } = useCafeStore();
+  const { heldOrders, resumeHeldOrder } = usePosCartStore();
+  const { currentProfile } = useAuthStore();
+
+  const [time, setTime] = useState<string>('');
+  const [showNotifications, setShowNotifications] = useState(false);
+  const [showHeldOrders, setShowHeldOrders] = useState(false);
+
+  // Global F2 shortcut to jump directly to POS terminal from any page in the app
+  useEffect(() => {
+    const handleGlobalKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'F2') {
+        e.preventDefault();
+        if (pathname !== '/pos') {
+          router.push('/pos');
+        } else {
+          const searchInput = document.getElementById('pos-search-input');
+          searchInput?.focus();
+        }
+      }
+    };
+
+    window.addEventListener('keydown', handleGlobalKeyDown);
+    return () => window.removeEventListener('keydown', handleGlobalKeyDown);
+  }, [router, pathname]);
+
+  useEffect(() => {
+    // Initial sync with Supabase cloud database
+    syncWithSupabase();
+
+    const update = () => {
+      setTime(
+        new Intl.DateTimeFormat('en-IN', {
+          hour: '2-digit',
+          minute: '2-digit',
+          second: '2-digit',
+          hour12: true,
+        }).format(new Date())
+      );
+    };
+    update();
+    const interval = setInterval(update, 1000);
+    return () => clearInterval(interval);
+  }, [syncWithSupabase]);
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+
+  return (
+    <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-6 flex items-center justify-between sticky top-0 z-30 select-none">
+      {/* Left: Quick Actions */}
+      <div className="flex items-center gap-3">
+        <Link href="/pos">
+          <Button variant="primary" size="sm" className="shadow-amber-500/20 shadow-md">
+            <ShoppingBag className="w-4 h-4 mr-1.5" />
+            Quick POS (F2)
+          </Button>
+        </Link>
+
+        {/* Held Orders quick badge */}
+        {heldOrders.length > 0 && (
+          <div className="relative">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setShowHeldOrders(!showHeldOrders)}
+              className="border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100 text-xs"
+            >
+              <Layers className="w-3.5 h-3.5 mr-1 text-amber-700" />
+              Held Orders
+              <span className="ml-1.5 bg-amber-600 text-white font-bold px-1.5 py-0.2 text-[10px] rounded-full">
+                {heldOrders.length}
+              </span>
+            </Button>
+
+            {showHeldOrders && (
+              <div className="absolute left-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-amber-200 p-3 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100">
+                  <span className="font-semibold text-xs text-zinc-900">Held Orders Queue</span>
+                  <button onClick={() => setShowHeldOrders(false)} className="text-zinc-400 hover:text-zinc-600">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+                <div className="space-y-2 max-h-60 overflow-y-auto">
+                  {heldOrders.map((ho) => (
+                    <div
+                      key={ho.id}
+                      className="p-2 rounded-lg bg-amber-50/50 border border-amber-100 text-xs flex items-center justify-between"
+                    >
+                      <div>
+                        <p className="font-semibold text-zinc-800">
+                          {ho.table ? `Table ${ho.table.table_number}` : ho.orderType.toUpperCase()}
+                        </p>
+                        <p className="text-[11px] text-zinc-500">
+                          {ho.items.length} items • Held at {ho.heldAt}
+                        </p>
+                      </div>
+                      <Link href="/pos">
+                        <Button
+                          size="sm"
+                          variant="secondary"
+                          className="h-7 text-xs px-2"
+                          onClick={() => {
+                            resumeHeldOrder(ho.id);
+                            setShowHeldOrders(false);
+                          }}
+                        >
+                          Resume
+                        </Button>
+                      </Link>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
+
+      {/* Right: Live Clock & Notification Controls */}
+      <div className="flex items-center gap-4">
+        {/* Live Clock */}
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-amber-50/60 border border-amber-200/50 rounded-lg text-xs font-mono text-amber-950">
+          <Clock className="w-3.5 h-3.5 text-amber-600" />
+          <span>{time || '--:--:--'}</span>
+        </div>
+
+        {/* GST Status Chip */}
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-700 rounded-md text-xs font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+          <span>GSTIN: {settings.gstin || 'Configured'}</span>
+        </div>
+
+        {/* Notifications */}
+        <div className="relative">
+          <button
+            onClick={() => setShowNotifications(!showNotifications)}
+            className="relative p-2 rounded-lg hover:bg-zinc-100 text-zinc-600 transition-colors"
+          >
+            <Bell className="w-5 h-5" />
+            {unreadCount > 0 && (
+              <span className="absolute top-1 right-1 h-4 w-4 bg-rose-500 text-white text-[10px] font-bold rounded-full flex items-center justify-center animate-pulse">
+                {unreadCount}
+              </span>
+            )}
+          </button>
+
+          {showNotifications && (
+            <div className="absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-zinc-200 p-3 z-50 animate-in fade-in slide-in-from-top-2">
+              <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100">
+                <span className="font-semibold text-xs text-zinc-900">Notifications</span>
+                <div className="flex items-center gap-2">
+                  {unreadCount > 0 && (
+                    <button
+                      onClick={clearNotifications}
+                      className="text-[10px] text-amber-700 hover:underline"
+                    >
+                      Clear all
+                    </button>
+                  )}
+                  <button onClick={() => setShowNotifications(false)} className="text-zinc-400 hover:text-zinc-600">
+                    <X className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </div>
+
+              <div className="space-y-2 max-h-72 overflow-y-auto">
+                {notifications.length === 0 ? (
+                  <p className="text-xs text-zinc-400 text-center py-4">No recent notifications</p>
+                ) : (
+                  notifications.map((n) => (
+                    <div
+                      key={n.id}
+                      onClick={() => markNotificationRead(n.id)}
+                      className={`p-2.5 rounded-lg text-xs transition-colors cursor-pointer border ${
+                        n.is_read
+                          ? 'bg-zinc-50 border-zinc-100 text-zinc-500'
+                          : 'bg-amber-50/60 border-amber-200 text-zinc-800'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        {n.type === 'low_stock' ? (
+                          <AlertTriangle className="w-4 h-4 text-amber-600 flex-shrink-0 mt-0.5" />
+                        ) : (
+                          <CheckCircle2 className="w-4 h-4 text-emerald-600 flex-shrink-0 mt-0.5" />
+                        )}
+                        <div className="flex-1">
+                          <p className="font-semibold text-xs leading-tight">{n.title}</p>
+                          <p className="text-[11px] text-zinc-600 mt-0.5">{n.message}</p>
+                          <span className="text-[9px] text-zinc-400 block mt-1">
+                            {new Date(n.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    </header>
+  );
+}
+
