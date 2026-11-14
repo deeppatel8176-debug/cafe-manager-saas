@@ -7,6 +7,7 @@ import {
   CafeTable,
   Customer,
   Order,
+  OrderItem,
   InventoryItem,
   Supplier,
   Expense,
@@ -68,6 +69,13 @@ interface CafeStoreState {
 
   // Orders
   createOrder: (order: Omit<Order, 'id' | 'order_number' | 'created_at' | 'updated_at'>) => Order;
+  addItemsToExistingOrder: (
+    orderId: string,
+    newItems: OrderItem[],
+    additionalTotals: { subtotal: number; cgst: number; sgst: number; taxAmount: number; totalAmount: number }
+  ) => Order | undefined;
+  transferTableOrder: (fromTableId: string, toTableId: string) => boolean;
+  seedPetpoojaTables: () => Promise<void>;
   updateOrderStatus: (orderId: string, status: OrderStatus) => void;
   updatePaymentStatus: (orderId: string, status: PaymentStatus) => void;
   cancelOrder: (orderId: string, reason: string) => void;
@@ -531,6 +539,149 @@ export const useCafeStore = create<CafeStoreState>()(
             tables,
           };
         }),
+
+      addItemsToExistingOrder: (orderId, newItems, additionalTotals) => {
+        const state = get();
+        const existing = state.orders.find((o) => o.id === orderId);
+        if (!existing) return undefined;
+
+        const updatedItems = [...(existing.items || []), ...newItems];
+        const updatedSubtotal = (existing.subtotal || 0) + additionalTotals.subtotal;
+        const updatedCgst = (existing.cgst_amount || 0) + additionalTotals.cgst;
+        const updatedSgst = (existing.sgst_amount || 0) + additionalTotals.sgst;
+        const updatedTax = (existing.tax_amount || 0) + additionalTotals.taxAmount;
+        const updatedTotal = (existing.total_amount || 0) + additionalTotals.totalAmount;
+
+        const updatedOrder: Order = {
+          ...existing,
+          items: updatedItems,
+          subtotal: updatedSubtotal,
+          cgst_amount: updatedCgst,
+          sgst_amount: updatedSgst,
+          tax_amount: updatedTax,
+          total_amount: updatedTotal,
+          updated_at: new Date().toISOString(),
+        };
+
+        // Sync to Supabase
+        fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: orderId,
+            order_number: existing.order_number,
+            items: updatedItems,
+            subtotal: updatedSubtotal,
+            cgst_amount: updatedCgst,
+            sgst_amount: updatedSgst,
+            tax_amount: updatedTax,
+            total_amount: updatedTotal,
+          }),
+        }).catch((err) => console.error('Failed to update running order in Supabase:', err));
+
+        set((s) => ({
+          orders: s.orders.map((o) => (o.id === orderId ? updatedOrder : o)),
+        }));
+
+        return updatedOrder;
+      },
+
+      transferTableOrder: (fromTableId, toTableId) => {
+        const state = get();
+        const sourceTable = state.tables.find((t) => t.id === fromTableId);
+        const targetTable = state.tables.find((t) => t.id === toTableId);
+        if (!sourceTable || !targetTable) return false;
+
+        const activeOrder = state.orders.find(
+          (o) =>
+            (o.table_id === fromTableId || o.table?.id === fromTableId) &&
+            o.payment_status === 'unpaid' &&
+            o.order_status !== 'cancelled'
+        );
+        if (!activeOrder) return false;
+
+        const updatedOrder: Order = {
+          ...activeOrder,
+          table_id: toTableId,
+          table: targetTable,
+          updated_at: new Date().toISOString(),
+        };
+
+        // Sync order table_id update
+        fetch('/api/orders', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: activeOrder.id,
+            order_number: activeOrder.order_number,
+            table_id: toTableId,
+          }),
+        }).catch((err) => console.error('Failed to update order table in Supabase:', err));
+
+        // Free source table and occupy target table
+        const updatedTables = state.tables.map((t) => {
+          if (t.id === fromTableId) {
+            return { ...t, status: 'available' as TableStatus, current_order_id: undefined };
+          }
+          if (t.id === toTableId) {
+            return { ...t, status: 'occupied' as TableStatus, current_order_id: activeOrder.id };
+          }
+          return t;
+        });
+
+        // Sync table statuses
+        fetch('/api/tables', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: fromTableId, status: 'available', current_order_id: null }),
+        }).catch(console.error);
+
+        fetch('/api/tables', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: toTableId, status: 'occupied', current_order_id: activeOrder.id }),
+        }).catch(console.error);
+
+        set({
+          orders: state.orders.map((o) => (o.id === activeOrder.id ? updatedOrder : o)),
+          tables: updatedTables,
+        });
+
+        return true;
+      },
+
+      seedPetpoojaTables: async () => {
+        const state = get();
+        // AC Tables 1 through 9
+        const acTables: Omit<CafeTable, 'id'>[] = Array.from({ length: 9 }, (_, i) => ({
+          table_number: `${i + 1}`,
+          section_name: 'AC',
+          capacity: 4,
+          status: 'available' as TableStatus,
+          sort_order: i + 1,
+        }));
+
+        // Garden Tables 10 through 21
+        const gardenTables: Omit<CafeTable, 'id'>[] = Array.from({ length: 12 }, (_, i) => ({
+          table_number: `${i + 10}`,
+          section_name: 'Garden',
+          capacity: 4,
+          status: 'available' as TableStatus,
+          sort_order: i + 10,
+        }));
+
+        const allSeed = [...acTables, ...gardenTables];
+
+        for (const tbl of allSeed) {
+          // Check if already exists
+          const exists = state.tables.some(
+            (t) => t.table_number === tbl.table_number && t.section_name === tbl.section_name
+          );
+          if (!exists) {
+            await get().addTable(tbl);
+          }
+        }
+      },
 
       addInventoryItem: async (item) => {
         const tempId = `inv-${Date.now()}`;

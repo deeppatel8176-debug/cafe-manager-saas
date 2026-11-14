@@ -23,7 +23,12 @@ import {
   CreditCard,
   History,
   ArrowRight,
+  ArrowLeft,
   Printer,
+  Bike,
+  Package,
+  Grid,
+  Zap,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -31,16 +36,36 @@ import { Badge } from '@/components/ui/badge';
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { usePosCartStore } from '@/lib/store/pos-cart-store';
 import { useAuthStore } from '@/lib/store/auth-store';
-import { MenuItem, MenuItemVariant, Addon, OrderType, CafeTable, Customer, Order } from '@/types';
+import { MenuItem, MenuItemVariant, Addon, OrderType, CafeTable, Customer, Order, OrderItem } from '@/types';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { ThermalInvoiceModal } from '@/components/billing/thermal-invoice-modal';
 import { KotTicketModal } from '@/components/billing/kot-ticket-modal';
+import { PosTableView } from '@/components/pos/table-view';
 import { toast } from '@/lib/store/toast-store';
 
 export default function PosPage() {
-  const { categories, menuItems, tables, customers, orders, createOrder, upsertCustomer, settings } = useCafeStore();
+  const {
+    categories,
+    menuItems,
+    tables,
+    customers,
+    orders,
+    createOrder,
+    addItemsToExistingOrder,
+    transferTableOrder,
+    seedPetpoojaTables,
+    addTable,
+    upsertCustomer,
+    settings,
+    syncWithSupabase,
+  } = useCafeStore();
   const { currentProfile } = useAuthStore();
   const cart = usePosCartStore();
+
+  // POS Primary View Mode: 'tables' (Petpooja Table Floor Plan) vs 'menu' (Ordering Screen)
+  const [posMode, setPosMode] = useState<'tables' | 'menu'>('tables');
+  // Currently active running order for the selected table (if occupied)
+  const [activeRunningOrder, setActiveRunningOrder] = useState<Order | null>(null);
 
   const [activeCategory, setActiveCategory] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
@@ -75,6 +100,105 @@ export default function PosPage() {
     );
   }, [orders]);
 
+  // Keep activeRunningOrder fresh if orders in store change
+  useEffect(() => {
+    if (activeRunningOrder && cart.selectedTable) {
+      const refreshed = orders.find(
+        (o) =>
+          (o.table_id === cart.selectedTable?.id || o.table?.id === cart.selectedTable?.id) &&
+          o.payment_status === 'unpaid' &&
+          o.order_status !== 'cancelled' &&
+          o.order_status !== 'completed'
+      );
+      if (refreshed) {
+        setActiveRunningOrder(refreshed);
+      }
+    }
+  }, [orders, cart.selectedTable, activeRunningOrder]);
+
+  // Table selection from Petpooja Table View
+  const handleSelectTableFromView = (table: CafeTable, existingOrder?: Order) => {
+    cart.setOrderType('dine_in');
+    cart.setSelectedTable(table);
+
+    if (existingOrder) {
+      setActiveRunningOrder(existingOrder);
+      if (existingOrder.customer) {
+        cart.setSelectedCustomer(existingOrder.customer);
+      }
+    } else {
+      setActiveRunningOrder(null);
+      cart.clearCart();
+    }
+
+    setPosMode('menu');
+    setMobilePosView('menu');
+  };
+
+  const handleQuickBill = () => {
+    cart.setOrderType('dine_in');
+    cart.setSelectedTable(undefined);
+    setActiveRunningOrder(null);
+    cart.clearCart();
+    setPosMode('menu');
+    setMobilePosView('menu');
+  };
+
+  const handleDelivery = () => {
+    cart.setOrderType('delivery');
+    cart.setSelectedTable(undefined);
+    setActiveRunningOrder(null);
+    cart.clearCart();
+    setPosMode('menu');
+    setMobilePosView('menu');
+  };
+
+  const handlePickUp = () => {
+    cart.setOrderType('takeaway');
+    cart.setSelectedTable(undefined);
+    setActiveRunningOrder(null);
+    cart.clearCart();
+    setPosMode('menu');
+    setMobilePosView('menu');
+  };
+
+  const handlePrintTableBill = (ord: Order) => {
+    setActiveCreatedOrder(ord);
+    setShowInvoiceModal(true);
+  };
+
+  const handleAddTableFromView = async (tableData: {
+    table_number: string;
+    section_name: string;
+    capacity: number;
+  }) => {
+    await addTable({
+      table_number: tableData.table_number,
+      section_name: tableData.section_name,
+      capacity: tableData.capacity,
+      status: 'available',
+      sort_order: tables.length + 1,
+    });
+    toast.success('Table Added', `Table ${tableData.table_number} added in ${tableData.section_name}`);
+  };
+
+  const handleSeedTablesFromView = async () => {
+    await seedPetpoojaTables();
+    toast.success('Standard Tables Created', 'AC Tables 1-9 & Garden Tables 10-21 added');
+  };
+
+  const handleTransferOrderFromView = (fromTableId: string, toTableId: string) => {
+    const success = transferTableOrder(fromTableId, toTableId);
+    if (success) {
+      const fromT = tables.find((t) => t.id === fromTableId);
+      const toT = tables.find((t) => t.id === toTableId);
+      toast.success(
+        'Order Moved',
+        `Transferred order from Table ${fromT?.table_number || ''} to Table ${toT?.table_number || ''}`
+      );
+    }
+  };
+
   const handleOpenOrderSettlement = (ord: Order) => {
     setActiveCreatedOrder(ord);
     setShowInvoiceModal(true);
@@ -87,6 +211,8 @@ export default function PosPage() {
     cart.setOrderType(ord.order_type || 'dine_in');
     if (table) cart.setSelectedTable(table);
     if (customer) cart.setSelectedCustomer(customer);
+    setActiveRunningOrder(ord);
+    setPosMode('menu');
     setRightDockTab('cart');
     setMobilePosView('menu');
   };
@@ -145,6 +271,45 @@ export default function PosPage() {
   const handleGenerateKot = () => {
     if (cart.items.length === 0) return;
 
+    if (activeRunningOrder) {
+      // Adding additional items to existing running table order (Supplementary KOT)
+      const newOrderItems: OrderItem[] = cart.items.map((ci) => ({
+        id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        order_id: activeRunningOrder.id,
+        menu_item_id: ci.menuItem.id,
+        variant_id: ci.variant?.id,
+        item_name: ci.menuItem.name,
+        variant_name: ci.variant?.name,
+        unit_price: ci.unitPrice,
+        quantity: ci.quantity,
+        subtotal: ci.subtotal,
+        special_instructions: ci.notes,
+        item_status: 'preparing',
+      }));
+
+      const additionalTotals = {
+        subtotal: totals.subtotal,
+        cgst: totals.cgst,
+        sgst: totals.sgst,
+        taxAmount: totals.taxAmount,
+        totalAmount: totals.totalAmount,
+      };
+
+      const updated = addItemsToExistingOrder(activeRunningOrder.id, newOrderItems, additionalTotals);
+      cart.clearCart();
+      if (updated) {
+        setKotModalOrder({
+          ...updated,
+          items: newOrderItems, // Print supplementary KOT with newly added items
+        });
+        toast.kot(updated.kot_number || 'KOT', updated.order_number, updated.table?.table_number);
+      }
+      setPosMode('tables');
+      setActiveRunningOrder(null);
+      return;
+    }
+
+    // Fresh order
     const newOrder = createOrder({
       order_type: cart.orderType,
       table_id: cart.selectedTable?.id,
@@ -181,12 +346,50 @@ export default function PosPage() {
     cart.clearCart();
     setKotModalOrder(newOrder);
     toast.kot(newOrder.kot_number || 'KOT', newOrder.order_number, newOrder.table?.table_number);
+    setPosMode('tables');
+    setActiveRunningOrder(null);
   };
 
   // Direct Settle & Bill
   const handleSettleAndBill = () => {
-    if (cart.items.length === 0) return;
+    if (cart.items.length === 0 && !activeRunningOrder) return;
 
+    if (activeRunningOrder) {
+      if (cart.items.length > 0) {
+        // First append newly punched items to the order
+        const newOrderItems: OrderItem[] = cart.items.map((ci) => ({
+          id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          order_id: activeRunningOrder.id,
+          menu_item_id: ci.menuItem.id,
+          variant_id: ci.variant?.id,
+          item_name: ci.menuItem.name,
+          variant_name: ci.variant?.name,
+          unit_price: ci.unitPrice,
+          quantity: ci.quantity,
+          subtotal: ci.subtotal,
+          special_instructions: ci.notes,
+          item_status: 'preparing',
+        }));
+
+        const additionalTotals = {
+          subtotal: totals.subtotal,
+          cgst: totals.cgst,
+          sgst: totals.sgst,
+          taxAmount: totals.taxAmount,
+          totalAmount: totals.totalAmount,
+        };
+
+        const updated = addItemsToExistingOrder(activeRunningOrder.id, newOrderItems, additionalTotals);
+        cart.clearCart();
+        setActiveCreatedOrder(updated || activeRunningOrder);
+      } else {
+        setActiveCreatedOrder(activeRunningOrder);
+      }
+      setShowInvoiceModal(true);
+      return;
+    }
+
+    // Fresh order
     const newOrder = createOrder({
       order_type: cart.orderType,
       table_id: cart.selectedTable?.id,
@@ -225,51 +428,129 @@ export default function PosPage() {
   };
 
   return (
-    <div className="flex flex-col lg:flex-row h-[calc(100vh-4rem)] overflow-hidden select-none relative">
-      {/* Mobile Top View Switcher (Visible on screens < lg) */}
-      <div className="lg:hidden flex bg-amber-100/70 border-b border-amber-200 p-1.5 gap-1 shrink-0">
-        <button
-          onClick={() => setMobilePosView('menu')}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
-            mobilePosView === 'menu'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-zinc-700 hover:bg-white/50'
-          }`}
-        >
-          ☕ Menu ({filteredItems.length})
-        </button>
-        <button
-          onClick={() => {
-            setRightDockTab('cart');
-            setMobilePosView('cart');
-          }}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
-            mobilePosView === 'cart'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-zinc-700 hover:bg-white/50'
-          }`}
-        >
-          🛒 Cart {cart.items.length > 0 && `(${cart.items.length})`}
-        </button>
-        <button
-          onClick={() => {
-            setRightDockTab('pending_bills');
-            setMobilePosView('bills');
-          }}
-          className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
-            mobilePosView === 'bills'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-zinc-700 hover:bg-white/50'
-          }`}
-        >
-          ⚡ Bills {pendingOrders.length > 0 && `(${pendingOrders.length})`}
-        </button>
-      </div>
+    <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden select-none relative">
+      {/* View 1: Petpooja Table View Floor Plan */}
+      {posMode === 'tables' ? (
+        <PosTableView
+          tables={tables}
+          orders={orders}
+          onSelectTable={handleSelectTableFromView}
+          onQuickBill={handleQuickBill}
+          onDelivery={handleDelivery}
+          onPickUp={handlePickUp}
+          onPrintBill={handlePrintTableBill}
+          onAddTable={handleAddTableFromView}
+          onSeedTables={handleSeedTablesFromView}
+          onTransferOrder={handleTransferOrderFromView}
+          onRefresh={syncWithSupabase}
+        />
+      ) : (
+        /* View 2: Menu Catalog & Shopping Cart Split */
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+          {/* Mobile Top View Switcher (Visible on screens < lg) */}
+          <div className="lg:hidden flex bg-amber-100/70 border-b border-amber-200 p-1.5 gap-1 shrink-0">
+            <button
+              onClick={() => setMobilePosView('menu')}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                mobilePosView === 'menu'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-zinc-700 hover:bg-white/50'
+              }`}
+            >
+              ☕ Menu ({filteredItems.length})
+            </button>
+            <button
+              onClick={() => {
+                setRightDockTab('cart');
+                setMobilePosView('cart');
+              }}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
+                mobilePosView === 'cart'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-zinc-700 hover:bg-white/50'
+              }`}
+            >
+              🛒 Cart {cart.items.length > 0 && `(${cart.items.length})`}
+            </button>
+            <button
+              onClick={() => {
+                setRightDockTab('pending_bills');
+                setMobilePosView('bills');
+              }}
+              className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
+                mobilePosView === 'bills'
+                  ? 'bg-amber-600 text-white shadow-xs'
+                  : 'text-zinc-700 hover:bg-white/50'
+              }`}
+            >
+              ⚡ Bills {pendingOrders.length > 0 && `(${pendingOrders.length})`}
+            </button>
+          </div>
 
-      {/* =========================================================================
-          LEFT SECTION: MENU CATALOG & SEARCH
-      ========================================================================= */}
-      <div className={`flex-1 flex flex-col border-r border-amber-200/60 bg-[#FDFBF7] overflow-hidden ${mobilePosView !== 'menu' ? 'hidden lg:flex' : 'flex'}`}>
+          {/* =========================================================================
+              LEFT SECTION: MENU CATALOG & SEARCH
+          ========================================================================= */}
+          <div className={`flex-1 flex flex-col border-r border-amber-200/60 bg-[#FDFBF7] overflow-hidden ${mobilePosView !== 'menu' ? 'hidden lg:flex' : 'flex'}`}>
+            {/* Top Navigation Bar: Return to Table View & Current Context */}
+            <div className="bg-amber-100/90 border-b border-amber-200 px-3 py-2 flex flex-wrap items-center justify-between gap-2 shadow-2xs shrink-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  onClick={() => {
+                    setPosMode('tables');
+                    setActiveRunningOrder(null);
+                  }}
+                  className="px-3 py-1.5 rounded-lg bg-white hover:bg-amber-50 text-amber-950 font-bold text-xs border border-amber-300 shadow-2xs flex items-center gap-1.5 active:scale-95 transition-all"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>← Table View</span>
+                </button>
+
+                {cart.orderType === 'dine_in' && cart.selectedTable ? (
+                  <span className="px-2.5 py-1 rounded-lg bg-amber-600 text-white font-black text-xs flex items-center gap-1.5 shadow-2xs">
+                    <Utensils className="w-3.5 h-3.5" />
+                    Table {cart.selectedTable.table_number} ({cart.selectedTable.section_name || 'AC'})
+                  </span>
+                ) : cart.orderType === 'delivery' ? (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#7A242B] text-white font-bold text-xs flex items-center gap-1.5">
+                    <Bike className="w-3.5 h-3.5" />
+                    Delivery Order
+                  </span>
+                ) : cart.orderType === 'takeaway' ? (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#7A242B] text-white font-bold text-xs flex items-center gap-1.5">
+                    <Package className="w-3.5 h-3.5" />
+                    Pick Up / Takeaway
+                  </span>
+                ) : (
+                  <span className="px-2.5 py-1 rounded-lg bg-zinc-800 text-white font-bold text-xs">
+                    Quick Walk-In Bill
+                  </span>
+                )}
+
+                {activeRunningOrder && (
+                  <span className="px-2.5 py-1 rounded-lg bg-[#FFF3CD] text-amber-950 font-bold text-xs border border-amber-400 flex items-center gap-1 shadow-2xs">
+                    <Clock className="w-3 h-3 text-amber-700" />
+                    Running KOT ({formatCurrency(activeRunningOrder.total_amount)})
+                  </span>
+                )}
+              </div>
+
+              {/* View Switcher Toggle */}
+              <div className="flex items-center gap-1 text-xs">
+                <button
+                  onClick={() => {
+                    setPosMode('tables');
+                    setActiveRunningOrder(null);
+                  }}
+                  className="px-2.5 py-1 rounded-lg font-bold text-zinc-700 hover:bg-white/70 transition-colors"
+                >
+                  🪑 Tables
+                </button>
+                <span className="text-zinc-300">|</span>
+                <span className="px-2.5 py-1 rounded-lg bg-white text-amber-950 border border-amber-300 font-bold shadow-2xs">
+                  ☕ Menu Catalog
+                </span>
+              </div>
+            </div>
         {/* Top Filter Bar */}
         <div className="p-4 bg-white border-b border-amber-100 flex items-center justify-between gap-4">
           {/* Search Box */}
@@ -613,16 +894,53 @@ export default function PosPage() {
               </div>
             </div>
 
+            {/* Active Running Order Placed Items Strip */}
+            {activeRunningOrder && (
+              <div className="bg-amber-50/90 border-b border-amber-200 p-2.5 space-y-1.5 text-xs shrink-0">
+                <div className="flex items-center justify-between font-bold text-amber-950">
+                  <span className="flex items-center gap-1.5">
+                    <Check className="w-3.5 h-3.5 text-emerald-600" />
+                    Table Active Items ({activeRunningOrder.items?.length || 0}):
+                  </span>
+                  <span className="font-mono text-amber-900 font-black">
+                    {formatCurrency(activeRunningOrder.total_amount)}
+                  </span>
+                </div>
+                <div className="max-h-28 overflow-y-auto space-y-1 text-[11px] text-zinc-600 pr-1">
+                  {activeRunningOrder.items?.map((it, idx) => (
+                    <div
+                      key={idx}
+                      className="flex justify-between items-center bg-white/80 px-2 py-1 rounded border border-amber-200/70 shadow-2xs"
+                    >
+                      <span className="truncate max-w-[170px]">
+                        {it.quantity}x {it.item_name}
+                      </span>
+                      <span className="font-mono font-semibold">₹{it.subtotal.toFixed(2)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             {/* Cart Items List */}
             <div className="flex-1 overflow-y-auto p-3 space-y-2 divide-y divide-zinc-100">
+              {activeRunningOrder && (
+                <div className="pb-1 text-[11px] font-bold text-amber-800 uppercase tracking-wider flex items-center gap-1">
+                  <Plus className="w-3 h-3" />
+                  New Items to Add:
+                </div>
+              )}
+
               {cart.items.length === 0 ? (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-zinc-400">
                   <ShoppingBag className="w-12 h-12 stroke-[1.2] text-zinc-300 mb-2" />
-                  <p className="text-xs font-semibold text-zinc-600">Cart is empty</p>
+                  <p className="text-xs font-semibold text-zinc-600">
+                    {activeRunningOrder ? 'No new items added yet' : 'Cart is empty'}
+                  </p>
                   <p className="text-[11px] text-zinc-400 mt-0.5">
                     Click any coffee or food item to add to ticket
                   </p>
-                  {pendingOrders.length > 0 && (
+                  {pendingOrders.length > 0 && !activeRunningOrder && (
                     <button
                       onClick={() => setRightDockTab('pending_bills')}
                       className="mt-3 px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-bold hover:bg-amber-200 transition-colors"
@@ -692,61 +1010,76 @@ export default function PosPage() {
             </div>
 
             {/* Cart Financial Summary & Bill Actions */}
-            {cart.items.length > 0 && (
+            {(cart.items.length > 0 || activeRunningOrder) && (
               <div className="p-3 bg-zinc-50 border-t border-zinc-200 space-y-2">
                 {/* Subtotal, Discount & Taxes */}
                 <div className="space-y-1 text-xs">
-                  <div className="flex justify-between text-zinc-600">
-                    <span>Subtotal ({totals.totalItemCount} items):</span>
-                    <span className="font-mono font-semibold">{formatCurrency(totals.subtotal)}</span>
-                  </div>
+                  {activeRunningOrder && (
+                    <div className="flex justify-between text-zinc-600">
+                      <span>Previous Running KOT:</span>
+                      <span className="font-mono font-semibold">
+                        {formatCurrency(activeRunningOrder.total_amount)}
+                      </span>
+                    </div>
+                  )}
 
-                  <div className="flex justify-between text-zinc-600">
-                    <button
-                      onClick={() => setShowDiscountModal(true)}
-                      className="text-amber-800 hover:underline flex items-center gap-1 font-semibold"
-                    >
-                      <Percent className="w-3 h-3" /> Apply Discount
-                    </button>
-                    <span className="font-mono font-semibold text-emerald-600">
-                      - {formatCurrency(totals.discountAmount)}
-                    </span>
-                  </div>
+                  {cart.items.length > 0 && (
+                    <>
+                      <div className="flex justify-between text-zinc-600">
+                        <span>New Items Subtotal ({totals.totalItemCount}):</span>
+                        <span className="font-mono font-semibold">{formatCurrency(totals.subtotal)}</span>
+                      </div>
 
-                  <div className="flex justify-between text-[11px] text-zinc-500">
-                    <span>CGST ({settings.default_cgst_rate}%) + SGST ({settings.default_sgst_rate}%):</span>
-                    <span className="font-mono font-semibold">{formatCurrency(totals.taxAmount)}</span>
-                  </div>
+                      <div className="flex justify-between text-zinc-600">
+                        <button
+                          onClick={() => setShowDiscountModal(true)}
+                          className="text-amber-800 hover:underline flex items-center gap-1 font-semibold"
+                        >
+                          <Percent className="w-3 h-3" /> Apply Discount
+                        </button>
+                        <span className="font-mono font-semibold text-emerald-600">
+                          - {formatCurrency(totals.discountAmount)}
+                        </span>
+                      </div>
+
+                      <div className="flex justify-between text-[11px] text-zinc-500">
+                        <span>GST ({settings.default_cgst_rate + settings.default_sgst_rate}%):</span>
+                        <span className="font-mono font-semibold">{formatCurrency(totals.taxAmount)}</span>
+                      </div>
+                    </>
+                  )}
 
                   <div className="flex justify-between font-bold text-sm text-zinc-900 pt-1.5 border-t border-zinc-200">
                     <span>Grand Total:</span>
                     <span className="font-mono text-base text-amber-950 font-black">
-                      {formatCurrency(totals.totalAmount)}
+                      {formatCurrency((activeRunningOrder?.total_amount || 0) + totals.totalAmount)}
                     </span>
                   </div>
                 </div>
 
                 {/* Hold Order & Clear Cart */}
-                <div className="flex gap-2 pt-1">
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => cart.holdCurrentOrder()}
-                    className="flex-1 text-xs h-8 border-amber-300 text-amber-900 bg-amber-50 hover:bg-amber-100"
-                  >
-                    <Layers className="w-3.5 h-3.5 mr-1 text-amber-700" />
-                    Hold Order
-                  </Button>
+                {cart.items.length > 0 && (
+                  <div className="flex gap-2 pt-1">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => cart.holdCurrentOrder()}
+                      className="flex-1 text-xs h-8 border-amber-300 text-amber-900 bg-amber-50 hover:bg-amber-100"
+                    >
+                      <Layers className="w-3.5 h-3.5 mr-1 text-amber-700" />
+                      Hold Order
+                    </Button>
 
-                  <Button
-                    variant="ghost"
-                    size="sm"
-                    onClick={() => cart.clearCart()}
-                    className="text-xs h-8 text-zinc-400 hover:text-rose-600"
-                  >
-                    Clear
-                  </Button>
-                </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => cart.clearCart()}
+                      className="text-xs h-8 text-zinc-400 hover:text-rose-600"
+                    >
+                      Clear
+                    </Button>
+                  </div>
+                )}
 
                 {/* Primary Order Submission Actions */}
                 <div className="grid grid-cols-2 gap-2 pt-1">
@@ -754,10 +1087,11 @@ export default function PosPage() {
                     variant="secondary"
                     size="md"
                     onClick={handleGenerateKot}
+                    disabled={cart.items.length === 0}
                     className="text-xs font-bold border border-amber-300"
                   >
                     <ChefHat className="w-4 h-4 mr-1.5 text-amber-800" />
-                    Send KOT
+                    {activeRunningOrder ? '+ Add KOT' : 'Send KOT'}
                   </Button>
 
                   <Button
@@ -910,6 +1244,8 @@ export default function PosPage() {
           </div>
         )}
       </div>
+    </div>
+  )}
 
       {/* =========================================================================
           MODAL 1: ITEM CUSTOMIZATION & ADDONS
@@ -1273,7 +1609,11 @@ export default function PosPage() {
         <ThermalInvoiceModal
           order={activeCreatedOrder}
           isOpen={showInvoiceModal}
-          onClose={() => setShowInvoiceModal(false)}
+          onClose={() => {
+            setShowInvoiceModal(false);
+            setPosMode('tables');
+            setActiveRunningOrder(null);
+          }}
         />
       )}
 
@@ -1283,7 +1623,11 @@ export default function PosPage() {
       <KotTicketModal
         order={kotModalOrder}
         isOpen={!!kotModalOrder}
-        onClose={() => setKotModalOrder(null)}
+        onClose={() => {
+          setKotModalOrder(null);
+          setPosMode('tables');
+          setActiveRunningOrder(null);
+        }}
         onSettleNow={(order) => {
           setKotModalOrder(null);
           setActiveCreatedOrder(order);
