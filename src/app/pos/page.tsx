@@ -42,6 +42,7 @@ import { ThermalInvoiceModal } from '@/components/billing/thermal-invoice-modal'
 import { KotTicketModal } from '@/components/billing/kot-ticket-modal';
 import { PosTableView } from '@/components/pos/table-view';
 import { TableMenuModal, ModalCartItem } from '@/components/pos/table-menu-modal';
+import { BillSettlementDock } from '@/components/pos/bill-settlement-dock';
 import { toast } from '@/lib/store/toast-store';
 
 export default function PosPage() {
@@ -74,6 +75,7 @@ export default function PosPage() {
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [activeCreatedOrder, setActiveCreatedOrder] = useState<Order | null>(null);
   const [kotModalOrder, setKotModalOrder] = useState<Order | null>(null);
+  const [showMobileBillsDrawer, setShowMobileBillsDrawer] = useState(false);
 
   // Keep activeRunningOrder fresh if orders in store change
   useEffect(() => {
@@ -347,22 +349,74 @@ export default function PosPage() {
   };
 
 
+  // Pending unsettled orders stats for mobile banner
+  const pendingOrders = useMemo(() => {
+    return orders.filter(
+      (o) =>
+        o.payment_status === 'unpaid' &&
+        o.order_status !== 'cancelled' &&
+        o.order_status !== 'completed'
+    );
+  }, [orders]);
+
+  const pendingOrdersTotal = useMemo(() => {
+    return pendingOrders.reduce((sum, o) => sum + (o.total_amount || 0), 0);
+  }, [pendingOrders]);
+
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden select-none relative">
-      {/* ===== PETPOOJA TABLE VIEW - ALWAYS ON ===== */}
-      <PosTableView
-        tables={tables}
-        orders={orders}
-        onSelectTable={handleSelectTableFromView}
-        onQuickBill={handleQuickBill}
-        onDelivery={handleDelivery}
-        onPickUp={handlePickUp}
-        onPrintBill={handlePrintTableBill}
-        onAddTable={handleAddTableFromView}
-        onSeedTables={handleSeedTablesFromView}
-        onTransferOrder={handleTransferOrderFromView}
-        onRefresh={syncWithSupabase}
-      />
+      {/* ===== SPLIT LAYOUT: PETPOOJA TABLE VIEW + BILL SETTLEMENT DOCK ===== */}
+      <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
+        {/* Left: Petpooja Table View Floor Plan */}
+        <div className="flex-1 flex flex-col overflow-hidden min-w-0">
+          <PosTableView
+            tables={tables}
+            orders={orders}
+            onSelectTable={handleSelectTableFromView}
+            onQuickBill={handleQuickBill}
+            onDelivery={handleDelivery}
+            onPickUp={handlePickUp}
+            onPrintBill={handlePrintTableBill}
+            onAddTable={handleAddTableFromView}
+            onSeedTables={handleSeedTablesFromView}
+            onTransferOrder={handleTransferOrderFromView}
+            onRefresh={syncWithSupabase}
+          />
+        </div>
+
+        {/* Right: Bill Settlement & Active Orders Dock */}
+        <BillSettlementDock
+          orders={orders}
+          tables={tables}
+          onSettleOrder={handlePrintTableBill}
+          onAddItemsToOrder={handleAddItemsToTable}
+          onPrintOrder={handlePrintTableBill}
+          onQuickBill={handleQuickBill}
+          isOpenOnMobile={showMobileBillsDrawer}
+          onCloseMobile={() => setShowMobileBillsDrawer(false)}
+        />
+      </div>
+
+      {/* Floating Bottom Bar for Mobile (< lg) when there are active bills */}
+      {pendingOrders.length > 0 && !showMobileBillsDrawer && (
+        <div className="lg:hidden fixed bottom-3 left-3 right-3 z-30 pointer-events-none">
+          <button
+            onClick={() => setShowMobileBillsDrawer(true)}
+            className="pointer-events-auto w-full bg-gradient-to-r from-emerald-600 via-amber-600 to-[#7A242B] text-white p-3 rounded-xl shadow-2xl flex items-center justify-between border border-white/20 active:scale-98 transition-all"
+          >
+            <div className="flex items-center gap-2">
+              <span className="w-6 h-6 rounded-lg bg-white/25 flex items-center justify-center font-bold text-xs font-mono">
+                {pendingOrders.length}
+              </span>
+              <span className="text-xs font-bold">Active Bills to Settle</span>
+            </div>
+            <div className="flex items-center gap-1.5 text-xs font-black font-mono">
+              <span>{formatCurrency(pendingOrdersTotal)}</span>
+              <span className="bg-white/20 px-2 py-0.5 rounded-lg font-bold font-sans">Open Dock →</span>
+            </div>
+          </button>
+        </div>
+      )}
 
       {/* ===== TABLE MENU POP-UP MODAL ===== */}
       {showTableMenuModal && selectedModalTable && (
