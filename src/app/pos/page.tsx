@@ -41,6 +41,7 @@ import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { ThermalInvoiceModal } from '@/components/billing/thermal-invoice-modal';
 import { KotTicketModal } from '@/components/billing/kot-ticket-modal';
 import { PosTableView } from '@/components/pos/table-view';
+import { TableMenuModal, ModalCartItem } from '@/components/pos/table-menu-modal';
 import { toast } from '@/lib/store/toast-store';
 
 export default function PosPage() {
@@ -89,6 +90,10 @@ export default function PosPage() {
   const [activeCreatedOrder, setActiveCreatedOrder] = useState<Order | null>(null);
   const [kotModalOrder, setKotModalOrder] = useState<Order | null>(null);
 
+  // Table Menu Pop-up Modal State
+  const [selectedModalTable, setSelectedModalTable] = useState<CafeTable | null>(null);
+  const [showTableMenuModal, setShowTableMenuModal] = useState(false);
+
   // Customer form state
   const [custPhone, setCustPhone] = useState('');
   const [custName, setCustName] = useState('');
@@ -102,10 +107,11 @@ export default function PosPage() {
 
   // Keep activeRunningOrder fresh if orders in store change
   useEffect(() => {
-    if (activeRunningOrder && cart.selectedTable) {
+    if (activeRunningOrder && (cart.selectedTable || selectedModalTable)) {
+      const targetTableId = cart.selectedTable?.id || selectedModalTable?.id;
       const refreshed = orders.find(
         (o) =>
-          (o.table_id === cart.selectedTable?.id || o.table?.id === cart.selectedTable?.id) &&
+          (o.table_id === targetTableId || o.table?.id === targetTableId) &&
           o.payment_status === 'unpaid' &&
           o.order_status !== 'cancelled' &&
           o.order_status !== 'completed'
@@ -114,25 +120,172 @@ export default function PosPage() {
         setActiveRunningOrder(refreshed);
       }
     }
-  }, [orders, cart.selectedTable, activeRunningOrder]);
+  }, [orders, cart.selectedTable, selectedModalTable, activeRunningOrder]);
 
-  // Table selection from Petpooja Table View
+  // Table selection from Petpooja Table View: Open Menu Pop-up Modal directly!
   const handleSelectTableFromView = (table: CafeTable, existingOrder?: Order) => {
-    cart.setOrderType('dine_in');
+    setSelectedModalTable(table);
+    setActiveRunningOrder(existingOrder || null);
     cart.setSelectedTable(table);
+    setShowTableMenuModal(true);
+  };
 
-    if (existingOrder) {
-      setActiveRunningOrder(existingOrder);
-      if (existingOrder.customer) {
-        cart.setSelectedCustomer(existingOrder.customer);
+  // Handle Send KOT from Table Menu Modal
+  const handleSendKotFromModal = (items: ModalCartItem[], notes?: string) => {
+    if (!selectedModalTable || items.length === 0) return;
+
+    const addSubtotal = items.reduce((s, i) => s + i.subtotal, 0);
+    const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+    const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
+    const addTotal = addSubtotal + addTax;
+
+    if (activeRunningOrder) {
+      // Adding additional items to existing running table order
+      const newOrderItems: OrderItem[] = items.map((ci) => ({
+        id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        order_id: activeRunningOrder.id,
+        menu_item_id: ci.menuItem.id,
+        variant_id: ci.variant?.id,
+        item_name: ci.menuItem.name,
+        variant_name: ci.variant?.name,
+        unit_price: ci.unitPrice,
+        quantity: ci.quantity,
+        subtotal: ci.subtotal,
+        special_instructions: ci.notes,
+        item_status: 'preparing',
+      }));
+
+      const updated = addItemsToExistingOrder(activeRunningOrder.id, newOrderItems, {
+        subtotal: addSubtotal,
+        cgst: addTax / 2,
+        sgst: addTax / 2,
+        taxAmount: addTax,
+        totalAmount: addTotal,
+      });
+
+      if (updated) {
+        setKotModalOrder({
+          ...updated,
+          items: newOrderItems,
+        });
+        toast.kot(updated.kot_number || 'KOT', updated.order_number, updated.table?.table_number);
       }
     } else {
-      setActiveRunningOrder(null);
-      cart.clearCart();
+      // Fresh KOT for this table
+      const newOrder = createOrder({
+        order_type: 'dine_in',
+        table_id: selectedModalTable.id,
+        table: selectedModalTable,
+        staff_id: currentProfile?.id,
+        order_status: 'preparing',
+        payment_status: 'unpaid',
+        subtotal: addSubtotal,
+        discount_amount: 0,
+        tax_amount: addTax,
+        cgst_amount: addTax / 2,
+        sgst_amount: addTax / 2,
+        round_off: 0,
+        total_amount: addTotal,
+        notes,
+        items: items.map((ci) => ({
+          id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          order_id: '',
+          menu_item_id: ci.menuItem.id,
+          variant_id: ci.variant?.id,
+          item_name: ci.menuItem.name,
+          variant_name: ci.variant?.name,
+          unit_price: ci.unitPrice,
+          quantity: ci.quantity,
+          subtotal: ci.subtotal,
+          special_instructions: ci.notes,
+          item_status: 'preparing',
+        })),
+      });
+
+      setKotModalOrder(newOrder);
+      toast.kot(newOrder.kot_number || 'KOT', newOrder.order_number, newOrder.table?.table_number);
     }
 
-    setPosMode('menu');
-    setMobilePosView('menu');
+    setShowTableMenuModal(false);
+    setSelectedModalTable(null);
+    setActiveRunningOrder(null);
+  };
+
+  // Handle Proceed to Settlement from Table Menu Modal: Opens Bill Settlement Modal!
+  const handleProceedToSettlementFromModal = (orderToSettle: Order, newItems?: ModalCartItem[]) => {
+    if (activeRunningOrder && newItems && newItems.length > 0) {
+      // First append the newly selected items
+      const newOrderItems: OrderItem[] = newItems.map((ci) => ({
+        id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        order_id: activeRunningOrder.id,
+        menu_item_id: ci.menuItem.id,
+        variant_id: ci.variant?.id,
+        item_name: ci.menuItem.name,
+        variant_name: ci.variant?.name,
+        unit_price: ci.unitPrice,
+        quantity: ci.quantity,
+        subtotal: ci.subtotal,
+        special_instructions: ci.notes,
+        item_status: 'preparing',
+      }));
+
+      const addSubtotal = newItems.reduce((s, i) => s + i.subtotal, 0);
+      const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+      const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
+      const addTotal = addSubtotal + addTax;
+
+      const updated = addItemsToExistingOrder(activeRunningOrder.id, newOrderItems, {
+        subtotal: addSubtotal,
+        cgst: addTax / 2,
+        sgst: addTax / 2,
+        taxAmount: addTax,
+        totalAmount: addTotal,
+      });
+
+      setActiveCreatedOrder(updated || activeRunningOrder);
+    } else if (!activeRunningOrder && newItems && newItems.length > 0) {
+      // Fresh order directly to settlement: create the order in system
+      const addSubtotal = newItems.reduce((s, i) => s + i.subtotal, 0);
+      const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+      const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
+      const addTotal = addSubtotal + addTax;
+
+      const newOrder = createOrder({
+        order_type: 'dine_in',
+        table_id: selectedModalTable?.id,
+        table: selectedModalTable || undefined,
+        staff_id: currentProfile?.id,
+        order_status: 'preparing',
+        payment_status: 'unpaid',
+        subtotal: addSubtotal,
+        discount_amount: 0,
+        tax_amount: addTax,
+        cgst_amount: addTax / 2,
+        sgst_amount: addTax / 2,
+        round_off: 0,
+        total_amount: addTotal,
+        items: newItems.map((ci) => ({
+          id: `oi-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+          order_id: '',
+          menu_item_id: ci.menuItem.id,
+          variant_id: ci.variant?.id,
+          item_name: ci.menuItem.name,
+          variant_name: ci.variant?.name,
+          unit_price: ci.unitPrice,
+          quantity: ci.quantity,
+          subtotal: ci.subtotal,
+          special_instructions: ci.notes,
+          item_status: 'preparing',
+        })),
+      });
+
+      setActiveCreatedOrder(newOrder);
+    } else {
+      setActiveCreatedOrder(orderToSettle);
+    }
+
+    setShowTableMenuModal(false);
+    setShowInvoiceModal(true);
   };
 
   const handleQuickBill = () => {
@@ -1603,6 +1756,27 @@ export default function PosPage() {
       )}
 
       {/* =========================================================================
+          MODAL 4.5: TABLE MENU POP-UP MODAL (Quick Order & Settlement)
+      ========================================================================= */}
+      {showTableMenuModal && selectedModalTable && (
+        <TableMenuModal
+          table={selectedModalTable}
+          existingOrder={activeRunningOrder}
+          menuItems={menuItems}
+          categories={categories}
+          settings={settings}
+          isOpen={showTableMenuModal}
+          onClose={() => {
+            setShowTableMenuModal(false);
+            setSelectedModalTable(null);
+            setActiveRunningOrder(null);
+          }}
+          onSendKot={handleSendKotFromModal}
+          onProceedToSettlement={handleProceedToSettlementFromModal}
+        />
+      )}
+
+      {/* =========================================================================
           MODAL 5: THERMAL INVOICE & GST PAYMENT
       ========================================================================= */}
       {showInvoiceModal && activeCreatedOrder && (
@@ -1613,6 +1787,8 @@ export default function PosPage() {
             setShowInvoiceModal(false);
             setPosMode('tables');
             setActiveRunningOrder(null);
+            setSelectedModalTable(null);
+            syncWithSupabase();
           }}
         />
       )}
@@ -1627,6 +1803,8 @@ export default function PosPage() {
           setKotModalOrder(null);
           setPosMode('tables');
           setActiveRunningOrder(null);
+          setSelectedModalTable(null);
+          syncWithSupabase();
         }}
         onSettleNow={(order) => {
           setKotModalOrder(null);
