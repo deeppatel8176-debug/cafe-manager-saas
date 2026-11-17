@@ -2,332 +2,1222 @@
 
 import React, { useState, useMemo } from 'react';
 import {
-  BarChart3,
-  Download,
-  Printer,
-  Calendar,
-  FileSpreadsheet,
+  PieChart,
+  Layers,
   TrendingUp,
+  BarChart3,
+  Activity,
+  Users,
+  ArrowRight,
+  ArrowLeft,
+  Calendar,
+  Printer,
+  FileSpreadsheet,
+  Search,
   IndianRupee,
   Receipt,
+  Download,
+  CheckCircle2,
+  Clock,
+  Utensils,
+  Bike,
+  Package,
+  Coffee,
+  Sparkles,
+  UserCheck,
   Percent,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Input } from '@/components/ui/input';
 import { useCafeStore } from '@/lib/store/cafe-store';
-import { formatCurrency } from '@/lib/utils';
+import { useAuthStore } from '@/lib/store/auth-store';
+import { formatCurrency, formatDateTime } from '@/lib/utils';
+import { Order, OrderItem } from '@/types';
+
+type ReportType =
+  | 'hub'
+  | 'category_summary'
+  | 'item_summary'
+  | 'sales_summary'
+  | 'order_report'
+  | 'executive_sales'
+  | 'employee_summary';
+
+type DateFilter = 'all' | 'today' | 'yesterday' | 'this_week' | 'this_month';
 
 export default function ReportsPage() {
-  const { orders, expenses, settings } = useCafeStore();
-  const [reportType, setReportType] = useState<'sales' | 'gst' | 'items' | 'pnl'>('sales');
+  const { orders, categories, menuItems, expenses, settings } = useCafeStore();
+  const { allStaff } = useAuthStore();
 
-  const reportStats = useMemo(() => {
-    const paidOrders = orders.filter((o) => o.payment_status === 'paid');
-    const grossSales = paidOrders.reduce((sum, o) => sum + o.subtotal, 0);
-    const totalDiscounts = paidOrders.reduce((sum, o) => sum + o.discount_amount, 0);
-    const totalCGST = paidOrders.reduce((sum, o) => sum + o.cgst_amount, 0);
-    const totalSGST = paidOrders.reduce((sum, o) => sum + o.sgst_amount, 0);
-    const totalGST = totalCGST + totalSGST;
-    const netRevenue = paidOrders.reduce((sum, o) => sum + o.total_amount, 0);
+  const [activeReport, setActiveReport] = useState<ReportType>('hub');
+  const [dateFilter, setDateFilter] = useState<DateFilter>('today');
+  const [searchQuery, setSearchQuery] = useState('');
 
-    const totalExpenses = expenses.reduce((sum, e) => sum + e.amount, 0);
-    const estimatedProfit = netRevenue - totalGST - totalExpenses;
+  // 1. Filter Orders by selected Date Range
+  const filteredOrders = useMemo(() => {
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfYesterday = startOfToday - 24 * 60 * 60 * 1000;
+    const startOfWeek = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+    const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
 
-    // Item-wise sales
-    const itemMap: Record<string, { name: string; qty: number; revenue: number }> = {};
-    paidOrders.forEach((o) => {
-      o.items.forEach((item) => {
-        if (!itemMap[item.item_name]) {
-          itemMap[item.item_name] = { name: item.item_name, qty: 0, revenue: 0 };
-        }
-        itemMap[item.item_name].qty += item.quantity;
-        itemMap[item.item_name].revenue += item.subtotal;
-      });
+    return orders.filter((o) => {
+      const t = new Date(o.created_at).getTime();
+      if (dateFilter === 'today') return t >= startOfToday;
+      if (dateFilter === 'yesterday') return t >= startOfYesterday && t < startOfToday;
+      if (dateFilter === 'this_week') return t >= startOfWeek;
+      if (dateFilter === 'this_month') return t >= startOfMonth;
+      return true; // 'all'
     });
+  }, [orders, dateFilter]);
+
+  // Paid orders in date range
+  const paidOrders = useMemo(() => {
+    return filteredOrders.filter((o) => o.payment_status === 'paid');
+  }, [filteredOrders]);
+
+  // Overall Financial Stats
+  const stats = useMemo(() => {
+    const grossSales = paidOrders.reduce((sum, o) => sum + (o.subtotal || 0), 0);
+    const totalDiscounts = paidOrders.reduce((sum, o) => sum + (o.discount_amount || 0), 0);
+    const totalCGST = paidOrders.reduce((sum, o) => sum + (o.cgst_amount || 0), 0);
+    const totalSGST = paidOrders.reduce((sum, o) => sum + (o.sgst_amount || 0), 0);
+    const totalTax = totalCGST + totalSGST;
+    const netRevenue = paidOrders.reduce((sum, o) => sum + (o.total_amount || 0), 0);
+    const totalOrdersCount = filteredOrders.length;
+    const avgOrderValue = totalOrdersCount > 0 ? netRevenue / (paidOrders.length || 1) : 0;
 
     return {
-      orderCount: paidOrders.length,
       grossSales,
       totalDiscounts,
       totalCGST,
       totalSGST,
-      totalGST,
+      totalTax,
       netRevenue,
-      totalExpenses,
-      estimatedProfit,
-      itemWise: Object.values(itemMap).sort((a, b) => b.revenue - a.revenue),
+      totalOrdersCount,
+      paidOrdersCount: paidOrders.length,
+      avgOrderValue,
     };
-  }, [orders, expenses]);
+  }, [filteredOrders, paidOrders]);
 
-  const handleExportCSV = () => {
+  // Helper map from menuItemId -> Category
+  const categoryByItemMap = useMemo(() => {
+    const map = new Map<string, { catId: string; catName: string }>();
+    menuItems.forEach((m) => {
+      const cat = categories.find((c) => c.id === m.category_id);
+      map.set(m.id, {
+        catId: m.category_id,
+        catName: cat?.name || 'General Menu',
+      });
+      // Also map by name lowercase
+      map.set(m.name.toLowerCase(), {
+        catId: m.category_id,
+        catName: cat?.name || 'General Menu',
+      });
+    });
+    return map;
+  }, [menuItems, categories]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 1: CATEGORY SUMMARY DATA
+  // ---------------------------------------------------------------------------
+  const categorySummaryData = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        categoryId: string;
+        categoryName: string;
+        itemsSold: number;
+        grossSales: number;
+        discount: number;
+        tax: number;
+        netRevenue: number;
+      }
+    > = {};
+
+    paidOrders.forEach((ord) => {
+      (ord.items || []).forEach((item) => {
+        const catInfo =
+          categoryByItemMap.get(item.menu_item_id) ||
+          categoryByItemMap.get(item.item_name.toLowerCase()) || {
+            catId: 'cat-general',
+            catName: 'General Cafe',
+          };
+
+        if (!map[catInfo.catName]) {
+          map[catInfo.catName] = {
+            categoryId: catInfo.catId,
+            categoryName: catInfo.catName,
+            itemsSold: 0,
+            grossSales: 0,
+            discount: 0,
+            tax: 0,
+            netRevenue: 0,
+          };
+        }
+
+        const itemSubtotal = item.subtotal || item.unit_price * item.quantity;
+        map[catInfo.catName].itemsSold += item.quantity;
+        map[catInfo.catName].grossSales += itemSubtotal;
+        map[catInfo.catName].netRevenue += itemSubtotal;
+      });
+    });
+
+    const totalNet = Object.values(map).reduce((s, c) => s + c.netRevenue, 0) || 1;
+
+    return Object.values(map)
+      .map((cat) => ({
+        ...cat,
+        sharePct: Math.round((cat.netRevenue / totalNet) * 100),
+      }))
+      .sort((a, b) => b.netRevenue - a.netRevenue);
+  }, [paidOrders, categoryByItemMap]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 2: ITEM SUMMARY DATA
+  // ---------------------------------------------------------------------------
+  const itemSummaryData = useMemo(() => {
+    const map: Record<
+      string,
+      {
+        itemId: string;
+        itemName: string;
+        categoryName: string;
+        quantitySold: number;
+        unitPrice: number;
+        grossAmount: number;
+      }
+    > = {};
+
+    paidOrders.forEach((ord) => {
+      (ord.items || []).forEach((item) => {
+        const key = item.item_name;
+        const catInfo =
+          categoryByItemMap.get(item.menu_item_id) ||
+          categoryByItemMap.get(item.item_name.toLowerCase()) || {
+            catId: 'cat-general',
+            catName: 'General',
+          };
+
+        if (!map[key]) {
+          map[key] = {
+            itemId: item.menu_item_id,
+            itemName: item.item_name,
+            categoryName: catInfo.catName,
+            quantitySold: 0,
+            unitPrice: item.unit_price,
+            grossAmount: 0,
+          };
+        }
+
+        map[key].quantitySold += item.quantity;
+        map[key].grossAmount += item.subtotal || item.unit_price * item.quantity;
+      });
+    });
+
+    let list = Object.values(map).sort((a, b) => b.grossAmount - a.grossAmount);
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (i) => i.itemName.toLowerCase().includes(q) || i.categoryName.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [paidOrders, categoryByItemMap, searchQuery]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 3: SALES SUMMARY DATA (Order / Invoice Wise)
+  // ---------------------------------------------------------------------------
+  const salesSummaryData = useMemo(() => {
+    let list = [...paidOrders].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (o) =>
+          o.order_number.toLowerCase().includes(q) ||
+          o.customer?.name?.toLowerCase().includes(q) ||
+          o.table?.table_number?.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [paidOrders, searchQuery]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 4: ORDER REPORT DATA (Order-wise Status & Collections)
+  // ---------------------------------------------------------------------------
+  const orderReportData = useMemo(() => {
+    let list = [...filteredOrders].sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
+    if (searchQuery.trim()) {
+      const q = searchQuery.toLowerCase();
+      list = list.filter(
+        (o) =>
+          o.order_number.toLowerCase().includes(q) ||
+          o.kot_number?.toLowerCase().includes(q) ||
+          o.order_status.toLowerCase().includes(q) ||
+          o.payment_status.toLowerCase().includes(q)
+      );
+    }
+    return list;
+  }, [filteredOrders, searchQuery]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 5: EXECUTIVE SALES REPORT DATA
+  // ---------------------------------------------------------------------------
+  const executiveSalesData = useMemo(() => {
+    // Breakdown by order type
+    let dineInSales = 0;
+    let dineInOrders = 0;
+    let takeawaySales = 0;
+    let takeawayOrders = 0;
+    let deliverySales = 0;
+    let deliveryOrders = 0;
+
+    paidOrders.forEach((o) => {
+      if (o.order_type === 'dine_in') {
+        dineInSales += o.total_amount;
+        dineInOrders += 1;
+      } else if (o.order_type === 'takeaway') {
+        takeawaySales += o.total_amount;
+        takeawayOrders += 1;
+      } else if (o.order_type === 'delivery') {
+        deliverySales += o.total_amount;
+        deliveryOrders += 1;
+      }
+    });
+
+    // Top 5 Star Items
+    const topItems = [...itemSummaryData].slice(0, 5);
+
+    return {
+      dineInSales,
+      dineInOrders,
+      takeawaySales,
+      takeawayOrders,
+      deliverySales,
+      deliveryOrders,
+      topItems,
+    };
+  }, [paidOrders, itemSummaryData]);
+
+  // ---------------------------------------------------------------------------
+  // REPORT 6: EMPLOYEE SUMMARY DATA
+  // ---------------------------------------------------------------------------
+  const employeeSummaryData = useMemo(() => {
+    const staffMap: Record<
+      string,
+      {
+        staffId: string;
+        staffName: string;
+        role: string;
+        ordersHandled: number;
+        totalCollected: number;
+      }
+    > = {};
+
+    allStaff.forEach((s) => {
+      staffMap[s.id] = {
+        staffId: s.id,
+        staffName: s.full_name,
+        role: s.role.replace('_', ' ').toUpperCase(),
+        ordersHandled: 0,
+        totalCollected: 0,
+      };
+    });
+
+    paidOrders.forEach((o) => {
+      const staffKey = o.staff_id || allStaff[0]?.id || 'unknown';
+      if (!staffMap[staffKey]) {
+        staffMap[staffKey] = {
+          staffId: staffKey,
+          staffName: o.staff?.full_name || 'Counter Staff',
+          role: 'CASHIER',
+          ordersHandled: 0,
+          totalCollected: 0,
+        };
+      }
+      staffMap[staffKey].ordersHandled += 1;
+      staffMap[staffKey].totalCollected += o.total_amount;
+    });
+
+    return Object.values(staffMap).sort((a, b) => b.totalCollected - a.totalCollected);
+  }, [allStaff, paidOrders]);
+
+  // CSV Export Handler
+  const handleExportCSV = (filename: string, header: string, rows: string[]) => {
     let csvContent = 'data:text/csv;charset=utf-8,';
-    csvContent += 'Order Number,Date,Type,Payment Status,Subtotal,Discount,CGST,SGST,Total\n';
-    orders.forEach((o) => {
-      csvContent += `${o.order_number},${o.created_at},${o.order_type},${o.payment_status},${o.subtotal},${o.discount_amount},${o.cgst_amount},${o.sgst_amount},${o.total_amount}\n`;
+    csvContent += header + '\n';
+    rows.forEach((r) => {
+      csvContent += r + '\n';
     });
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement('a');
     link.setAttribute('href', encodedUri);
-    link.setAttribute('download', `cafe_sales_report_${new Date().toISOString().split('T')[0]}.csv`);
+    link.setAttribute('download', `${filename}_${new Date().toISOString().split('T')[0]}.csv`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
   };
 
+  // Export by current active report
+  const exportCurrentReport = () => {
+    if (activeReport === 'category_summary') {
+      const rows = categorySummaryData.map(
+        (c) => `"${c.categoryName}",${c.itemsSold},${c.grossSales},${c.netRevenue},${c.sharePct}%`
+      );
+      handleExportCSV('category_summary_report', 'Category Name,Items Sold,Gross Sales,Net Revenue,Share %', rows);
+    } else if (activeReport === 'item_summary') {
+      const rows = itemSummaryData.map(
+        (i) => `"${i.itemName}","${i.categoryName}",${i.quantitySold},${i.unitPrice},${i.grossAmount}`
+      );
+      handleExportCSV('item_summary_report', 'Item Name,Category,Quantity Sold,Unit Price,Gross Amount', rows);
+    } else if (activeReport === 'sales_summary') {
+      const rows = salesSummaryData.map(
+        (s) =>
+          `"${s.order_number}","${s.created_at}","${s.order_type}","${s.table?.table_number || 'N/A'}",${s.subtotal},${s.discount_amount},${s.tax_amount},${s.total_amount}`
+      );
+      handleExportCSV('sales_summary_report', 'Order Number,Date,Type,Table,Subtotal,Discount,Tax,Total Amount', rows);
+    } else if (activeReport === 'order_report') {
+      const rows = orderReportData.map(
+        (o) =>
+          `"${o.order_number}","${o.kot_number || ''}","${o.created_at}","${o.order_type}","${o.order_status}","${o.payment_status}",${o.total_amount}`
+      );
+      handleExportCSV('order_status_report', 'Order Number,KOT Number,Date,Type,Status,Payment Status,Total', rows);
+    } else if (activeReport === 'employee_summary') {
+      const rows = employeeSummaryData.map((e) => `"${e.staffName}","${e.role}",${e.ordersHandled},${e.totalCollected}`);
+      handleExportCSV('employee_summary_report', 'Employee Name,Role,Orders Handled,Total Collection', rows);
+    } else {
+      // General sales export
+      const rows = orders.map(
+        (o) =>
+          `"${o.order_number}","${o.created_at}","${o.order_type}","${o.payment_status}",${o.subtotal},${o.tax_amount},${o.total_amount}`
+      );
+      handleExportCSV('all_sales_report', 'Order Number,Date,Type,Payment Status,Subtotal,Tax,Total', rows);
+    }
+  };
+
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
-      {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      {/* =========================================================================
+          TOP BANNER & DATE FILTER CONTROLS
+      ========================================================================= */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-zinc-200">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
-            Financial & GST Analytics Reports
-          </h1>
-          <p className="text-xs text-zinc-500">
-            GST compliance filings, item velocity, P&L estimations, and CSV export
+          <div className="flex items-center gap-2">
+            {activeReport !== 'hub' && (
+              <button
+                onClick={() => {
+                  setActiveReport('hub');
+                  setSearchQuery('');
+                }}
+                className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors shadow-2xs mr-1"
+                title="Back to Reports Hub"
+              >
+                <ArrowLeft className="w-4 h-4" />
+              </button>
+            )}
+            <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+              {activeReport === 'hub' ? 'Reports Screen' : getReportTitle(activeReport)}
+            </h1>
+          </div>
+          <p className="text-xs text-zinc-500 mt-0.5">
+            {activeReport === 'hub'
+              ? 'Petpooja analytics hub: Category, Item velocity, Order ledger, Sales & Employee reports'
+              : getReportSubtitle(activeReport)}
           </p>
         </div>
 
+        {/* Action Controls: Date Range, Print, Export */}
         <div className="flex flex-wrap items-center gap-2">
-          <Button variant="outline" size="sm" onClick={() => window.print()}>
-            <Printer className="w-4 h-4 mr-1.5" />
-            Print Report
+          {/* Date Range Selector Pills */}
+          <div className="bg-zinc-100 p-1 rounded-xl flex items-center gap-1 border border-zinc-200 text-xs">
+            <Calendar className="w-3.5 h-3.5 text-zinc-500 ml-1.5 mr-0.5" />
+            {(
+              [
+                { key: 'today', label: 'Today' },
+                { key: 'yesterday', label: 'Yesterday' },
+                { key: 'this_week', label: 'Last 7 Days' },
+                { key: 'this_month', label: 'This Month' },
+                { key: 'all', label: 'All Time' },
+              ] as const
+            ).map((df) => (
+              <button
+                key={df.key}
+                onClick={() => setDateFilter(df.key)}
+                className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                  dateFilter === df.key
+                    ? 'bg-amber-600 text-white shadow-2xs'
+                    : 'text-zinc-600 hover:text-zinc-900 hover:bg-white/60'
+                }`}
+              >
+                {df.label}
+              </button>
+            ))}
+          </div>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="border-zinc-300 text-xs font-bold gap-1.5 bg-white shadow-2xs"
+          >
+            <Printer className="w-3.5 h-3.5 text-zinc-600" />
+            <span className="hidden sm:inline">Print</span>
           </Button>
 
-          <Button variant="primary" size="sm" onClick={handleExportCSV}>
-            <FileSpreadsheet className="w-4 h-4 mr-1.5" />
-            Export CSV
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={exportCurrentReport}
+            className="text-xs font-bold gap-1.5 shadow-2xs"
+          >
+            <FileSpreadsheet className="w-3.5 h-3.5" />
+            <span>Export CSV</span>
           </Button>
         </div>
       </div>
 
-      {/* Report Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
-        {[
-          { key: 'sales', label: 'Revenue Overview' },
-          { key: 'gst', label: 'GST Tax Compliance' },
-          { key: 'items', label: 'Item-wise Product Sales' },
-          { key: 'pnl', label: 'Estimated Profit & Loss' },
-        ].map((tab) => (
-          <button
-            key={tab.key}
-            onClick={() => setReportType(tab.key as any)}
-            className={`px-3 py-1.5 text-xs font-bold rounded-lg transition-all ${
-              reportType === tab.key
-                ? 'bg-amber-600 text-white shadow-sm'
-                : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
-            }`}
-          >
-            {tab.label}
-          </button>
-        ))}
-      </div>
-
-      {/* KPI Highlights */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <Card className="border-amber-200/60 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase">Gross Sales</CardTitle>
-            <IndianRupee className="w-4 h-4 text-amber-700" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-zinc-900">
-              {formatCurrency(reportStats.grossSales)}
+      {/* =========================================================================
+          VIEW 1: REPORTS SCREEN HUB (Petpooja Card Grid)
+      ========================================================================= */}
+      {activeReport === 'hub' ? (
+        <div className="space-y-6">
+          {/* Quick Metrics Header Strip */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div className="p-3.5 rounded-xl bg-white border border-amber-200 shadow-2xs">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Net Revenue</span>
+              <span className="text-xl font-black text-amber-950 font-mono mt-0.5 block">
+                {formatCurrency(stats.netRevenue)}
+              </span>
+              <span className="text-[10px] text-emerald-600 font-bold">{stats.paidOrdersCount} Paid Invoices</span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">{reportStats.orderCount} paid orders</p>
-          </CardContent>
-        </Card>
 
-        <Card className="border-amber-200/60 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase">Total GST Collected</CardTitle>
-            <Receipt className="w-4 h-4 text-blue-700" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-blue-700">
-              {formatCurrency(reportStats.totalGST)}
+            <div className="p-3.5 rounded-xl bg-white border border-amber-200 shadow-2xs">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Total GST</span>
+              <span className="text-xl font-black text-blue-900 font-mono mt-0.5 block">
+                {formatCurrency(stats.totalTax)}
+              </span>
+              <span className="text-[10px] text-zinc-500">CGST + SGST (5%)</span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">
-              CGST: {formatCurrency(reportStats.totalCGST)} • SGST: {formatCurrency(reportStats.totalSGST)}
-            </p>
-          </CardContent>
-        </Card>
 
-        <Card className="border-amber-200/60 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase">Operational Expenses</CardTitle>
-            <TrendingUp className="w-4 h-4 text-rose-700" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold text-rose-700">
-              {formatCurrency(reportStats.totalExpenses)}
+            <div className="p-3.5 rounded-xl bg-white border border-amber-200 shadow-2xs">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Average Bill (AOV)</span>
+              <span className="text-xl font-black text-zinc-900 font-mono mt-0.5 block">
+                {formatCurrency(stats.avgOrderValue)}
+              </span>
+              <span className="text-[10px] text-zinc-500">Per Table / Order</span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">{expenses.length} recorded entries</p>
-          </CardContent>
-        </Card>
 
-        <Card className="border-amber-200/60 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase">Estimated Net Margin</CardTitle>
-            <TrendingUp className="w-4 h-4 text-emerald-700" />
-          </CardHeader>
-          <CardContent>
-            <div
-              className={`text-2xl font-bold ${
-                reportStats.estimatedProfit >= 0 ? 'text-emerald-700' : 'text-rose-700'
-              }`}
+            <div className="p-3.5 rounded-xl bg-white border border-amber-200 shadow-2xs">
+              <span className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider block">Orders Processed</span>
+              <span className="text-xl font-black text-emerald-700 font-mono mt-0.5 block">
+                {stats.totalOrdersCount}
+              </span>
+              <span className="text-[10px] text-zinc-500">{dateFilter.replace('_', ' ').toUpperCase()}</span>
+            </div>
+          </div>
+
+          {/* THE EXACT 6 REPORT CARDS FROM PETPOOJA */}
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* 1. Category Summary */}
+            <ReportHubCard
+              icon={<PieChart className="w-5 h-5 text-zinc-700" />}
+              title="Category Summary"
+              description="Categories sold for the date and time selected."
+              badgeText={`${categorySummaryData.length} Categories`}
+              onClick={() => setActiveReport('category_summary')}
+            />
+
+            {/* 2. Item Summary */}
+            <ReportHubCard
+              icon={<Layers className="w-5 h-5 text-zinc-700" />}
+              title="Item Summary"
+              description="Items of the categories sold for the date and time selected."
+              badgeText={`${itemSummaryData.length} Menu Items`}
+              onClick={() => setActiveReport('item_summary')}
+            />
+
+            {/* 3. Sales Summary */}
+            <ReportHubCard
+              icon={<TrendingUp className="w-5 h-5 text-zinc-700" />}
+              title="Sales Summary"
+              description="Order/Invoice-wise sales report including the tips collected for the invoice."
+              badgeText={formatCurrency(stats.netRevenue)}
+              onClick={() => setActiveReport('sales_summary')}
+            />
+
+            {/* 4. Order Report */}
+            <ReportHubCard
+              icon={<BarChart3 className="w-5 h-5 text-zinc-700" />}
+              title="Order Report"
+              description="Order-wise status as well as collection report."
+              badgeText={`${filteredOrders.length} Orders`}
+              onClick={() => setActiveReport('order_report')}
+            />
+
+            {/* 5. Executive Sales Report */}
+            <ReportHubCard
+              icon={<Activity className="w-5 h-5 text-zinc-700" />}
+              title="Executive Sales Report"
+              description="A short breakdown of all your sales and bookings."
+              badgeText="AOV & Channels"
+              onClick={() => setActiveReport('executive_sales')}
+            />
+
+            {/* 6. Employee Summary */}
+            <ReportHubCard
+              icon={<Users className="w-5 h-5 text-zinc-700" />}
+              title="Employee Summary"
+              description="Employee-wise collection as well as a summary report along with waiter/delivery report."
+              badgeText={`${allStaff.length} Staff Members`}
+              onClick={() => setActiveReport('employee_summary')}
+            />
+          </div>
+
+          {/* Top Selling Items & Categories Visual Highlights */}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2">
+            {/* Top Categories Progress Breakdown */}
+            <Card className="border-amber-200/80 bg-white shadow-2xs">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <PieChart className="w-4 h-4 text-amber-700" />
+                    Top Revenue Categories
+                  </span>
+                  <button
+                    onClick={() => setActiveReport('category_summary')}
+                    className="text-xs text-amber-800 hover:underline font-bold"
+                  >
+                    View All →
+                  </button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                {categorySummaryData.length === 0 ? (
+                  <p className="text-xs text-zinc-400 py-6 text-center">No category sales recorded in this period</p>
+                ) : (
+                  categorySummaryData.slice(0, 5).map((cat, idx) => (
+                    <div key={idx} className="space-y-1">
+                      <div className="flex justify-between text-xs">
+                        <span className="font-bold text-zinc-900">{cat.categoryName}</span>
+                        <span className="font-mono font-bold text-amber-950">
+                          {formatCurrency(cat.netRevenue)}{' '}
+                          <span className="text-zinc-400 font-normal">({cat.sharePct}%)</span>
+                        </span>
+                      </div>
+                      <div className="w-full h-2 rounded-full bg-zinc-100 overflow-hidden">
+                        <div
+                          className="h-full bg-gradient-to-r from-amber-500 to-amber-700 rounded-full"
+                          style={{ width: `${Math.min(100, Math.max(5, cat.sharePct))}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Top Star Items */}
+            <Card className="border-amber-200/80 bg-white shadow-2xs">
+              <CardHeader className="pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center justify-between">
+                  <span className="flex items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-amber-700" />
+                    Best Selling Items
+                  </span>
+                  <button
+                    onClick={() => setActiveReport('item_summary')}
+                    className="text-xs text-amber-800 hover:underline font-bold"
+                  >
+                    View All →
+                  </button>
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                {itemSummaryData.length === 0 ? (
+                  <p className="text-xs text-zinc-400 py-6 text-center">No item sales recorded in this period</p>
+                ) : (
+                  itemSummaryData.slice(0, 5).map((it, idx) => (
+                    <div
+                      key={idx}
+                      className="p-2.5 rounded-lg bg-zinc-50 border border-zinc-200/80 flex items-center justify-between text-xs hover:border-amber-300 transition-colors"
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-md bg-amber-100 text-amber-950 font-bold flex items-center justify-center text-[11px]">
+                          #{idx + 1}
+                        </span>
+                        <div>
+                          <p className="font-bold text-zinc-900">{it.itemName}</p>
+                          <span className="text-[10px] text-zinc-500">{it.categoryName}</span>
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <p className="font-mono font-black text-zinc-900">{formatCurrency(it.grossAmount)}</p>
+                        <span className="text-[10px] text-zinc-500">{it.quantitySold} units sold</span>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        </div>
+      ) : (
+        /* =========================================================================
+            DETAILED REPORTS VIEWS
+        ========================================================================= */
+        <div className="space-y-4">
+          {/* Back & Search Strip */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-zinc-200 shadow-2xs">
+            <button
+              onClick={() => setActiveReport('hub')}
+              className="text-xs font-bold text-amber-900 hover:underline flex items-center gap-1.5"
             >
-              {formatCurrency(reportStats.estimatedProfit)}
-            </div>
-            <p className="text-[11px] text-zinc-500 mt-1">After GST & operational costs</p>
-          </CardContent>
-        </Card>
-      </div>
+              <ArrowLeft className="w-3.5 h-3.5 text-amber-700" />
+              <span>Back to Reports Screen</span>
+            </button>
 
-      {/* Content depending on report tab */}
-      {reportType === 'gst' && (
-        <Card className="border-amber-200/60">
-          <CardHeader>
-            <CardTitle>GST Tax Summary for Monthly GSTR-3B / GSTR-1</CardTitle>
-            <CardDescription>
-              Filing parameters based on cafe GSTIN ({settings.gstin})
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
-              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
-                <span className="text-zinc-500 font-semibold uppercase">Central GST (CGST 2.5%)</span>
-                <p className="text-xl font-bold text-zinc-900">{formatCurrency(reportStats.totalCGST)}</p>
+            {/* Quick Filter Switcher between reports */}
+            <div className="flex items-center gap-1 overflow-x-auto no-scrollbar py-0.5 text-xs">
+              {(
+                [
+                  { key: 'category_summary', label: 'Categories' },
+                  { key: 'item_summary', label: 'Items' },
+                  { key: 'sales_summary', label: 'Sales' },
+                  { key: 'order_report', label: 'Orders' },
+                  { key: 'executive_sales', label: 'Executive' },
+                  { key: 'employee_summary', label: 'Employees' },
+                ] as const
+              ).map((rep) => (
+                <button
+                  key={rep.key}
+                  onClick={() => {
+                    setActiveReport(rep.key);
+                    setSearchQuery('');
+                  }}
+                  className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                    activeReport === rep.key
+                      ? 'bg-amber-100 text-amber-950 border border-amber-300'
+                      : 'text-zinc-600 hover:bg-zinc-100'
+                  }`}
+                >
+                  {rep.label}
+                </button>
+              ))}
+            </div>
+
+            {/* Search Input for items / orders */}
+            <div className="relative w-full sm:w-64">
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-zinc-400" />
+              <input
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search report data..."
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-zinc-50 border border-zinc-200 rounded-lg focus:bg-white focus:outline-none focus:border-amber-500"
+              />
+            </div>
+          </div>
+
+          {/* 1. Category Summary Table View */}
+          {activeReport === 'category_summary' && (
+            <Card className="border-amber-200/80 bg-white shadow-2xs overflow-hidden">
+              <CardHeader className="bg-amber-50/50 border-b border-amber-100 pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <PieChart className="w-4 h-4 text-amber-700" />
+                  Category Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Item counts, gross sales, and proportional revenue share by category
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-zinc-50/80 border-b border-zinc-200 font-bold text-zinc-600 uppercase text-[11px]">
+                        <th className="py-3 px-4">Category Name</th>
+                        <th className="py-3 px-4 text-center">Items Sold (Qty)</th>
+                        <th className="py-3 px-4 text-right">Gross Sales (₹)</th>
+                        <th className="py-3 px-4 text-right">Net Revenue (₹)</th>
+                        <th className="py-3 px-4 text-right">Revenue Share (%)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {categorySummaryData.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-zinc-400">
+                            No category data found for the selected date range.
+                          </td>
+                        </tr>
+                      ) : (
+                        categorySummaryData.map((cat, idx) => (
+                          <tr key={idx} className="hover:bg-amber-50/40 transition-colors">
+                            <td className="py-3 px-4 font-bold text-zinc-900">{cat.categoryName}</td>
+                            <td className="py-3 px-4 text-center font-mono font-bold text-zinc-700">
+                              {cat.itemsSold}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono">{formatCurrency(cat.grossSales)}</td>
+                            <td className="py-3 px-4 text-right font-mono font-black text-amber-950">
+                              {formatCurrency(cat.netRevenue)}
+                            </td>
+                            <td className="py-3 px-4 text-right">
+                              <span className="font-mono font-bold text-xs bg-amber-100 text-amber-900 px-2 py-0.5 rounded border border-amber-200">
+                                {cat.sharePct}%
+                              </span>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* 2. Item Summary Table View */}
+          {activeReport === 'item_summary' && (
+            <Card className="border-amber-200/80 bg-white shadow-2xs overflow-hidden">
+              <CardHeader className="bg-amber-50/50 border-b border-amber-100 pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <Layers className="w-4 h-4 text-amber-700" />
+                  Item Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Item velocity, unit prices, and revenue breakdown per food & beverage item
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-zinc-50/80 border-b border-zinc-200 font-bold text-zinc-600 uppercase text-[11px]">
+                        <th className="py-3 px-4">Item Name</th>
+                        <th className="py-3 px-4">Category</th>
+                        <th className="py-3 px-4 text-center">Quantity Sold</th>
+                        <th className="py-3 px-4 text-right">Base Price (₹)</th>
+                        <th className="py-3 px-4 text-right">Gross Amount (₹)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {itemSummaryData.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-zinc-400">
+                            No menu items sold match the filter.
+                          </td>
+                        </tr>
+                      ) : (
+                        itemSummaryData.map((item, idx) => (
+                          <tr key={idx} className="hover:bg-amber-50/40 transition-colors">
+                            <td className="py-3 px-4 font-bold text-zinc-900">{item.itemName}</td>
+                            <td className="py-3 px-4 text-zinc-600">
+                              <span className="bg-zinc-100 px-2 py-0.5 rounded text-[11px] font-medium">
+                                {item.categoryName}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-center font-mono font-bold text-zinc-800">
+                              {item.quantitySold} units
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono">{formatCurrency(item.unitPrice)}</td>
+                            <td className="py-3 px-4 text-right font-mono font-black text-amber-950">
+                              {formatCurrency(item.grossAmount)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* 3. Sales Summary Table View (Invoice / Order-wise) */}
+          {activeReport === 'sales_summary' && (
+            <Card className="border-amber-200/80 bg-white shadow-2xs overflow-hidden">
+              <CardHeader className="bg-amber-50/50 border-b border-amber-100 pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <TrendingUp className="w-4 h-4 text-amber-700" />
+                  Sales Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Invoice-wise gross billing, discounts, GST, and net collections
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-zinc-50/80 border-b border-zinc-200 font-bold text-zinc-600 uppercase text-[11px]">
+                        <th className="py-3 px-4">Invoice #</th>
+                        <th className="py-3 px-4">Date & Time</th>
+                        <th className="py-3 px-4">Type</th>
+                        <th className="py-3 px-4">Table / Token</th>
+                        <th className="py-3 px-4 text-right">Subtotal</th>
+                        <th className="py-3 px-4 text-right">Discount</th>
+                        <th className="py-3 px-4 text-right">GST Tax</th>
+                        <th className="py-3 px-4 text-right">Net Total</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {salesSummaryData.length === 0 ? (
+                        <tr>
+                          <td colSpan={8} className="py-8 text-center text-zinc-400">
+                            No paid sales found for this date selection.
+                          </td>
+                        </tr>
+                      ) : (
+                        salesSummaryData.map((ord) => (
+                          <tr key={ord.id} className="hover:bg-amber-50/40 transition-colors">
+                            <td className="py-3 px-4 font-mono font-bold text-zinc-900">{ord.order_number}</td>
+                            <td className="py-3 px-4 text-zinc-500">{new Date(ord.created_at).toLocaleString('en-IN')}</td>
+                            <td className="py-3 px-4 capitalize font-semibold">
+                              {ord.order_type === 'dine_in'
+                                ? '🍽️ Dine In'
+                                : ord.order_type === 'takeaway'
+                                ? '🛍️ Takeaway'
+                                : '🛵 Delivery'}
+                            </td>
+                            <td className="py-3 px-4 font-bold text-amber-900">
+                              {ord.table?.table_number ? `Table ${ord.table.table_number}` : '-'}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono">{formatCurrency(ord.subtotal)}</td>
+                            <td className="py-3 px-4 text-right font-mono text-emerald-600 font-semibold">
+                              {ord.discount_amount > 0 ? `-${formatCurrency(ord.discount_amount)}` : '-'}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono text-zinc-600">
+                              {formatCurrency(ord.tax_amount || 0)}
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-black text-amber-950">
+                              {formatCurrency(ord.total_amount)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* 4. Order Report Table View */}
+          {activeReport === 'order_report' && (
+            <Card className="border-amber-200/80 bg-white shadow-2xs overflow-hidden">
+              <CardHeader className="bg-amber-50/50 border-b border-amber-100 pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <BarChart3 className="w-4 h-4 text-amber-700" />
+                  Order Report ({dateFilter.replace('_', ' ').toUpperCase()})
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Full status audit (KOT, active, completed, cancelled) and payment status
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-zinc-50/80 border-b border-zinc-200 font-bold text-zinc-600 uppercase text-[11px]">
+                        <th className="py-3 px-4">Order Ref</th>
+                        <th className="py-3 px-4">KOT Ticket</th>
+                        <th className="py-3 px-4">Channel</th>
+                        <th className="py-3 px-4">Guest</th>
+                        <th className="py-3 px-4">Order Status</th>
+                        <th className="py-3 px-4">Payment</th>
+                        <th className="py-3 px-4 text-right">Total Amount</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {orderReportData.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-8 text-center text-zinc-400">
+                            No orders found for this filter.
+                          </td>
+                        </tr>
+                      ) : (
+                        orderReportData.map((o) => (
+                          <tr key={o.id} className="hover:bg-amber-50/40 transition-colors">
+                            <td className="py-3 px-4 font-mono font-bold text-zinc-900">{o.order_number}</td>
+                            <td className="py-3 px-4 font-mono font-bold text-amber-900">
+                              {o.kot_number || '-'}
+                            </td>
+                            <td className="py-3 px-4 capitalize font-medium">{o.order_type}</td>
+                            <td className="py-3 px-4 text-zinc-700">
+                              {o.customer?.name ? `${o.customer.name}` : 'Walk-in Guest'}
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                  o.order_status === 'completed'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : o.order_status === 'preparing'
+                                    ? 'bg-amber-100 text-amber-900'
+                                    : 'bg-zinc-100 text-zinc-700'
+                                }`}
+                              >
+                                {o.order_status}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                                  o.payment_status === 'paid'
+                                    ? 'bg-emerald-100 text-emerald-800'
+                                    : 'bg-rose-100 text-rose-800'
+                                }`}
+                              >
+                                {o.payment_status}
+                              </span>
+                            </td>
+                            <td className="py-3 px-4 text-right font-mono font-bold text-zinc-900">
+                              {formatCurrency(o.total_amount)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+
+          {/* 5. Executive Sales Report View */}
+          {activeReport === 'executive_sales' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Card className="border-amber-200/80 bg-white p-4 shadow-2xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-zinc-500 uppercase">🍽️ Dine-In Sales</span>
+                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-900 border-amber-200">
+                      {executiveSalesData.dineInOrders} Orders
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-black font-mono text-zinc-900">
+                    {formatCurrency(executiveSalesData.dineInSales)}
+                  </p>
+                  <p className="text-[11px] text-zinc-500">In-cafe table service revenue</p>
+                </Card>
+
+                <Card className="border-amber-200/80 bg-white p-4 shadow-2xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-zinc-500 uppercase">🛍️ Takeaway Sales</span>
+                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-900 border-amber-200">
+                      {executiveSalesData.takeawayOrders} Orders
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-black font-mono text-zinc-900">
+                    {formatCurrency(executiveSalesData.takeawaySales)}
+                  </p>
+                  <p className="text-[11px] text-zinc-500">Pick-up counter collection</p>
+                </Card>
+
+                <Card className="border-amber-200/80 bg-white p-4 shadow-2xs space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="text-xs font-bold text-zinc-500 uppercase">🛵 Delivery Sales</span>
+                    <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-900 border-amber-200">
+                      {executiveSalesData.deliveryOrders} Orders
+                    </Badge>
+                  </div>
+                  <p className="text-2xl font-black font-mono text-zinc-900">
+                    {formatCurrency(executiveSalesData.deliverySales)}
+                  </p>
+                  <p className="text-[11px] text-zinc-500">Doorstep delivery channel</p>
+                </Card>
               </div>
 
-              <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-1">
-                <span className="text-zinc-500 font-semibold uppercase">State GST (SGST 2.5%)</span>
-                <p className="text-xl font-bold text-zinc-900">{formatCurrency(reportStats.totalSGST)}</p>
-              </div>
+              {/* Channel Distribution Summary Card */}
+              <Card className="border-amber-200/80 bg-white shadow-2xs">
+                <CardHeader className="pb-3 border-b border-zinc-100">
+                  <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-amber-700" />
+                    Executive Performance Summary
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="pt-4 space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                      <span className="text-xs font-bold text-zinc-700">Average Order Value (AOV)</span>
+                      <p className="text-2xl font-black font-mono text-amber-950">
+                        {formatCurrency(stats.avgOrderValue)}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">Calculated across all settled customer tickets</p>
+                    </div>
 
-              <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 space-y-1">
-                <span className="text-amber-900 font-semibold uppercase">Total Tax Liability</span>
-                <p className="text-xl font-black text-amber-950">{formatCurrency(reportStats.totalGST)}</p>
-              </div>
+                    <div className="p-4 rounded-xl bg-zinc-50 border border-zinc-200 space-y-2">
+                      <span className="text-xs font-bold text-zinc-700">Total Tax Collected (GST 5%)</span>
+                      <p className="text-2xl font-black font-mono text-blue-900">
+                        {formatCurrency(stats.totalTax)}
+                      </p>
+                      <p className="text-[11px] text-zinc-500">
+                        CGST: {formatCurrency(stats.totalCGST)} • SGST: {formatCurrency(stats.totalSGST)}
+                      </p>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          )}
 
-      {reportType === 'items' && (
-        <Card className="border-amber-200/60">
-          <CardHeader>
-            <CardTitle>Product & Beverage Sales Breakdown</CardTitle>
-            <CardDescription>Units sold and gross revenue per menu item</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-zinc-200 font-semibold text-zinc-500 uppercase">
-                    <th className="py-2.5 px-3">Item Name</th>
-                    <th className="py-2.5 px-3">Quantity Sold</th>
-                    <th className="py-2.5 px-3">Gross Revenue</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100">
-                  {reportStats.itemWise.map((item) => (
-                    <tr key={item.name} className="hover:bg-zinc-50">
-                      <td className="py-2.5 px-3 font-semibold text-zinc-900">{item.name}</td>
-                      <td className="py-2.5 px-3">{item.qty} units</td>
-                      <td className="py-2.5 px-3 font-bold text-zinc-900">
-                        {formatCurrency(item.revenue)}
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {reportType === 'sales' && (
-        <Card className="border-amber-200/60">
-          <CardHeader>
-            <CardTitle>Detailed Sales Ledger</CardTitle>
-            <CardDescription>Transaction-level billing registry</CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
-                <thead>
-                  <tr className="border-b border-zinc-200 font-semibold text-zinc-500 uppercase">
-                    <th className="py-2.5 px-3">Invoice #</th>
-                    <th className="py-2.5 px-3">Type</th>
-                    <th className="py-2.5 px-3">Subtotal</th>
-                    <th className="py-2.5 px-3">Discount</th>
-                    <th className="py-2.5 px-3">CGST</th>
-                    <th className="py-2.5 px-3">SGST</th>
-                    <th className="py-2.5 px-3">Net Total</th>
-                    <th className="py-2.5 px-3">Status</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-zinc-100">
-                  {orders.map((o) => (
-                    <tr key={o.id} className="hover:bg-zinc-50">
-                      <td className="py-2.5 px-3 font-mono font-bold text-zinc-900">{o.order_number}</td>
-                      <td className="py-2.5 px-3 capitalize">{o.order_type}</td>
-                      <td className="py-2.5 px-3">{formatCurrency(o.subtotal)}</td>
-                      <td className="py-2.5 px-3 text-emerald-600 font-medium">
-                        {o.discount_amount > 0 ? `-${formatCurrency(o.discount_amount)}` : '-'}
-                      </td>
-                      <td className="py-2.5 px-3">{formatCurrency(o.cgst_amount)}</td>
-                      <td className="py-2.5 px-3">{formatCurrency(o.sgst_amount)}</td>
-                      <td className="py-2.5 px-3 font-bold text-zinc-900">{formatCurrency(o.total_amount)}</td>
-                      <td className="py-2.5 px-3">
-                        <Badge
-                          variant={o.payment_status === 'paid' ? 'success' : 'warning'}
-                          className="text-[10px] capitalize"
-                        >
-                          {o.payment_status}
-                        </Badge>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          </CardContent>
-        </Card>
-      )}
-
-      {reportType === 'pnl' && (
-        <Card className="border-amber-200/60">
-          <CardHeader>
-            <CardTitle>Estimated Profit & Loss Summary</CardTitle>
-            <CardDescription>Operating statement for the current period</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-3 text-xs max-w-lg">
-            <div className="flex justify-between py-1.5 border-b border-zinc-100">
-              <span className="text-zinc-600">Gross Sales Revenue:</span>
-              <span className="font-mono font-bold">{formatCurrency(reportStats.grossSales)}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-zinc-100 text-emerald-700">
-              <span>Less: Customer Discounts Allowed:</span>
-              <span className="font-mono font-bold">-{formatCurrency(reportStats.totalDiscounts)}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-zinc-100 text-blue-700">
-              <span>Less: GST Tax Liability (CGST + SGST):</span>
-              <span className="font-mono font-bold">-{formatCurrency(reportStats.totalGST)}</span>
-            </div>
-            <div className="flex justify-between py-1.5 border-b border-zinc-100 text-rose-700">
-              <span>Less: Operational & Petty Expenses:</span>
-              <span className="font-mono font-bold">-{formatCurrency(reportStats.totalExpenses)}</span>
-            </div>
-            <div className="flex justify-between py-2 border-t-2 border-zinc-800 text-sm font-black">
-              <span>Estimated Net Cafe Profit:</span>
-              <span className="font-mono">{formatCurrency(reportStats.estimatedProfit)}</span>
-            </div>
-          </CardContent>
-        </Card>
+          {/* 6. Employee Summary Table View */}
+          {activeReport === 'employee_summary' && (
+            <Card className="border-amber-200/80 bg-white shadow-2xs overflow-hidden">
+              <CardHeader className="bg-amber-50/50 border-b border-amber-100 pb-3">
+                <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
+                  <Users className="w-4 h-4 text-amber-700" />
+                  Employee & Staff Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Cashier collections, orders billed, and employee audit ledger
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-0">
+                <div className="overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="bg-zinc-50/80 border-b border-zinc-200 font-bold text-zinc-600 uppercase text-[11px]">
+                        <th className="py-3 px-4">Staff Member</th>
+                        <th className="py-3 px-4">System Role</th>
+                        <th className="py-3 px-4 text-center">Orders Handled</th>
+                        <th className="py-3 px-4 text-right">Total Collection (₹)</th>
+                        <th className="py-3 px-4 text-right">Avg Collection / Order</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-zinc-100">
+                      {employeeSummaryData.length === 0 ? (
+                        <tr>
+                          <td colSpan={5} className="py-8 text-center text-zinc-400">
+                            No employee shift activity found in this period.
+                          </td>
+                        </tr>
+                      ) : (
+                        employeeSummaryData.map((emp, idx) => {
+                          const avgPerOrder =
+                            emp.ordersHandled > 0 ? emp.totalCollected / emp.ordersHandled : 0;
+                          return (
+                            <tr key={idx} className="hover:bg-amber-50/40 transition-colors">
+                              <td className="py-3 px-4">
+                                <span className="font-bold text-zinc-900 flex items-center gap-2">
+                                  <UserCheck className="w-3.5 h-3.5 text-amber-700" />
+                                  {emp.staffName}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4">
+                                <span className="bg-zinc-100 px-2 py-0.5 rounded text-[11px] font-semibold text-zinc-700">
+                                  {emp.role}
+                                </span>
+                              </td>
+                              <td className="py-3 px-4 text-center font-mono font-bold text-zinc-800">
+                                {emp.ordersHandled}
+                              </td>
+                              <td className="py-3 px-4 text-right font-mono font-black text-amber-950">
+                                {formatCurrency(emp.totalCollected)}
+                              </td>
+                              <td className="py-3 px-4 text-right font-mono text-zinc-700">
+                                {formatCurrency(avgPerOrder)}
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              </CardContent>
+            </Card>
+          )}
+        </div>
       )}
     </div>
   );
 }
 
+// -----------------------------------------------------------------------------
+// HELPER COMPONENT: REPORT HUB CARD (Matches exact Petpooja POS screen layout)
+// -----------------------------------------------------------------------------
+interface ReportHubCardProps {
+  icon: React.ReactNode;
+  title: string;
+  description: string;
+  badgeText?: string;
+  onClick: () => void;
+}
+
+function ReportHubCard({ icon, title, description, badgeText, onClick }: ReportHubCardProps) {
+  return (
+    <div
+      onClick={onClick}
+      className="group p-4 rounded-xl border border-zinc-200/90 bg-white hover:border-amber-500 hover:shadow-md cursor-pointer transition-all duration-150 flex items-start justify-between gap-3"
+    >
+      <div className="flex items-start gap-3.5">
+        {/* Circular Icon Container */}
+        <div className="w-10 h-10 rounded-full bg-zinc-100 border border-zinc-200 flex items-center justify-center shrink-0 group-hover:bg-amber-100 group-hover:border-amber-300 transition-colors">
+          {icon}
+        </div>
+
+        <div>
+          <div className="flex items-center gap-2">
+            <h3 className="font-bold text-sm text-zinc-900 group-hover:text-amber-800 transition-colors">
+              {title}
+            </h3>
+            {badgeText && (
+              <span className="text-[10px] font-mono font-bold px-1.5 py-0.2 rounded bg-zinc-100 text-zinc-600 group-hover:bg-amber-100 group-hover:text-amber-900 transition-colors">
+                {badgeText}
+              </span>
+            )}
+          </div>
+          <p className="text-xs text-zinc-500 mt-1 leading-relaxed max-w-xs">{description}</p>
+        </div>
+      </div>
+
+      {/* Right Arrow */}
+      <div className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 group-hover:text-amber-700 group-hover:translate-x-1 transition-all">
+        <ArrowRight className="w-4 h-4" />
+      </div>
+    </div>
+  );
+}
+
+function getReportTitle(type: ReportType): string {
+  switch (type) {
+    case 'category_summary':
+      return 'Category Summary Report';
+    case 'item_summary':
+      return 'Item Summary Report';
+    case 'sales_summary':
+      return 'Sales Summary (Invoice Wise)';
+    case 'order_report':
+      return 'Order Status & Collection Report';
+    case 'executive_sales':
+      return 'Executive Sales Report';
+    case 'employee_summary':
+      return 'Employee & Waiter Summary Report';
+    default:
+      return 'Reports';
+  }
+}
+
+function getReportSubtitle(type: ReportType): string {
+  switch (type) {
+    case 'category_summary':
+      return 'Categories sold for the date and time selected.';
+    case 'item_summary':
+      return 'Items of the categories sold for the date and time selected.';
+    case 'sales_summary':
+      return 'Order/Invoice-wise sales report including the tips collected for the invoice.';
+    case 'order_report':
+      return 'Order-wise status as well as collection report.';
+    case 'executive_sales':
+      return 'A short breakdown of all your sales and bookings.';
+    case 'employee_summary':
+      return 'Employee-wise collection as well as a summary report along with waiter/delivery report.';
+    default:
+      return '';
+  }
+}
