@@ -16,6 +16,11 @@ import {
 import { Button } from '@/components/ui/button';
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { formatCurrency } from '@/lib/utils';
+import {
+  printThermalDocument,
+  generateKitchenKotHtml,
+  generateCashierKotHtml,
+} from '@/lib/thermal-printer';
 
 interface KotTicketModalProps {
   order: Order | null;
@@ -58,249 +63,42 @@ export function KotTicketModal({
   const sectionLabel = order.table?.section_name || 'Dine-In';
   const totalItemsCount = (order.items || []).reduce((s: number, i: OrderItem) => s + (i.quantity || 1), 0);
 
-  // Helper function to launch browser thermal print
-  const launchThermalPrint = (title: string, htmlBody: string, rollWidthMm: number) => {
-    const printWindow = window.open('', '_blank', 'width=420,height=650');
-    if (!printWindow) {
-      window.print();
-      return;
-    }
-    const mmBody = rollWidthMm === 58 ? '54mm' : '76mm';
-    const paperSize = rollWidthMm === 58 ? '58mm' : '80mm';
-
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${title}</title>
-          <style>
-            @page {
-              size: ${paperSize} auto;
-              margin: 0;
-            }
-            body {
-              font-family: 'Courier New', Courier, monospace;
-              width: ${mmBody};
-              margin: 2mm auto;
-              padding: 2mm;
-              font-size: 13px;
-              color: #000;
-              line-height: 1.3;
-            }
-            .center { text-align: center; }
-            .bold { font-weight: bold; }
-            .divider { border-top: 1px dashed #000; margin: 6px 0; }
-            .double-divider { border-top: 2px dashed #000; margin: 6px 0; }
-            .row { display: flex; justify-content: space-between; }
-            .table-head { font-weight: bold; border-bottom: 1px dashed #000; padding-bottom: 3px; }
-            .item-row { padding: 4px 0; }
-            .notes { font-size: 11px; font-weight: bold; margin-left: 6px; margin-top: 2px; }
-            .kot-badge {
-              font-size: 22px;
-              font-weight: 900;
-              border: 2px solid #000;
-              padding: 4px 10px;
-              display: inline-block;
-              margin: 4px 0;
-            }
-            .table-badge {
-              font-size: 16px;
-              font-weight: 900;
-              margin: 4px 0;
-            }
-          </style>
-        </head>
-        <body>
-          ${htmlBody}
-          <script>
-            window.onload = function() {
-              window.print();
-              setTimeout(function() { window.close(); }, 500);
-            };
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
-  };
-
-  // 1. Generate Kitchen Copy HTML (Printer 2 - Kitchen Station)
-  const getKitchenHtml = () => `
-    <div class="center bold" style="font-size: 16px;">*** KITCHEN ORDER TICKET ***</div>
-    <div class="center bold" style="font-size: 11px;">[ KITCHEN STATION / રસોડું ]</div>
-    <div class="divider"></div>
-
-    <div class="center">
-      <span class="kot-badge">${order.kot_number || 'KOT'}</span>
-    </div>
-
-    <div class="center table-badge">
-      TABLE: ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
-    </div>
-
-    <div class="row">
-      <span>Order Ref: <b>#${order.order_number}</b></span>
-      <span>${orderTime}</span>
-    </div>
-    <div class="row">
-      <span>Type: <b>${order.order_type.toUpperCase()}</b></span>
-      <span>Date: <b>${orderDate}</b></span>
-    </div>
-    <div class="row">
-      <span>Station: <b>${kitchenName}</b></span>
-      <span>Server: <b>POS</b></span>
-    </div>
-
-    <div class="double-divider"></div>
-
-    <div class="row table-head">
-      <span style="width: 75%;">ITEM NAME & PREP</span>
-      <span style="width: 25%; text-align: right;">QTY</span>
-    </div>
-
-    ${(order.items || [])
-      .map(
-        (it: OrderItem) => `
-        <div class="item-row">
-          <div class="row">
-            <span style="width: 75%; font-weight: 900; font-size: 14px;">
-              ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
-            </span>
-            <span style="width: 25%; text-align: right; font-weight: 900; font-size: 16px;">
-              x${it.quantity}
-            </span>
-          </div>
-          ${it.special_instructions ? `<div class="notes">*** NOTE: ${it.special_instructions} ***</div>` : ''}
-        </div>
-      `
-      )
-      .join('')}
-
-    <div class="divider"></div>
-
-    ${
-      order.notes
-        ? `<div style="margin: 4px 0; font-size: 12px; font-weight: bold; background: #eee; padding: 3px;">
-             SPECIAL TABLE NOTES: ${order.notes}
-           </div>`
-        : ''
-    }
-
-    <div class="row bold" style="font-size: 13px;">
-      <span>TOTAL FOOD ITEMS:</span>
-      <span>${totalItemsCount}</span>
-    </div>
-
-    <div class="double-divider"></div>
-    <div class="center bold" style="font-size: 11px; margin-top: 6px;">
-      --- DISPATCH TO KITCHEN LINE ---
-    </div>
-  `;
-
-  // 2. Generate Cashier Duplicate Copy HTML (Printer 1 - Cashier Counter)
-  const getCashierHtml = () => `
-    <div class="center bold" style="font-size: 14px;">${settings.cafe_name || 'PIE CAFE'}</div>
-    <div class="center bold" style="font-size: 11px;">*** COUNTER / CASHIER AUDIT COPY ***</div>
-    <div class="center" style="font-size: 10px;">[ STATION: CASHIER PRINTER ]</div>
-    <div class="divider"></div>
-
-    <div class="row">
-      <span>KOT Ticket: <b>${order.kot_number || 'KOT'}</b></span>
-      <span>Ref: <b>#${order.order_number}</b></span>
-    </div>
-    <div class="row">
-      <span>Table: <b>${tableLabel}</b></span>
-      <span>Type: <b>${order.order_type.toUpperCase()}</b></span>
-    </div>
-    <div class="row">
-      <span>Guest: <b>${order.customer?.name || 'Walk-in Guest'}</b></span>
-      <span>${orderTime}</span>
-    </div>
-
-    <div class="double-divider"></div>
-
-    <div class="row table-head" style="font-size: 11px;">
-      <span style="width: 50%;">ITEM</span>
-      <span style="width: 15%; text-align: center;">QTY</span>
-      <span style="width: 15%; text-align: right;">RATE</span>
-      <span style="width: 20%; text-align: right;">AMOUNT</span>
-    </div>
-
-    ${(order.items || [])
-      .map(
-        (it: OrderItem) => `
-        <div class="item-row" style="font-size: 11px;">
-          <div class="row">
-            <span style="width: 50%; font-weight: bold;">
-              ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
-            </span>
-            <span style="width: 15%; text-align: center; font-weight: bold;">x${it.quantity}</span>
-            <span style="width: 15%; text-align: right;">₹${it.unit_price?.toFixed(0) || '0'}</span>
-            <span style="width: 20%; text-align: right; font-weight: bold;">₹${it.subtotal?.toFixed(0) || '0'}</span>
-          </div>
-          ${it.special_instructions ? `<div class="notes" style="font-size: 10px;">Note: ${it.special_instructions}</div>` : ''}
-        </div>
-      `
-      )
-      .join('')}
-
-    <div class="divider"></div>
-
-    <div class="row" style="font-size: 11px;">
-      <span>Subtotal:</span>
-      <span>${formatCurrency(order.subtotal || 0)}</span>
-    </div>
-    ${
-      order.tax_amount
-        ? `<div class="row" style="font-size: 11px;">
-             <span>Taxes (GST):</span>
-             <span>${formatCurrency(order.tax_amount)}</span>
-           </div>`
-        : ''
-    }
-    <div class="row bold" style="font-size: 13px; margin-top: 4px; border-top: 1px dashed #000; padding-top: 3px;">
-      <span>ESTIMATED TOTAL:</span>
-      <span>${formatCurrency(order.total_amount)}</span>
-    </div>
-
-    <div class="double-divider"></div>
-    <div class="center" style="font-size: 10px;">
-      * Hold this counter slip to tally final settlement *
-    </div>
-  `;
-
-  // Print Handlers
+  // Thermal Print Handlers using dedicated thermal-printer utility (no popup blockers, 0mm margin)
   const handlePrintKitchenKot = () => {
-    launchThermalPrint(
-      `Kitchen KOT - ${order.kot_number}`,
-      getKitchenHtml(),
-      kitchenWidth
-    );
+    const html = generateKitchenKotHtml({ order, settings });
+    printThermalDocument({
+      html,
+      title: `Kitchen KOT - ${order.kot_number}`,
+      rollWidthMm: kitchenWidth,
+    });
   };
 
   const handlePrintCashierKot = () => {
-    launchThermalPrint(
-      `Cashier KOT - ${order.kot_number}`,
-      getCashierHtml(),
-      cashierWidth
-    );
+    const html = generateCashierKotHtml({ order, settings });
+    printThermalDocument({
+      html,
+      title: `Cashier KOT - ${order.kot_number}`,
+      rollWidthMm: cashierWidth,
+    });
   };
 
   const handlePrintBothKot = () => {
+    const kitchenHtml = generateKitchenKotHtml({ order, settings });
+    const cashierHtml = generateCashierKotHtml({ order, settings });
     const combinedHtml = `
-      ${getKitchenHtml()}
-      <div style="margin: 16px 0; border-top: 2px dashed #000; text-align: center; font-weight: bold; font-size: 11px; padding: 6px 0;">
+      ${kitchenHtml}
+      <div style="margin: 16px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0;">
         ========================================<br/>
         ✂️ CUT HERE / કાઉન્ટર કોપી (CASHIER SLIP)<br/>
         ========================================
       </div>
-      ${getCashierHtml()}
+      ${cashierHtml}
     `;
-    launchThermalPrint(
-      `Dual KOT - ${order.kot_number}`,
-      combinedHtml,
-      Math.max(kitchenWidth, cashierWidth)
-    );
+    printThermalDocument({
+      html: combinedHtml,
+      title: `Dual KOT - ${order.kot_number}`,
+      rollWidthMm: Math.max(kitchenWidth, cashierWidth),
+    });
   };
 
   return (

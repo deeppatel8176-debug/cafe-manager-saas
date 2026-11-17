@@ -23,6 +23,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { useAuthStore } from '@/lib/store/auth-store';
+import { printThermalDocument } from '@/lib/thermal-printer';
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useCafeStore();
@@ -46,14 +47,6 @@ export default function SettingsPage() {
       type === 'cashier'
         ? formData.cashier_printer_paper_width || 80
         : formData.kitchen_printer_paper_width || 80;
-    const mmWidth = width === 58 ? '54mm' : '76mm';
-    const paperWidth = width === 58 ? '58mm' : '80mm';
-
-    const printWindow = window.open('', '_blank', 'width=400,height=600');
-    if (!printWindow) {
-      alert('Please allow pop-ups in your browser to test printer.');
-      return;
-    }
 
     const title = type === 'cashier' ? 'TEST - CASHIER PRINTER' : 'TEST - KITCHEN KOT PRINTER';
     const content =
@@ -111,36 +104,11 @@ export default function SettingsPage() {
       </div>
     `;
 
-    printWindow.document.write(`
-      <!DOCTYPE html>
-      <html>
-        <head>
-          <title>${title}</title>
-          <style>
-            @page { size: ${paperWidth} auto; margin: 0; }
-            body {
-              font-family: 'Courier New', Courier, monospace;
-              width: ${mmWidth};
-              margin: 2mm auto;
-              padding: 2mm;
-              font-size: 12px;
-              color: #000;
-              line-height: 1.3;
-            }
-          </style>
-        </head>
-        <body>
-          ${content}
-          <script>
-            window.onload = function() {
-              window.print();
-              setTimeout(function() { window.close(); }, 500);
-            };
-          </script>
-        </body>
-      </html>
-    `);
-    printWindow.document.close();
+    printThermalDocument({
+      html: content,
+      title,
+      rollWidthMm: width,
+    });
   };
 
   const handleSubmit = (e: React.FormEvent) => {

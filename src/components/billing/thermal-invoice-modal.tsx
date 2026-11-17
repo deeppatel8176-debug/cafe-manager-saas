@@ -23,6 +23,7 @@ import { useCafeStore } from '@/lib/store/cafe-store';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { generateInvoicePdf } from '@/lib/pdf-generator';
 import { toast } from '@/lib/store/toast-store';
+import { printThermalDocument, generateBillThermalHtml } from '@/lib/thermal-printer';
 
 interface ThermalInvoiceModalProps {
   order: Order;
@@ -62,8 +63,19 @@ export function ThermalInvoiceModal({
   const cashGiven = parseFloat(cashTendered) || 0;
   const changeDue = Math.max(0, cashGiven - order.total_amount);
 
-  const handlePrint = () => {
-    window.print();
+  const handlePrint = async () => {
+    const rollWidth = settings.cashier_printer_paper_width || settings.thermal_printer_paper_width || 80;
+    const html = generateBillThermalHtml({
+      order,
+      settings,
+      customerName,
+      customerPhone,
+    });
+    await printThermalDocument({
+      html,
+      title: `Invoice - ${order.order_number}`,
+      rollWidthMm: rollWidth,
+    });
   };
 
   const handleDownloadPdf = async () => {
