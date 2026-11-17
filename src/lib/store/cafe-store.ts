@@ -66,6 +66,7 @@ interface CafeStoreState {
   // Customers
   findCustomerByPhone: (phone: string) => Customer | undefined;
   upsertCustomer: (customerData: Partial<Customer> & { phone: string; name: string }) => Customer;
+  deleteCustomer: (id: string) => Promise<void>;
 
   // Orders
   createOrder: (order: Omit<Order, 'id' | 'order_number' | 'created_at' | 'updated_at'>) => Order;
@@ -325,9 +326,13 @@ export const useCafeStore = create<CafeStoreState>()(
               id: `cust-${Date.now()}`,
               phone: cleanPhone,
               name: data.name.trim(),
-              loyalty_points: 0,
-              total_spent: 0,
-              total_orders: 0,
+              email: data.email,
+              address: data.address,
+              dob: data.dob,
+              loyalty_points: data.loyalty_points || 0,
+              total_spent: data.total_spent || 0,
+              total_orders: data.total_orders || 0,
+              last_order_at: data.last_order_at,
             };
 
         set((state) => ({
@@ -338,7 +343,14 @@ export const useCafeStore = create<CafeStoreState>()(
         fetch('/api/customers', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone: cleanPhone, name: data.name }),
+          body: JSON.stringify({
+            phone: cleanPhone,
+            name: data.name,
+            email: data.email,
+            address: data.address,
+            dob: data.dob,
+            loyalty_points: tempCust.loyalty_points,
+          }),
         })
           .then((r) => r.json())
           .then((res) => {
@@ -354,6 +366,18 @@ export const useCafeStore = create<CafeStoreState>()(
           .catch((err) => console.error('Failed to sync customer to Supabase:', err));
 
         return tempCust;
+      },
+
+      deleteCustomer: async (id: string) => {
+        set((state) => ({
+          customers: state.customers.filter((c) => c.id !== id),
+        }));
+
+        try {
+          await fetch(`/api/customers?id=${id}`, { method: 'DELETE' });
+        } catch (err) {
+          console.error('Failed to delete customer:', err);
+        }
       },
 
       createOrder: (orderData) => {

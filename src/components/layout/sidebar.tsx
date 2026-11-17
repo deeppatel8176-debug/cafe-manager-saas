@@ -29,7 +29,7 @@ import { UserRole } from '@/types';
 export function Sidebar() {
   const pathname = usePathname();
   const { currentProfile, switchUser } = useAuthStore();
-  const { settings, orders, inventory } = useCafeStore();
+  const { settings, orders, inventory, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
   // Hide staff sidebar on customer-facing pages (QR menu, invoices)
@@ -103,6 +103,14 @@ export function Sidebar() {
       href: '/expenses',
       icon: Receipt,
       roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Customers (CRM)',
+      href: '/customers',
+      icon: Users,
+      badge: customers.length > 0 ? customers.length : undefined,
+      badgeColor: 'bg-amber-600',
+      roles: ['super_admin', 'manager', 'cashier'],
     },
     {
       title: 'Reports & GST',

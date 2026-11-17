@@ -33,7 +33,7 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { phone, name, email, address } = body;
+    const { phone, name, email, address, dob, loyalty_points } = body;
 
     if (!phone || !name) {
       return NextResponse.json({ error: 'Phone and Name are required' }, { status: 400 });
@@ -50,6 +50,8 @@ export async function POST(req: Request) {
             name: name.trim(),
             email: email ? email.trim() : null,
             address: address ? address.trim() : null,
+            dob: dob || null,
+            loyalty_points: typeof loyalty_points === 'number' ? loyalty_points : 0,
             updated_at: new Date().toISOString(),
           },
         ],
@@ -63,6 +65,26 @@ export async function POST(req: Request) {
     }
 
     return NextResponse.json({ customer: data });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  try {
+    const { searchParams } = new URL(req.url);
+    const id = searchParams.get('id');
+
+    if (!id) {
+      return NextResponse.json({ error: 'Customer ID is required' }, { status: 400 });
+    }
+
+    const { error } = await supabaseAdmin.from('customers').delete().eq('id', id);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+
+    return NextResponse.json({ success: true });
   } catch (err: any) {
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
