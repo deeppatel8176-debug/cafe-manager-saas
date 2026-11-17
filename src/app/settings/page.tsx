@@ -14,6 +14,8 @@ import {
   Mail,
   MapPin,
   Building2,
+  ChefHat,
+  Zap,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -25,9 +27,121 @@ import { useAuthStore } from '@/lib/store/auth-store';
 export default function SettingsPage() {
   const { settings, updateSettings } = useCafeStore();
   const { allStaff } = useAuthStore();
-  const [formData, setFormData] = useState({ ...settings });
+  const [formData, setFormData] = useState({
+    ...settings,
+    enable_dual_kot_printer: settings.enable_dual_kot_printer ?? true,
+    cashier_printer_name: settings.cashier_printer_name || 'Cashier Thermal Printer',
+    cashier_printer_paper_width: settings.cashier_printer_paper_width || settings.thermal_printer_paper_width || 80,
+    print_counter_copy: settings.print_counter_copy ?? true,
+    kitchen_printer_name: settings.kitchen_printer_name || 'Kitchen KOT Printer',
+    kitchen_printer_paper_width: settings.kitchen_printer_paper_width || settings.thermal_printer_paper_width || 80,
+    print_kitchen_copy: settings.print_kitchen_copy ?? true,
+    auto_print_kot: settings.auto_print_kot ?? false,
+  });
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<'cafe' | 'billing' | 'pos' | 'staff'>('cafe');
+
+  const handleTestPrint = (type: 'cashier' | 'kitchen') => {
+    const width =
+      type === 'cashier'
+        ? formData.cashier_printer_paper_width || 80
+        : formData.kitchen_printer_paper_width || 80;
+    const mmWidth = width === 58 ? '54mm' : '76mm';
+    const paperWidth = width === 58 ? '58mm' : '80mm';
+
+    const printWindow = window.open('', '_blank', 'width=400,height=600');
+    if (!printWindow) {
+      alert('Please allow pop-ups in your browser to test printer.');
+      return;
+    }
+
+    const title = type === 'cashier' ? 'TEST - CASHIER PRINTER' : 'TEST - KITCHEN KOT PRINTER';
+    const content =
+      type === 'cashier'
+        ? `
+      <div style="text-align: center; font-weight: bold; font-size: 14px;">${formData.cafe_name || 'PIE CAFE'}</div>
+      <div style="text-align: center; font-size: 11px; margin-top: 2px;">*** CASHIER PRINTER TEST ***</div>
+      <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px;">
+        <span>Station:</span><b>Cashier Counter</b>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px;">
+        <span>Device Name:</span><span>${formData.cashier_printer_name || 'Cashier Thermal Printer'}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px;">
+        <span>Roll Width:</span><span>${width}mm Thermal</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 11px;">
+        <span>Test Time:</span><span>${new Date().toLocaleTimeString('en-IN')}</span>
+      </div>
+      <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+      <div style="text-align: center; font-weight: bold; font-size: 13px; margin: 8px 0; border: 1px solid #000; padding: 4px;">
+        ✓ CASHIER PRINTER OK
+      </div>
+      <div style="text-align: center; font-size: 10px; color: #333;">Customer Invoices & Counter KOT Ready</div>
+    `
+        : `
+      <div style="text-align: center; font-weight: 900; font-size: 16px;">*** KITCHEN KOT TEST ***</div>
+      <div style="text-align: center; font-size: 11px; margin-top: 2px;">${formData.cafe_name || 'PIE CAFE'} - KITCHEN LINE</div>
+      <div style="border-top: 2px dashed #000; margin: 6px 0;"></div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+        <span>Station:</span><b>Kitchen Line 1</b>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+        <span>Device:</span><span>${formData.kitchen_printer_name || 'Kitchen KOT Printer'}</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+        <span>Roll Width:</span><span>${width}mm Thermal</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-size: 12px;">
+        <span>Test Time:</span><span>${new Date().toLocaleTimeString('en-IN')}</span>
+      </div>
+      <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
+      <div style="font-weight: bold; font-size: 13px; margin: 4px 0;">SAMPLE ORDER:</div>
+      <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px;">
+        <span>2x Cappuccino Special</span><span>x2</span>
+      </div>
+      <div style="display: flex; justify-content: space-between; font-weight: bold; font-size: 14px;">
+        <span>1x Paneer Tikka Panini</span><span>x1</span>
+      </div>
+      <div style="font-style: italic; font-size: 11px; margin-top: 4px;">** Note: Extra crispy, less sugar</div>
+      <div style="border-top: 2px dashed #000; margin: 6px 0;"></div>
+      <div style="text-align: center; font-weight: 900; font-size: 14px; margin: 8px 0; border: 2px solid #000; padding: 4px;">
+        ✓ KITCHEN PRINTER READY
+      </div>
+    `;
+
+    printWindow.document.write(`
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <title>${title}</title>
+          <style>
+            @page { size: ${paperWidth} auto; margin: 0; }
+            body {
+              font-family: 'Courier New', Courier, monospace;
+              width: ${mmWidth};
+              margin: 2mm auto;
+              padding: 2mm;
+              font-size: 12px;
+              color: #000;
+              line-height: 1.3;
+            }
+          </style>
+        </head>
+        <body>
+          ${content}
+          <script>
+            window.onload = function() {
+              window.print();
+              setTimeout(function() { window.close(); }, 500);
+            };
+          </script>
+        </body>
+      </html>
+    `);
+    printWindow.document.close();
+  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -294,55 +408,245 @@ export default function SettingsPage() {
         {/* TAB 3: POS & PRINTER */}
         {activeTab === 'pos' && (
           <div className="space-y-6 animate-in fade-in">
-            <Card className="border-amber-200/60">
-              <CardHeader>
-                <CardTitle>Thermal Printer & POS Terminal Experience</CardTitle>
-                <CardDescription>
-                  Configure receipt roll widths and automated inventory consumption
-                </CardDescription>
+            {/* DUAL PRINTER CONFIGURATION CARD */}
+            <Card className="border-amber-200/80 shadow-xs">
+              <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50/50 border-b border-amber-200/60 pb-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <CardTitle className="flex items-center gap-2 text-zinc-900">
+                      <Printer className="w-5 h-5 text-amber-700" />
+                      Dual KOT & Billing Thermal Printers Setup
+                    </CardTitle>
+                    <CardDescription className="text-zinc-600 mt-1">
+                      Configure 2 separate thermal printers: <b>Cashier Counter Printer</b> (Invoices & Counter KOT) and <b>Kitchen KOT Printer</b> (Chef Orders & Preparation Notes).
+                    </CardDescription>
+                  </div>
+                  <Badge variant="outline" className="bg-amber-100 text-amber-900 border-amber-300 font-mono text-xs">
+                    2 Station Setup
+                  </Badge>
+                </div>
               </CardHeader>
-              <CardContent className="space-y-4">
-                <div>
-                  <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                    Thermal Printer Roll Size
-                  </label>
-                  <div className="flex gap-4">
-                    <label className="flex items-center gap-2 text-xs font-medium text-zinc-800 p-3 rounded-lg border border-zinc-200 cursor-pointer hover:bg-zinc-50">
-                      <input
-                        type="radio"
-                        name="paper_width"
-                        checked={formData.thermal_printer_paper_width === 80}
-                        onChange={() => setFormData({ ...formData, thermal_printer_paper_width: 80 })}
-                        className="text-amber-600"
+
+              <CardContent className="space-y-6 pt-6">
+                {/* PRINTER 1: CASHIER PRINTER */}
+                <div className="p-4 rounded-xl border-2 border-amber-200 bg-amber-50/20 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-100">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold shadow-2xs">
+                        1
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-sm text-zinc-900 flex items-center gap-1.5">
+                          <Receipt className="w-4 h-4 text-amber-700" />
+                          Printer 1: Cashier & Billing Counter
+                        </h4>
+                        <p className="text-xs text-zinc-500">
+                          Prints Customer GST Tax Invoices and Counter duplicate KOT slips
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleTestPrint('cashier')}
+                      className="border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold gap-1.5 shadow-2xs"
+                    >
+                      <Printer className="w-3.5 h-3.5 text-amber-700" />
+                      Test Print Cashier Slip
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                        Cashier Printer Label / Device Name
+                      </label>
+                      <Input
+                        value={formData.cashier_printer_name}
+                        onChange={(e) => setFormData({ ...formData, cashier_printer_name: e.target.value })}
+                        placeholder="e.g. Cashier Thermal Printer (Epson / TVS / POS-80)"
+                        className="text-xs"
                       />
-                      <span>80mm Thermal Receipt (Standard Petpooja / Epson)</span>
-                    </label>
-                    <label className="flex items-center gap-2 text-xs font-medium text-zinc-800 p-3 rounded-lg border border-zinc-200 cursor-pointer hover:bg-zinc-50">
-                      <input
-                        type="radio"
-                        name="paper_width"
-                        checked={formData.thermal_printer_paper_width === 58}
-                        onChange={() => setFormData({ ...formData, thermal_printer_paper_width: 58 })}
-                        className="text-amber-600"
-                      />
-                      <span>58mm Compact Receipt (Bluetooth Mobile Printers)</span>
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                        Cashier Roll Paper Width
+                      </label>
+                      <div className="flex gap-2">
+                        <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
+                          formData.cashier_printer_paper_width === 80
+                            ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-2xs'
+                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                        }`}>
+                          <span>80mm (Standard)</span>
+                          <input
+                            type="radio"
+                            name="cashier_paper_width"
+                            checked={formData.cashier_printer_paper_width === 80}
+                            onChange={() => setFormData({ ...formData, cashier_printer_paper_width: 80, thermal_printer_paper_width: 80 })}
+                            className="text-amber-600"
+                          />
+                        </label>
+                        <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
+                          formData.cashier_printer_paper_width === 58
+                            ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-2xs'
+                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                        }`}>
+                          <span>58mm (Compact)</span>
+                          <input
+                            type="radio"
+                            name="cashier_paper_width"
+                            checked={formData.cashier_printer_paper_width === 58}
+                            onChange={() => setFormData({ ...formData, cashier_printer_paper_width: 58, thermal_printer_paper_width: 58 })}
+                            className="text-amber-600"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-2 pt-1">
+                    <input
+                      type="checkbox"
+                      id="print_counter_copy"
+                      checked={formData.print_counter_copy}
+                      onChange={(e) => setFormData({ ...formData, print_counter_copy: e.target.checked })}
+                      className="w-4 h-4 text-amber-600 rounded border-zinc-300"
+                    />
+                    <label htmlFor="print_counter_copy" className="text-xs font-medium text-zinc-800 cursor-pointer">
+                      Print <b>Counter Audit Duplicate Copy</b> at Cashier whenever a KOT is generated
                     </label>
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-2">
-                  <input
-                    type="checkbox"
-                    id="auto_inv"
-                    checked={formData.enable_auto_inventory_deduction}
-                    onChange={(e) =>
-                      setFormData({ ...formData, enable_auto_inventory_deduction: e.target.checked })
-                    }
-                    className="w-4 h-4 text-amber-600 rounded border-zinc-300"
-                  />
-                  <label htmlFor="auto_inv" className="text-xs font-medium text-zinc-800 cursor-pointer">
-                    Enable automatic ingredient stock deduction based on recipe Bill of Materials (BOM)
-                  </label>
+                {/* PRINTER 2: KITCHEN KOT PRINTER */}
+                <div className="p-4 rounded-xl border-2 border-orange-200 bg-orange-50/20 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-orange-100">
+                    <div className="flex items-center gap-2.5">
+                      <div className="w-9 h-9 rounded-lg bg-orange-600 text-white flex items-center justify-center font-bold shadow-2xs">
+                        2
+                      </div>
+                      <div>
+                        <h4 className="font-bold text-sm text-zinc-900 flex items-center gap-1.5">
+                          <ChefHat className="w-4 h-4 text-orange-600" />
+                          Printer 2: Kitchen KOT Printer (રસોડું)
+                        </h4>
+                        <p className="text-xs text-zinc-500">
+                          Prints Chef tickets with large bold item quantities and cooking instructions
+                        </p>
+                      </div>
+                    </div>
+
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => handleTestPrint('kitchen')}
+                      className="border-orange-300 text-orange-950 hover:bg-orange-100 text-xs font-bold gap-1.5 shadow-2xs"
+                    >
+                      <ChefHat className="w-3.5 h-3.5 text-orange-600" />
+                      Test Print Kitchen KOT
+                    </Button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div>
+                      <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                        Kitchen Printer Label / Device Name
+                      </label>
+                      <Input
+                        value={formData.kitchen_printer_name}
+                        onChange={(e) => setFormData({ ...formData, kitchen_printer_name: e.target.value })}
+                        placeholder="e.g. Kitchen Thermal Printer (Kitchen Station / Bar Line)"
+                        className="text-xs"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                        Kitchen Roll Paper Width
+                      </label>
+                      <div className="flex gap-2">
+                        <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
+                          formData.kitchen_printer_paper_width === 80
+                            ? 'border-orange-600 bg-orange-50 text-orange-950 shadow-2xs'
+                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                        }`}>
+                          <span>80mm (Recommended for Kitchen)</span>
+                          <input
+                            type="radio"
+                            name="kitchen_paper_width"
+                            checked={formData.kitchen_printer_paper_width === 80}
+                            onChange={() => setFormData({ ...formData, kitchen_printer_paper_width: 80 })}
+                            className="text-orange-600"
+                          />
+                        </label>
+                        <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
+                          formData.kitchen_printer_paper_width === 58
+                            ? 'border-orange-600 bg-orange-50 text-orange-950 shadow-2xs'
+                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                        }`}>
+                          <span>58mm (Compact)</span>
+                          <input
+                            type="radio"
+                            name="kitchen_paper_width"
+                            checked={formData.kitchen_printer_paper_width === 58}
+                            onChange={() => setFormData({ ...formData, kitchen_printer_paper_width: 58 })}
+                            className="text-orange-600"
+                          />
+                        </label>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 pt-1">
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        id="print_kitchen_copy"
+                        checked={formData.print_kitchen_copy}
+                        onChange={(e) => setFormData({ ...formData, print_kitchen_copy: e.target.checked })}
+                        className="w-4 h-4 text-orange-600 rounded border-zinc-300"
+                      />
+                      <label htmlFor="print_kitchen_copy" className="text-xs font-medium text-zinc-800 cursor-pointer">
+                        Enable <b>Kitchen KOT Dispatch</b>
+                      </label>
+                    </div>
+
+                    <div className="flex items-center gap-2">
+                      <input
+                        type="checkbox"
+                        id="auto_print_kot"
+                        checked={formData.auto_print_kot}
+                        onChange={(e) => setFormData({ ...formData, auto_print_kot: e.target.checked })}
+                        className="w-4 h-4 text-orange-600 rounded border-zinc-300"
+                      />
+                      <label htmlFor="auto_print_kot" className="text-xs font-medium text-zinc-800 cursor-pointer">
+                        Automatically pop up print dialog when sending KOT from POS
+                      </label>
+                    </div>
+                  </div>
+                </div>
+
+                {/* AUTOMATED INVENTORY & BOM DEDUCTION */}
+                <div className="pt-2 border-t border-zinc-100">
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      id="auto_inv"
+                      checked={formData.enable_auto_inventory_deduction}
+                      onChange={(e) =>
+                        setFormData({ ...formData, enable_auto_inventory_deduction: e.target.checked })
+                      }
+                      className="w-4 h-4 text-amber-600 rounded border-zinc-300"
+                    />
+                    <label htmlFor="auto_inv" className="text-xs font-medium text-zinc-800 cursor-pointer">
+                      Enable automatic ingredient stock deduction based on recipe Bill of Materials (BOM)
+                    </label>
+                  </div>
                 </div>
               </CardContent>
             </Card>

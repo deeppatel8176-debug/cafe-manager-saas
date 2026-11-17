@@ -50,6 +50,15 @@ export interface CafeSettings {
   next_kot_number: number;
   invoice_footer_message: string;
   thermal_printer_paper_width: number;
+  // Dual KOT & Printer Station Config
+  enable_dual_kot_printer?: boolean;
+  cashier_printer_name?: string;
+  cashier_printer_paper_width?: number; // 80 or 58
+  print_counter_copy?: boolean;
+  kitchen_printer_name?: string;
+  kitchen_printer_paper_width?: number; // 80 or 58
+  print_kitchen_copy?: boolean;
+  auto_print_kot?: boolean;
   enable_auto_inventory_deduction: boolean;
   enable_round_off: boolean;
   business_hours?: Record<string, { open: string; close: string }>;
