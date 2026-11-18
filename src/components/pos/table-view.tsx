@@ -17,6 +17,7 @@ import {
   Layers,
   Sparkles,
   Zap,
+  Trash2,
 } from 'lucide-react';
 import { CafeTable, Order, TableStatus } from '@/types';
 import { formatCurrency } from '@/lib/utils';
@@ -32,6 +33,7 @@ interface PosTableViewProps {
   onPickUp: () => void;
   onPrintBill: (order: Order) => void;
   onAddTable: (tableData: { table_number: string; section_name: string; capacity: number }) => Promise<void>;
+  onDeleteTable?: (tableId: string) => Promise<void>;
   onSeedTables: () => Promise<void>;
   onTransferOrder: (fromTableId: string, toTableId: string) => void;
   onRefresh?: () => void;
@@ -46,6 +48,7 @@ export function PosTableView({
   onPickUp,
   onPrintBill,
   onAddTable,
+  onDeleteTable,
   onSeedTables,
   onTransferOrder,
   onRefresh,
@@ -469,6 +472,23 @@ export function PosTableView({
                             : 'bg-[#E9EEF4] hover:bg-[#DCE4EE] border-slate-300 text-slate-700 hover:text-slate-900 hover:border-slate-400'
                         }`}
                       >
+                        {/* Delete button on hover for blank tables */}
+                        {onDeleteTable && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              if (window.confirm(`Are you sure you want to delete Table ${table.table_number}?`)) {
+                                onDeleteTable(table.id);
+                              }
+                            }}
+                            className="absolute top-1 right-1 p-1 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-100/80 opacity-0 group-hover:opacity-100 transition-opacity z-10"
+                            title={`Delete Table ${table.table_number}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+
                         {/* Table Number */}
                         <span className="text-base font-bold tracking-tight">
                           {table.table_number}

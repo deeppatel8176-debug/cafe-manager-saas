@@ -57,6 +57,7 @@ export default function PosPage() {
     transferTableOrder,
     seedPetpoojaTables,
     addTable,
+    deleteTable,
     upsertCustomer,
     settings,
     syncWithSupabase,
@@ -378,6 +379,7 @@ export default function PosPage() {
             onPickUp={handlePickUp}
             onPrintBill={handlePrintTableBill}
             onAddTable={handleAddTableFromView}
+            onDeleteTable={deleteTable}
             onSeedTables={handleSeedTablesFromView}
             onTransferOrder={handleTransferOrderFromView}
             onRefresh={syncWithSupabase}

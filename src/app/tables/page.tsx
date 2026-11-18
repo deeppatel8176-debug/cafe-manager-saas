@@ -14,6 +14,9 @@ import {
   Coffee,
   ArrowRightLeft,
   QrCode,
+  Trash2,
+  Edit2,
+  AlertTriangle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -26,14 +29,26 @@ import { TableQrModal } from '@/components/tables/table-qr-modal';
 import { TableQrGenerator } from '@/components/tables/table-qr-generator';
 
 export default function TablesPage() {
-  const { tables, orders, addTable, updateTable, setTableStatus, settings } = useCafeStore();
+  const { tables, orders, addTable, updateTable, setTableStatus, deleteTable, settings } = useCafeStore();
   const [activeView, setActiveView] = useState<'map' | 'qr'>('map');
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedQrTable, setSelectedQrTable] = useState<CafeTable | null>(null);
+
+  // Add Table state
   const [newTableNum, setNewTableNum] = useState('');
   const [newTableCapacity, setNewTableCapacity] = useState(4);
   const [newTableSection, setNewTableSection] = useState('Indoor AC Hall');
+
+  // Delete Table Modal state
+  const [tableToDelete, setTableToDelete] = useState<CafeTable | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  // Edit Table Modal state
+  const [tableToEdit, setTableToEdit] = useState<CafeTable | null>(null);
+  const [editTableNum, setEditTableNum] = useState('');
+  const [editTableCapacity, setEditTableCapacity] = useState(4);
+  const [editTableSection, setEditTableSection] = useState('Indoor AC Hall');
 
   // Distinct sections
   const sections = Array.from(new Set(tables.map((t) => t.section_name)));
@@ -46,14 +61,45 @@ export default function TablesPage() {
     e.preventDefault();
     if (!newTableNum) return;
     addTable({
-      table_number: newTableNum,
-      section_name: newTableSection,
+      table_number: newTableNum.trim(),
+      section_name: newTableSection.trim(),
       capacity: Number(newTableCapacity),
       status: 'available',
       sort_order: tables.length + 1,
     });
     setNewTableNum('');
     setShowAddModal(false);
+  };
+
+  const handleOpenEdit = (table: CafeTable) => {
+    setTableToEdit(table);
+    setEditTableNum(table.table_number);
+    setEditTableCapacity(table.capacity);
+    setEditTableSection(table.section_name);
+  };
+
+  const handleSaveEditTable = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!tableToEdit || !editTableNum.trim()) return;
+
+    updateTable(tableToEdit.id, {
+      table_number: editTableNum.trim(),
+      capacity: Number(editTableCapacity),
+      section_name: editTableSection.trim(),
+    });
+
+    setTableToEdit(null);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!tableToDelete) return;
+    setIsDeleting(true);
+    try {
+      await deleteTable(tableToDelete.id);
+    } finally {
+      setIsDeleting(false);
+      setTableToDelete(null);
+    }
   };
 
   const statusStyles: Record<TableStatus, { bg: string; text: string; border: string }> = {
@@ -89,7 +135,7 @@ export default function TablesPage() {
             {activeView === 'qr' ? 'View Seating Map' : 'QR Standee Generator'}
           </Button>
 
-          <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)}>
+          <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="bg-amber-600 hover:bg-amber-700">
             <Plus className="w-4 h-4 mr-1.5" />
             Add New Table
           </Button>
@@ -102,7 +148,7 @@ export default function TablesPage() {
           onClick={() => setActiveView('map')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeView === 'map'
-              ? 'bg-amber-600 text-white shadow-sm'
+              ? 'bg-amber-600 text-white shadow-xs'
               : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
           }`}
         >
@@ -114,7 +160,7 @@ export default function TablesPage() {
           onClick={() => setActiveView('qr')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeView === 'qr'
-              ? 'bg-amber-600 text-white shadow-sm'
+              ? 'bg-amber-600 text-white shadow-xs'
               : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
           }`}
         >
@@ -137,7 +183,7 @@ export default function TablesPage() {
               onClick={() => setSelectedSection('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 selectedSection === 'all'
-                  ? 'bg-amber-600 text-white shadow-sm'
+                  ? 'bg-amber-600 text-white shadow-xs'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
@@ -149,7 +195,7 @@ export default function TablesPage() {
                 onClick={() => setSelectedSection(sec)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   selectedSection === sec
-                    ? 'bg-amber-600 text-white shadow-sm'
+                    ? 'bg-amber-600 text-white shadow-xs'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                 }`}
               >
@@ -166,7 +212,7 @@ export default function TablesPage() {
               <p className="text-xs text-zinc-500 max-w-sm mx-auto">
                 Set up your restaurant or cafe seating by clicking &quot;Add New Table&quot; above.
               </p>
-              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2">
+              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2 bg-amber-600 hover:bg-amber-700">
                 <Plus className="w-4 h-4 mr-1.5" />
                 Add First Table
               </Button>
@@ -182,14 +228,16 @@ export default function TablesPage() {
                 return (
                   <div
                     key={tbl.id}
-                    className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-sm transition-all hover:shadow-md ${style.border}`}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-xs transition-all hover:shadow-md ${style.border}`}
                   >
                     <div>
+                      {/* Table Header: Number, QR, Edit, Delete, Status */}
                       <div className="flex items-center justify-between mb-2">
                         <span className="font-mono font-black text-lg text-zinc-900">
                           {tbl.table_number}
                         </span>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-1">
+                          {/* QR Code */}
                           <button
                             onClick={() => setSelectedQrTable(tbl)}
                             className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
@@ -197,6 +245,25 @@ export default function TablesPage() {
                           >
                             <QrCode className="w-3.5 h-3.5" />
                           </button>
+
+                          {/* Edit Table */}
+                          <button
+                            onClick={() => handleOpenEdit(tbl)}
+                            className="p-1 rounded-md text-zinc-500 hover:text-amber-800 hover:bg-amber-50 border border-zinc-200 hover:border-amber-200 transition-colors"
+                            title={`Edit Table ${tbl.table_number}`}
+                          >
+                            <Edit2 className="w-3.5 h-3.5" />
+                          </button>
+
+                          {/* Delete Table */}
+                          <button
+                            onClick={() => setTableToDelete(tbl)}
+                            className="p-1 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 hover:border-rose-200 transition-colors"
+                            title={`Delete Table ${tbl.table_number}`}
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+
                           <span
                             className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
                           >
@@ -227,18 +294,27 @@ export default function TablesPage() {
                       )}
                     </div>
 
-                    {/* Status Action Switcher */}
-                    <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-1">
+                    {/* Status Action Switcher & Delete Button */}
+                    <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-1.5">
                       <select
                         value={tbl.status}
                         onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
-                        className="text-xs bg-zinc-50 border border-zinc-200 rounded px-2 py-1 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer w-full"
+                        className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer flex-1"
                       >
                         <option value="available">Mark Available</option>
                         <option value="occupied">Mark Occupied</option>
                         <option value="reserved">Mark Reserved</option>
                         <option value="cleaning">Mark Cleaning</option>
                       </select>
+
+                      <button
+                        type="button"
+                        onClick={() => setTableToDelete(tbl)}
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 hover:border-rose-200 transition-colors shrink-0"
+                        title={`Delete Table ${tbl.table_number}`}
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
                     </div>
                   </div>
                 );
@@ -246,6 +322,149 @@ export default function TablesPage() {
             </div>
           )}
         </>
+      )}
+
+      {/* Delete Confirmation Modal */}
+      {tableToDelete && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-zinc-200">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
+                <Trash2 className="w-5 h-5" />
+              </div>
+              <div>
+                <h3 className="font-bold text-base text-zinc-900">
+                  Delete Table {tableToDelete.table_number}?
+                </h3>
+                <p className="text-xs text-zinc-500">
+                  Section: {tableToDelete.section_name} • {tableToDelete.capacity} Seats
+                </p>
+              </div>
+            </div>
+
+            {/* Check if table has active order */}
+            {tableToDelete.current_order_id && (
+              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
+                <p className="font-bold flex items-center gap-1 text-amber-900">
+                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+                  <span>Warning: Active Order Attached</span>
+                </p>
+                <p className="text-[11px] text-amber-700">
+                  This table currently has an active running bill. If you delete this table, the bill will remain in Live Orders but will be detached from this table.
+                </p>
+              </div>
+            )}
+
+            <p className="text-xs text-zinc-600">
+              Are you sure you want to permanently delete table <strong>{tableToDelete.table_number}</strong>? This action cannot be undone.
+            </p>
+
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setTableToDelete(null)}
+                className="text-xs"
+                disabled={isDeleting}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={handleConfirmDelete}
+                disabled={isDeleting}
+                className="bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs"
+              >
+                {isDeleting ? 'Deleting...' : 'Yes, Delete Table'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Edit Table Modal */}
+      {tableToEdit && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <form
+            onSubmit={handleSaveEditTable}
+            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 border border-zinc-200"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+              <h3 className="font-bold text-sm text-zinc-900">Edit Table {tableToEdit.table_number}</h3>
+              <button
+                type="button"
+                onClick={() => setTableToEdit(null)}
+                className="text-zinc-400 hover:text-zinc-600"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">
+                  Table Number or Label *
+                </label>
+                <Input
+                  value={editTableNum}
+                  onChange={(e) => setEditTableNum(e.target.value)}
+                  placeholder="e.g. T-01, 1, Booth 2"
+                  required
+                  className="text-xs h-9"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">
+                  Floor Section *
+                </label>
+                <Input
+                  value={editTableSection}
+                  onChange={(e) => setEditTableSection(e.target.value)}
+                  placeholder="e.g. Indoor AC Hall, Garden, AC"
+                  required
+                  className="text-xs h-9"
+                />
+              </div>
+
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">
+                  Seating Capacity (Guests) *
+                </label>
+                <Input
+                  type="number"
+                  min={1}
+                  max={50}
+                  value={editTableCapacity}
+                  onChange={(e) => setEditTableCapacity(Number(e.target.value))}
+                  required
+                  className="text-xs h-9"
+                />
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setTableToEdit(null)}
+                className="text-xs"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs"
+              >
+                Save Changes
+              </Button>
+            </div>
+          </form>
+        </div>
       )}
 
       {/* Add Table Modal */}
@@ -276,6 +495,7 @@ export default function TablesPage() {
                   onChange={(e) => setNewTableNum(e.target.value)}
                   placeholder="e.g. T-09, Booth 2"
                   required
+                  className="text-xs h-9"
                 />
               </div>
 
@@ -283,16 +503,13 @@ export default function TablesPage() {
                 <label className="font-semibold text-zinc-700 block mb-1">
                   Floor Section *
                 </label>
-                <select
+                <Input
                   value={newTableSection}
                   onChange={(e) => setNewTableSection(e.target.value)}
-                  className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
-                >
-                  <option value="Indoor AC Hall">Indoor AC Hall</option>
-                  <option value="Courtyard Garden">Courtyard Garden</option>
-                  <option value="Mezzanine Lounge">Mezzanine Lounge</option>
-                  <option value="Outdoor Terrace">Outdoor Terrace</option>
-                </select>
+                  placeholder="e.g. Indoor AC Hall, AC, Garden"
+                  required
+                  className="text-xs h-9"
+                />
               </div>
 
               <div>
@@ -302,19 +519,20 @@ export default function TablesPage() {
                 <Input
                   type="number"
                   min={1}
-                  max={20}
+                  max={50}
                   value={newTableCapacity}
                   onChange={(e) => setNewTableCapacity(Number(e.target.value))}
                   required
+                  className="text-xs h-9"
                 />
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2">
-              <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddModal(false)}>
+            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddModal(false)} className="text-xs">
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm">
+              <Button type="submit" variant="primary" size="sm" className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
                 Save Table
               </Button>
             </div>
@@ -334,4 +552,3 @@ export default function TablesPage() {
     </div>
   );
 }
-
