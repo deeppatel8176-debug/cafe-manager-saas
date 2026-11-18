@@ -76,7 +76,7 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
               margin: 0 auto;
               padding: 2mm 1mm 10mm 1mm;
               font-size: 12px;
-              line-height: 1.25;
+              line-height: 1.4;
               color: #000000;
               background: #ffffff;
             }
@@ -84,33 +84,34 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
             .left { text-align: left; }
             .right { text-align: right; }
             .bold { font-weight: 900; }
-            .divider { border-top: 1px dashed #000; margin: 4px 0; }
-            .double-divider { border-top: 2px dashed #000; margin: 6px 0; }
-            .solid-divider { border-top: 1px solid #000; margin: 4px 0; }
-            .row { display: flex; justify-content: space-between; }
-            .table-head { font-weight: 900; border-bottom: 1px dashed #000; padding-bottom: 2px; }
-            .item-row { padding: 3px 0; }
-            .notes { font-size: 11px; font-weight: bold; margin-left: 6px; margin-top: 1px; }
+            .divider { border-top: 1px dashed #000; margin: 8px 0; }
+            .double-divider { border-top: 2px dashed #000; margin: 10px 0; }
+            .solid-divider { border-top: 1px solid #000; margin: 8px 0; }
+            .row { display: flex; justify-content: space-between; align-items: flex-start; margin: 3px 0; }
+            .table-head { font-weight: 900; border-bottom: 1px solid #000; padding-bottom: 5px; margin-bottom: 6px; }
+            .item-row { padding: 4px 0; line-height: 1.35; }
+            .notes { font-size: 11px; font-weight: bold; margin-left: 6px; margin-top: 2px; }
             .kot-badge {
-              font-size: 22px;
+              font-size: 26px;
               font-weight: 900;
-              border: 2px solid #000;
-              padding: 4px 10px;
+              border: 3px solid #000;
+              padding: 4px 16px;
               display: inline-block;
-              margin: 3px 0;
+              margin: 4px 0;
             }
             .table-badge {
-              font-size: 16px;
+              font-size: 18px;
               font-weight: 900;
-              margin: 3px 0;
+              margin: 4px 0;
             }
             .grand-total {
               font-size: 16px;
               font-weight: 900;
-              padding: 4px 0;
-              border-top: 1px dashed #000;
-              border-bottom: 2px dashed #000;
-              margin: 4px 0;
+              padding: 7px 0;
+              border-top: 2px solid #000;
+              border-bottom: 2px solid #000;
+              margin: 10px 0;
+              line-height: 1.3;
             }
             .logo-img {
               max-height: 50px;
@@ -225,40 +226,40 @@ export function generateBillThermalHtml({
       <span style="width: 20%; text-align: right;">AMT</span>
     </div>
 
-    ${items
-      .map((item) => {
-        const itemAmt = (item.subtotal || item.unit_price * item.quantity).toFixed(2);
-        return `
-          <div class="item-row" style="font-size: 11px;">
-            <div class="row">
-              <span style="width: 50%; font-weight: bold;">
-                ${item.item_name} ${item.variant_name ? `(${item.variant_name})` : ''}
-              </span>
-              <span style="width: 15%; text-align: center; font-weight: bold;">x${item.quantity}</span>
-              <span style="width: 15%; text-align: right;">₹${item.unit_price.toFixed(0)}</span>
-              <span style="width: 20%; text-align: right; font-weight: bold;">₹${itemAmt}</span>
+    <div style="padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px solid #000;">
+      ${items
+        .map((item) => {
+          const itemAmt = (item.subtotal || item.unit_price * item.quantity).toFixed(2);
+          return `
+            <div class="item-row" style="font-size: 11px; padding: 4px 0;">
+              <div class="row">
+                <span style="width: 50%; font-weight: bold;">
+                  ${item.item_name} ${item.variant_name ? `(${item.variant_name})` : ''}
+                </span>
+                <span style="width: 15%; text-align: center; font-weight: bold;">x${item.quantity}</span>
+                <span style="width: 15%; text-align: right;">₹${item.unit_price.toFixed(0)}</span>
+                <span style="width: 20%; text-align: right; font-weight: bold;">₹${itemAmt}</span>
+              </div>
+              ${item.special_instructions ? `<div class="notes" style="font-size: 10px; margin-top: 2px;">* ${item.special_instructions}</div>` : ''}
             </div>
-            ${item.special_instructions ? `<div class="notes" style="font-size: 10px;">* ${item.special_instructions}</div>` : ''}
-          </div>
-        `;
-      })
-      .join('')}
-
-    <div class="divider"></div>
+          `;
+        })
+        .join('')}
+    </div>
 
     <!-- Financial Totals -->
-    <div style="font-size: 11px;">
-      <div class="row">
+    <div style="font-size: 11px; line-height: 1.45;">
+      <div class="row" style="padding: 1px 0;">
         <span>Total Items / Qty:</span>
         <span>${items.length} / ${totalItemCount}</span>
       </div>
-      <div class="row">
+      <div class="row" style="padding: 1px 0;">
         <span>Subtotal:</span>
         <span class="bold">${formatCurrency(order.subtotal || 0)}</span>
       </div>
       ${
         order.discount_amount > 0
-          ? `<div class="row">
+          ? `<div class="row" style="padding: 1px 0;">
                <span>Discount:</span>
                <span>-${formatCurrency(order.discount_amount)}</span>
              </div>`
@@ -266,7 +267,7 @@ export function generateBillThermalHtml({
       }
       ${
         order.cgst_amount > 0
-          ? `<div class="row">
+          ? `<div class="row" style="padding: 1px 0;">
                <span>CGST (${settings.default_cgst_rate || 2.5}%):</span>
                <span>${formatCurrency(order.cgst_amount)}</span>
              </div>`
@@ -274,7 +275,7 @@ export function generateBillThermalHtml({
       }
       ${
         order.sgst_amount > 0
-          ? `<div class="row">
+          ? `<div class="row" style="padding: 1px 0;">
                <span>SGST (${settings.default_sgst_rate || 2.5}%):</span>
                <span>${formatCurrency(order.sgst_amount)}</span>
              </div>`
@@ -282,7 +283,7 @@ export function generateBillThermalHtml({
       }
       ${
         order.round_off !== 0 && order.round_off !== undefined
-          ? `<div class="row">
+          ? `<div class="row" style="padding: 1px 0;">
                <span>Round Off:</span>
                <span>${order.round_off > 0 ? '+' : ''}${order.round_off.toFixed(2)}</span>
              </div>`
@@ -290,20 +291,20 @@ export function generateBillThermalHtml({
       }
     </div>
 
-    <!-- Grand Total -->
+    <!-- Grand Total with Safe Vertical Margins -->
     <div class="row grand-total">
       <span>NET TOTAL:</span>
       <span>${formatCurrency(order.total_amount)}</span>
     </div>
 
-    <div class="center" style="font-size: 10px; margin: 3px 0;">
+    <div class="center" style="font-size: 10px; margin: 4px 0;">
       <b>STATUS: ${order.payment_status === 'paid' ? 'PAID & SETTLED' : 'UNPAID / ESTIMATE'}</b>
     </div>
 
     <div class="divider"></div>
 
     <!-- Footer Message -->
-    <div class="center" style="font-size: 10px; margin-top: 4px;">
+    <div class="center" style="font-size: 10px; margin-top: 6px;">
       <div>${settings.invoice_footer_message || 'Thank you for visiting! Please visit us again.'}</div>
       <div style="font-size: 9px; margin-top: 2px; color: #333;">*** GST Invoice Generated Concurrency-Safe ***</div>
     </div>
@@ -312,6 +313,7 @@ export function generateBillThermalHtml({
 
 /**
  * Generate Clean 80mm/58mm Thermal HTML for Kitchen KOT (Kitchen Station)
+ * Stripped down to ONLY: KOT Number, Table, and Items to make.
  */
 export function generateKitchenKotHtml({
   order,
@@ -321,86 +323,57 @@ export function generateKitchenKotHtml({
   settings: CafeSettings;
 }): string {
   const items = order.items || [];
-  const totalItemsCount = items.reduce((s, i) => s + (i.quantity || 1), 0);
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   });
-  const orderDate = new Date(order.created_at).toLocaleDateString('en-IN');
   const tableLabel = order.table?.table_number || (order.order_type === 'dine_in' ? 'Walk-in Table' : order.order_type.toUpperCase());
-  const sectionLabel = order.table?.section_name || 'Dine-In';
+  const sectionLabel = order.table?.section_name || '';
 
   return `
-    <div class="center bold" style="font-size: 16px;">*** KITCHEN ORDER TICKET ***</div>
-    <div class="center bold" style="font-size: 11px;">[ KITCHEN STATION / રસોડું ]</div>
-    <div class="divider"></div>
-
-    <div class="center">
+    <!-- Prominent KOT Number Box -->
+    <div class="center" style="margin-top: 4px; margin-bottom: 4px;">
       <span class="kot-badge">${order.kot_number || 'KOT'}</span>
     </div>
 
+    <!-- Table Number & Time -->
     <div class="center table-badge">
       TABLE: ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
     </div>
-
-    <div class="row" style="font-size: 11px;">
-      <span>Order Ref: <b>#${order.order_number}</b></span>
-      <span>${orderTime}</span>
-    </div>
-    <div class="row" style="font-size: 11px;">
-      <span>Type: <b>${order.order_type.toUpperCase()}</b></span>
-      <span>Date: <b>${orderDate}</b></span>
-    </div>
-    <div class="row" style="font-size: 11px;">
-      <span>Station: <b>${settings.kitchen_printer_name || 'Kitchen Line'}</b></span>
-      <span>Server: <b>POS</b></span>
+    <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
+      ${orderTime}
     </div>
 
-    <div class="double-divider"></div>
+    <div style="border-top: 2px solid #000; margin: 6px 0 8px 0;"></div>
 
-    <div class="row table-head" style="font-size: 12px;">
-      <span style="width: 75%;">ITEM NAME & PREP</span>
-      <span style="width: 25%; text-align: right;">QTY</span>
-    </div>
-
+    <!-- Items to make only -->
     ${items
       .map(
         (it: OrderItem) => `
-        <div class="item-row">
-          <div class="row">
-            <span style="width: 75%; font-weight: 900; font-size: 14px;">
+        <div style="padding: 6px 0; border-bottom: 1px dashed #777;">
+          <div class="row" style="align-items: flex-start;">
+            <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.3;">
               ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
             </span>
-            <span style="width: 25%; text-align: right; font-weight: 900; font-size: 17px;">
+            <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px; font-family: monospace;">
               x${it.quantity}
             </span>
           </div>
-          ${it.special_instructions ? `<div class="notes" style="background:#eee; padding:2px;">*** NOTE: ${it.special_instructions} ***</div>` : ''}
+          ${it.special_instructions ? `<div class="notes" style="background:#eee; padding:2px 5px; margin-top: 3px;">NOTE: ${it.special_instructions}</div>` : ''}
         </div>
       `
       )
       .join('')}
 
-    <div class="divider"></div>
-
     ${
       order.notes
-        ? `<div style="margin: 4px 0; font-size: 12px; font-weight: bold; background: #eee; padding: 3px;">
-             SPECIAL TABLE INSTRUCTIONS: ${order.notes}
+        ? `<div style="margin-top: 8px; font-size: 12px; font-weight: bold; background: #eee; padding: 4px 6px;">
+             NOTE: ${order.notes}
            </div>`
         : ''
     }
 
-    <div class="row bold" style="font-size: 13px;">
-      <span>TOTAL FOOD ITEMS:</span>
-      <span>${totalItemsCount}</span>
-    </div>
-
-    <div class="double-divider"></div>
-    <div class="center bold" style="font-size: 11px; margin-top: 6px;">
-      --- DISPATCH TO KITCHEN LINE ---
-    </div>
+    <div style="border-top: 2px solid #000; margin-top: 8px;"></div>
   `;
 }
 

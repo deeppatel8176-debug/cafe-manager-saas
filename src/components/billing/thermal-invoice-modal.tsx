@@ -513,27 +513,27 @@ export function ThermalInvoiceModal({
             </div>
 
             {/* Itemized Table */}
-            <div className="py-2 border-b border-black">
-              <div className="flex justify-between font-bold pb-1 text-[10px]">
+            <div className="pt-2 pb-3 mb-2 border-b border-black">
+              <div className="flex justify-between font-bold pb-1.5 mb-1.5 border-b border-dashed border-zinc-400 text-[10px]">
                 <span className="w-1/2">ITEM</span>
                 <span className="w-12 text-center">QTY</span>
                 <span className="w-16 text-right">AMT</span>
               </div>
-              <div className="divide-y divide-dotted divide-zinc-300">
+              <div className="space-y-1.5">
                 {order.items.map((item) => (
-                  <div key={item.id} className="py-1">
-                    <div className="flex justify-between text-[10px]">
+                  <div key={item.id} className="py-0.5">
+                    <div className="flex justify-between text-[10px] leading-normal">
                       <span className="w-1/2 font-semibold truncate">
                         {item.item_name}
                         {item.variant_name ? ` (${item.variant_name})` : ''}
                       </span>
-                      <span className="w-12 text-center">{item.quantity}</span>
+                      <span className="w-12 text-center font-bold">x{item.quantity}</span>
                       <span className="w-16 text-right font-semibold">
                         ₹{item.subtotal.toFixed(2)}
                       </span>
                     </div>
                     {item.special_instructions && (
-                      <p className="text-[9px] text-zinc-600 pl-1">
+                      <p className="text-[9px] text-zinc-600 pl-1 mt-0.5">
                         * {item.special_instructions}
                       </p>
                     )}
@@ -543,7 +543,7 @@ export function ThermalInvoiceModal({
             </div>
 
             {/* Calculations & GST Breakdown */}
-            <div className="py-2 border-b border-black space-y-1 text-[10px]">
+            <div className="py-2 space-y-1 text-[10px]">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
                 <span>₹{order.subtotal.toFixed(2)}</span>
@@ -568,7 +568,9 @@ export function ThermalInvoiceModal({
                   <span>₹{order.round_off.toFixed(2)}</span>
                 </div>
               )}
-              <div className="flex justify-between font-black text-xs pt-1 border-t border-black">
+
+              {/* NET TOTAL with safe vertical margins & borders */}
+              <div className="mt-3 pt-2 pb-2 border-t border-b border-black flex justify-between font-black text-xs">
                 <span>NET TOTAL:</span>
                 <span>₹{order.total_amount.toFixed(2)}</span>
               </div>
