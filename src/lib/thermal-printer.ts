@@ -312,23 +312,127 @@ export function generateBillThermalHtml({
 }
 
 /**
+ * Helper to identify beverage items (coffee, brew, mocktails, tea, shakes, drinks)
+ * prepared at the Cashier / Barista Counter vs Kitchen food items (sandwiches, etc.)
+ */
+export function isBeverageItem(item: OrderItem, menuItems?: any[]): boolean {
+  if (menuItems && menuItems.length > 0) {
+    const found = menuItems.find(
+      (m) => m.id === item.menu_item_id || m.name?.toLowerCase() === item.item_name?.toLowerCase()
+    );
+    if (found) {
+      if (typeof found.is_beverage === 'boolean') {
+        return found.is_beverage;
+      }
+      if (found.category?.name) {
+        const cat = found.category.name.toLowerCase();
+        if (
+          cat.includes('coffee') ||
+          cat.includes('brew') ||
+          cat.includes('mocktail') ||
+          cat.includes('beverage') ||
+          cat.includes('tea') ||
+          cat.includes('drink') ||
+          cat.includes('shake') ||
+          cat.includes('cooler') ||
+          cat.includes('juice') ||
+          cat.includes('bar')
+        ) {
+          return true;
+        }
+      }
+    }
+  }
+
+  // Fallback keyword detection by item name
+  const name = (item.item_name || '').toLowerCase();
+  const beverageKeywords = [
+    'coffee',
+    'brew',
+    'mocktail',
+    'cold brew',
+    'latte',
+    'cappuccino',
+    'espresso',
+    'americano',
+    'frappe',
+    'mocha',
+    'tea',
+    'chai',
+    'shake',
+    'mojito',
+    'cooler',
+    'lemonade',
+    'soda',
+    'juice',
+    'smoothie',
+    'beverage',
+    'water',
+    'tonic',
+    'iced tea',
+    'ice tea',
+    'matcha',
+    'cortado',
+    'flat white',
+    'affogato',
+  ];
+
+  return beverageKeywords.some((keyword) => name.includes(keyword));
+}
+
+export function isKitchenFoodItem(item: OrderItem, menuItems?: any[]): boolean {
+  return !isBeverageItem(item, menuItems);
+}
+
+/**
  * Generate Clean 80mm/58mm Thermal HTML for Kitchen KOT (Kitchen Station)
- * Stripped down to ONLY: KOT Number, Table, and Items to make.
+ * Prints ONLY Kitchen food items (sandwiches, hot kitchen prep, etc.).
+ * Coffee/brews/mocktails are handled at the Cashier Counter.
  */
 export function generateKitchenKotHtml({
   order,
   settings,
+  menuItems,
 }: {
   order: Order;
   settings: CafeSettings;
+  menuItems?: any[];
 }): string {
-  const items = order.items || [];
+  const allItems = order.items || [];
+  // Filter ONLY kitchen items (sandwich, pizza, kitchen food)
+  const kitchenItems = allItems.filter((it) => isKitchenFoodItem(it, menuItems));
+
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
-  const tableLabel = order.table?.table_number || (order.order_type === 'dine_in' ? 'Walk-in Table' : order.order_type.toUpperCase());
+  const tableLabel = order.table?.table_number
+    ? `TABLE: ${order.table.table_number}`
+    : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
   const sectionLabel = order.table?.section_name || '';
+
+  // If order has no food items (beverages only)
+  if (kitchenItems.length === 0) {
+    return `
+      <div class="center" style="margin-top: 4px; margin-bottom: 4px;">
+        <span class="kot-badge">${order.kot_number || 'KOT'}</span>
+      </div>
+      <div class="center table-badge">
+        ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+      </div>
+      <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
+        ${orderTime}
+      </div>
+      <div style="border-top: 2px solid #000; margin: 6px 0;"></div>
+      <div class="center bold" style="font-size: 13px; padding: 12px 0;">
+        ☕ ALL BEVERAGE ORDER<br/>
+        <span style="font-size: 11px; font-weight: normal; color: #444;">
+          Prepared at Cashier Counter Bar • No Kitchen Prep
+        </span>
+      </div>
+      <div style="border-top: 2px solid #000; margin-top: 6px;"></div>
+    `;
+  }
 
   return `
     <!-- Prominent KOT Number Box -->
@@ -338,7 +442,7 @@ export function generateKitchenKotHtml({
 
     <!-- Table Number & Time -->
     <div class="center table-badge">
-      TABLE: ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
     </div>
     <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
       ${orderTime}
@@ -346,8 +450,8 @@ export function generateKitchenKotHtml({
 
     <div style="border-top: 2px solid #000; margin: 6px 0 8px 0;"></div>
 
-    <!-- Items to make only -->
-    ${items
+    <!-- Kitchen Food Items Only (Sandwich, etc.) -->
+    ${kitchenItems
       .map(
         (it: OrderItem) => `
         <div style="padding: 6px 0; border-bottom: 1px dashed #777;">
@@ -378,92 +482,127 @@ export function generateKitchenKotHtml({
 }
 
 /**
- * Generate Clean 80mm/58mm Thermal HTML for Cashier KOT (Counter Copy)
+ * Generate Clean 80mm/58mm Thermal HTML for Cashier KOT (Counter Copy & Barista Station)
+ * Prints COMPLETE KOT (brews, coffee, mocktails prepared at counter + sandwich/food items).
  */
 export function generateCashierKotHtml({
   order,
   settings,
+  menuItems,
 }: {
   order: Order;
   settings: CafeSettings;
+  menuItems?: any[];
 }): string {
   const items = order.items || [];
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   });
-  const tableLabel = order.table?.table_number || (order.order_type === 'dine_in' ? 'Walk-in' : order.order_type.toUpperCase());
+  const tableLabel = order.table?.table_number
+    ? `TABLE: ${order.table.table_number}`
+    : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
+  const sectionLabel = order.table?.section_name || '';
+
+  const beverageItems = items.filter((it) => isBeverageItem(it, menuItems));
+  const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems));
 
   return `
-    <div class="center bold" style="font-size: 14px;">${settings.cafe_name || 'PIE CAFE'}</div>
-    <div class="center bold" style="font-size: 11px;">*** COUNTER / CASHIER AUDIT COPY ***</div>
-    <div class="center" style="font-size: 10px;">[ STATION: CASHIER PRINTER ]</div>
-    <div class="divider"></div>
-
-    <div class="row" style="font-size: 11px;">
-      <span>KOT Ticket: <b>${order.kot_number || 'KOT'}</b></span>
-      <span>Ref: <b>#${order.order_number}</b></span>
+    <div class="center bold" style="font-size: 14px; text-transform: uppercase;">
+      ${settings.cafe_name || 'PIE CAFE'}
     </div>
-    <div class="row" style="font-size: 11px;">
-      <span>Table: <b>${tableLabel}</b></span>
-      <span>Type: <b>${order.order_type.toUpperCase()}</b></span>
-    </div>
-    <div class="row" style="font-size: 11px;">
-      <span>Guest: <b>${order.customer?.name || 'Walk-in'}</b></span>
-      <span>${orderTime}</span>
+    <div class="center bold" style="font-size: 11px; margin-top: 2px;">
+      *** COMPLETE ORDER KOT (BAR & COUNTER) ***
     </div>
 
-    <div class="double-divider"></div>
-
-    <div class="row table-head" style="font-size: 11px;">
-      <span style="width: 50%;">ITEM</span>
-      <span style="width: 15%; text-align: center;">QTY</span>
-      <span style="width: 15%; text-align: right;">RATE</span>
-      <span style="width: 20%; text-align: right;">AMT</span>
+    <!-- Prominent KOT Box -->
+    <div class="center" style="margin: 6px 0;">
+      <span class="kot-badge">${order.kot_number || 'KOT'}</span>
     </div>
 
-    ${items
-      .map(
-        (it: OrderItem) => `
-        <div class="item-row" style="font-size: 11px;">
-          <div class="row">
-            <span style="width: 50%; font-weight: bold;">
-              ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
-            </span>
-            <span style="width: 15%; text-align: center; font-weight: bold;">x${it.quantity}</span>
-            <span style="width: 15%; text-align: right;">₹${it.unit_price?.toFixed(0) || '0'}</span>
-            <span style="width: 20%; text-align: right; font-weight: bold;">₹${(it.subtotal || it.unit_price * it.quantity).toFixed(0)}</span>
-          </div>
-          ${it.special_instructions ? `<div class="notes" style="font-size: 10px;">Note: ${it.special_instructions}</div>` : ''}
-        </div>
-      `
-      )
-      .join('')}
-
-    <div class="divider"></div>
-
-    <div class="row" style="font-size: 11px;">
-      <span>Subtotal:</span>
-      <span>${formatCurrency(order.subtotal || 0)}</span>
+    <div class="center table-badge">
+      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
     </div>
+    <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
+      Time: ${orderTime} • Order #${order.order_number}
+    </div>
+
+    <div style="border-top: 2px solid #000; margin: 6px 0;"></div>
+
     ${
-      order.tax_amount
-        ? `<div class="row" style="font-size: 11px;">
-             <span>Taxes (GST):</span>
-             <span>${formatCurrency(order.tax_amount)}</span>
+      beverageItems.length > 0
+        ? `
+        <!-- Section 1: Brews, Coffee & Mocktails (Counter Bar) -->
+        <div style="background: #f0f0f0; padding: 4px 6px; font-size: 11px; font-weight: 900; margin-bottom: 4px; border: 1px solid #000;">
+          ☕ BARISTA / CASHIER BAR (BREWS & MOCKTAILS)
+        </div>
+        ${beverageItems
+          .map(
+            (it) => `
+            <div style="padding: 5px 0; border-bottom: 1px dashed #777;">
+              <div class="row" style="align-items: flex-start;">
+                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.3;">
+                  ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
+                </span>
+                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px; font-family: monospace;">
+                  x${it.quantity}
+                </span>
+              </div>
+              ${it.special_instructions ? `<div class="notes" style="font-size: 10px; margin-top: 2px;">* ${it.special_instructions}</div>` : ''}
+            </div>
+          `
+          )
+          .join('')}
+      `
+        : ''
+    }
+
+    ${
+      kitchenItems.length > 0
+        ? `
+        <!-- Section 2: Kitchen Food Items (Sandwiches, etc.) -->
+        <div style="background: #f0f0f0; padding: 4px 6px; font-size: 11px; font-weight: 900; margin-top: 8px; margin-bottom: 4px; border: 1px solid #000;">
+          🥪 KITCHEN FOOD (SANDWICHES & FOOD PREP)
+        </div>
+        ${kitchenItems
+          .map(
+            (it) => `
+            <div style="padding: 5px 0; border-bottom: 1px dashed #777;">
+              <div class="row" style="align-items: flex-start;">
+                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.3;">
+                  ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
+                </span>
+                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px; font-family: monospace;">
+                  x${it.quantity}
+                </span>
+              </div>
+              ${it.special_instructions ? `<div class="notes" style="font-size: 10px; margin-top: 2px;">* ${it.special_instructions}</div>` : ''}
+            </div>
+          `
+          )
+          .join('')}
+      `
+        : ''
+    }
+
+    ${
+      order.notes
+        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; background: #eee; padding: 4px 6px;">
+             NOTE: ${order.notes}
            </div>`
         : ''
     }
-    <div class="row bold" style="font-size: 13px; margin-top: 4px; border-top: 1px dashed #000; padding-top: 3px;">
-      <span>ESTIMATED TOTAL:</span>
+
+    <div style="border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;"></div>
+    <div class="row bold" style="font-size: 12px;">
+      <span>Total Items:</span>
+      <span>${items.length} items (${items.reduce((s, i) => s + (i.quantity || 1), 0)} qty)</span>
+    </div>
+    <div class="row bold" style="font-size: 12px; margin-top: 2px;">
+      <span>Estimated Total:</span>
       <span>${formatCurrency(order.total_amount)}</span>
     </div>
-
-    <div class="double-divider"></div>
-    <div class="center" style="font-size: 10px;">
-      * Hold this counter slip to tally final settlement *
-    </div>
+    <div style="border-top: 1px dashed #000; margin-top: 6px;"></div>
   `;
 }
 

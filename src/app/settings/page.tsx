@@ -409,7 +409,7 @@ export default function SettingsPage() {
                           Printer 1: Cashier & Billing Counter
                         </h4>
                         <p className="text-xs text-zinc-500">
-                          Prints Customer GST Tax Invoices and Counter duplicate KOT slips
+                          Prints Complete KOT (Brews, Coffee, Mocktails for Bar prep + Kitchen food items) & GST Invoices
                         </p>
                       </div>
                     </div>
@@ -503,7 +503,7 @@ export default function SettingsPage() {
                           Printer 2: Kitchen KOT Printer (રસોડું)
                         </h4>
                         <p className="text-xs text-zinc-500">
-                          Prints Chef tickets with large bold item quantities and cooking instructions
+                          Prints Kitchen Food items only (Sandwiches, hot food & prep notes; no drinks)
                         </p>
                       </div>
                     </div>

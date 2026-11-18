@@ -20,6 +20,8 @@ import {
   printThermalDocument,
   generateKitchenKotHtml,
   generateCashierKotHtml,
+  isBeverageItem,
+  isKitchenFoodItem,
 } from '@/lib/thermal-printer';
 
 interface KotTicketModalProps {
@@ -35,7 +37,7 @@ export function KotTicketModal({
   onClose,
   onSettleNow,
 }: KotTicketModalProps) {
-  const { settings } = useCafeStore();
+  const { settings, menuItems } = useCafeStore();
   const [activePreviewTab, setActivePreviewTab] = useState<'kitchen' | 'cashier'>('kitchen');
 
   const kitchenWidth = settings.kitchen_printer_paper_width || 80;
@@ -55,17 +57,18 @@ export function KotTicketModal({
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
-    second: '2-digit',
   });
 
   const orderDate = new Date(order.created_at).toLocaleDateString('en-IN');
   const tableLabel = order.table?.table_number || (order.order_type === 'dine_in' ? 'Table Walk-in' : order.order_type.toUpperCase());
   const sectionLabel = order.table?.section_name || 'Dine-In';
-  const totalItemsCount = (order.items || []).reduce((s: number, i: OrderItem) => s + (i.quantity || 1), 0);
+
+  const kitchenItems = (order.items || []).filter((it) => isKitchenFoodItem(it, menuItems));
+  const beverageItems = (order.items || []).filter((it) => isBeverageItem(it, menuItems));
 
   // Thermal Print Handlers using dedicated thermal-printer utility (no popup blockers, 0mm margin)
   const handlePrintKitchenKot = () => {
-    const html = generateKitchenKotHtml({ order, settings });
+    const html = generateKitchenKotHtml({ order, settings, menuItems });
     printThermalDocument({
       html,
       title: `Kitchen KOT - ${order.kot_number}`,
@@ -74,7 +77,7 @@ export function KotTicketModal({
   };
 
   const handlePrintCashierKot = () => {
-    const html = generateCashierKotHtml({ order, settings });
+    const html = generateCashierKotHtml({ order, settings, menuItems });
     printThermalDocument({
       html,
       title: `Cashier KOT - ${order.kot_number}`,
@@ -83,8 +86,8 @@ export function KotTicketModal({
   };
 
   const handlePrintBothKot = () => {
-    const kitchenHtml = generateKitchenKotHtml({ order, settings });
-    const cashierHtml = generateCashierKotHtml({ order, settings });
+    const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems });
+    const cashierHtml = generateCashierKotHtml({ order, settings, menuItems });
     const combinedHtml = `
       ${kitchenHtml}
       <div style="margin: 16px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0;">
@@ -196,86 +199,148 @@ export function KotTicketModal({
         ========================================================================= */}
         <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FDFBF7]">
           {activePreviewTab === 'kitchen' ? (
-            /* Kitchen Preview */
-            <div className="bg-white rounded-xl p-4 border-2 border-orange-200 shadow-sm space-y-3">
-              <div className="text-center pb-2 border-b border-dashed border-zinc-200">
-                <span className="px-3 py-1 rounded-lg bg-orange-100 text-orange-900 font-black text-sm border border-orange-300 inline-block">
-                  🍳 KITCHEN TICKET: {order.kot_number}
+            /* Kitchen Preview - Food items only (Sandwiches, etc.) */
+            <div className="bg-white rounded-xl p-4 border-2 border-orange-200 shadow-sm space-y-3 font-mono">
+              <div className="text-center pb-2 border-b-2 border-black">
+                <span className="px-4 py-1 border-2 border-black font-black text-xl inline-block">
+                  {order.kot_number}
                 </span>
-                <p className="text-xs font-bold text-zinc-800 mt-1.5">
-                  Table: <span className="text-orange-900">{tableLabel}</span> ({sectionLabel}) • {orderTime}
+                <p className="text-base font-black text-zinc-900 mt-1">
+                  TABLE: {tableLabel} {sectionLabel ? `(${sectionLabel})` : ''}
                 </p>
+                <p className="text-xs text-zinc-600 font-bold">{orderTime}</p>
               </div>
 
-              {/* Items List for Chefs */}
-              <div className="divide-y divide-zinc-100 space-y-2">
-                {(order.items || []).map((item: OrderItem, idx: number) => (
-                  <div key={idx} className="pt-2 first:pt-0 flex items-start justify-between">
-                    <div>
-                      <p className="font-black text-sm text-zinc-900 leading-snug">
-                        {item.item_name}
-                        {item.variant_name && (
-                          <span className="text-xs text-orange-700 ml-1.5 font-semibold">
-                            ({item.variant_name})
-                          </span>
-                        )}
-                      </p>
-                      {item.special_instructions && (
-                        <p className="text-xs text-amber-700 font-bold mt-1 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 inline-block">
-                          ⚡ Note: {item.special_instructions}
-                        </p>
-                      )}
-                    </div>
-                    <span className="font-mono font-black text-base text-zinc-900 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-lg">
-                      x{item.quantity}
-                    </span>
+              {/* Items List for Kitchen Chefs */}
+              {kitchenItems.length === 0 ? (
+                <div className="py-8 text-center space-y-1">
+                  <p className="text-base font-black text-amber-800">☕ ALL BEVERAGE ORDER</p>
+                  <p className="text-xs text-zinc-500 font-sans">
+                    Coffee, Brews & Mocktails are prepared at the Cashier Bar.
+                  </p>
+                  <p className="text-[11px] text-zinc-400 font-sans">
+                    No kitchen cooking required for this order.
+                  </p>
+                </div>
+              ) : (
+                <div className="divide-y divide-dashed divide-zinc-300 space-y-2">
+                  <div className="text-[11px] font-black uppercase text-orange-900 bg-orange-50 px-2 py-0.5 rounded border border-orange-200">
+                    🥪 Kitchen Items to Make:
                   </div>
-                ))}
-              </div>
-
-              {order.notes && (
-                <div className="p-2 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-900 font-semibold">
-                  📌 Table Instructions: {order.notes}
+                  {kitchenItems.map((item: OrderItem, idx: number) => (
+                    <div key={idx} className="pt-2 first:pt-0 flex items-start justify-between">
+                      <div>
+                        <p className="font-black text-sm text-zinc-900 leading-snug">
+                          {item.item_name}
+                          {item.variant_name && (
+                            <span className="text-xs text-orange-700 ml-1.5 font-semibold">
+                              ({item.variant_name})
+                            </span>
+                          )}
+                        </p>
+                        {item.special_instructions && (
+                          <p className="text-xs text-amber-800 font-bold mt-1 bg-amber-50 px-2 py-0.5 rounded border border-amber-200 inline-block font-sans">
+                            ⚡ Note: {item.special_instructions}
+                          </p>
+                        )}
+                      </div>
+                      <span className="font-mono font-black text-base text-zinc-900 bg-orange-50 border border-orange-200 px-2.5 py-0.5 rounded-lg">
+                        x{item.quantity}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               )}
 
-              <div className="pt-2 border-t border-dashed border-zinc-200 flex justify-between text-xs text-zinc-500 font-bold">
-                <span>Total Food Items: {totalItemsCount}</span>
-                <span>Printer: {kitchenName} ({kitchenWidth}mm)</span>
+              {order.notes && (
+                <div className="p-2 bg-amber-50 rounded-lg border border-amber-200 text-xs text-amber-900 font-semibold font-sans">
+                  📌 Special Table Note: {order.notes}
+                </div>
+              )}
+
+              <div className="pt-2 border-t-2 border-black flex justify-between text-xs text-zinc-600 font-bold">
+                <span>Kitchen Items: {kitchenItems.length}</span>
+                <span>Printer: {kitchenName}</span>
               </div>
             </div>
           ) : (
-            /* Cashier Preview */
-            <div className="bg-white rounded-xl p-4 border-2 border-amber-200 shadow-sm space-y-3">
-              <div className="text-center pb-2 border-b border-dashed border-zinc-200">
-                <span className="px-3 py-1 rounded-lg bg-amber-100 text-amber-950 font-black text-sm border border-amber-300 inline-block">
-                  🧾 CASHIER AUDIT COPY: {order.kot_number}
+            /* Cashier Preview - Complete Order with Brews & Food */
+            <div className="bg-white rounded-xl p-4 border-2 border-amber-200 shadow-sm space-y-3 font-mono">
+              <div className="text-center pb-2 border-b-2 border-black">
+                <span className="px-4 py-1 border-2 border-black font-black text-xl inline-block">
+                  {order.kot_number}
                 </span>
-                <p className="text-xs font-bold text-zinc-800 mt-1.5">
-                  #{order.order_number} • Table: {tableLabel} • {orderTime}
+                <p className="text-base font-black text-zinc-900 mt-1">
+                  TABLE: {tableLabel} {sectionLabel ? `(${sectionLabel})` : ''}
+                </p>
+                <p className="text-xs text-zinc-600 font-bold">
+                  Time: {orderTime} • Order #{order.order_number}
                 </p>
               </div>
 
-              {/* Items List with Rates for Cashier */}
-              <div className="divide-y divide-zinc-100 text-xs">
-                {(order.items || []).map((item: OrderItem, idx: number) => (
-                  <div key={idx} className="py-2 flex items-center justify-between">
-                    <div>
-                      <span className="font-bold text-zinc-900">
-                        {item.quantity}x {item.item_name}
-                      </span>
-                      {item.variant_name && (
-                        <span className="text-[11px] text-zinc-500 ml-1">({item.variant_name})</span>
-                      )}
-                    </div>
-                    <span className="font-mono font-bold text-zinc-800">
-                      ₹{item.subtotal?.toFixed(2) || (item.unit_price * item.quantity).toFixed(2)}
-                    </span>
+              {/* Section 1: Brews, Coffee & Mocktails for Cashier Counter Bar */}
+              {beverageItems.length > 0 && (
+                <div className="space-y-1.5">
+                  <div className="bg-amber-100 text-amber-950 font-black text-xs px-2 py-1 rounded border border-amber-300">
+                    ☕ BARISTA / CASHIER BAR (BREWS & MOCKTAILS)
                   </div>
-                ))}
-              </div>
+                  <div className="divide-y divide-zinc-200 text-xs">
+                    {beverageItems.map((item: OrderItem, idx: number) => (
+                      <div key={idx} className="py-1.5 flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-zinc-900">
+                            {item.item_name}
+                          </span>
+                          {item.variant_name && (
+                            <span className="text-[11px] text-zinc-500 ml-1">({item.variant_name})</span>
+                          )}
+                          {item.special_instructions && (
+                            <span className="text-[10px] text-amber-700 block font-sans">
+                              * {item.special_instructions}
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-black text-sm text-zinc-900">
+                          x{item.quantity}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
 
-              <div className="pt-2 border-t border-zinc-200 space-y-1 text-xs">
+              {/* Section 2: Kitchen Food Items */}
+              {kitchenItems.length > 0 && (
+                <div className="space-y-1.5 pt-1">
+                  <div className="bg-orange-100 text-orange-950 font-black text-xs px-2 py-1 rounded border border-orange-300">
+                    🥪 KITCHEN FOOD (SANDWICHES & FOOD PREP)
+                  </div>
+                  <div className="divide-y divide-zinc-200 text-xs">
+                    {kitchenItems.map((item: OrderItem, idx: number) => (
+                      <div key={idx} className="py-1.5 flex items-center justify-between">
+                        <div>
+                          <span className="font-bold text-zinc-900">
+                            {item.item_name}
+                          </span>
+                          {item.variant_name && (
+                            <span className="text-[11px] text-zinc-500 ml-1">({item.variant_name})</span>
+                          )}
+                          {item.special_instructions && (
+                            <span className="text-[10px] text-amber-700 block font-sans">
+                              * {item.special_instructions}
+                            </span>
+                          )}
+                        </div>
+                        <span className="font-black text-sm text-zinc-900">
+                          x{item.quantity}
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="pt-2 border-t-2 border-black space-y-1 text-xs">
                 <div className="flex justify-between text-zinc-600">
                   <span>Subtotal:</span>
                   <span className="font-mono">{formatCurrency(order.subtotal || 0)}</span>
@@ -292,8 +357,8 @@ export function KotTicketModal({
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-dashed border-zinc-200 text-center text-[11px] text-zinc-500">
-                Printer: {cashierName} ({cashierWidth}mm)
+              <div className="pt-2 border-t border-dashed border-zinc-200 text-center text-[10px] text-zinc-500 font-sans">
+                Station: {cashierName} (Complete Order Ticket)
               </div>
             </div>
           )}
