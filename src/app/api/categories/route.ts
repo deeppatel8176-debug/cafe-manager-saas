@@ -46,6 +46,37 @@ export async function POST(req: Request) {
   }
 }
 
+export async function PATCH(req: Request) {
+  try {
+    const body = await req.json();
+    const { id, name, slug, description, display_order, is_active, is_beverage } = body;
+
+    if (!id) return NextResponse.json({ error: 'Missing category ID' }, { status: 400 });
+
+    const updates: Record<string, unknown> = {};
+    if (name !== undefined) updates.name = name;
+    if (slug !== undefined) updates.slug = slug;
+    if (description !== undefined) updates.description = description;
+    if (display_order !== undefined) updates.display_order = Number(display_order);
+    if (is_active !== undefined) updates.is_active = is_active;
+    if (is_beverage !== undefined) updates.is_beverage = is_beverage;
+
+    const { data, error } = await supabaseAdmin
+      .from('categories')
+      .update(updates)
+      .eq('id', id)
+      .select()
+      .single();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 400 });
+    }
+    return NextResponse.json({ category: data });
+  } catch (err: any) {
+    return NextResponse.json({ error: err.message }, { status: 500 });
+  }
+}
+
 export async function DELETE(req: Request) {
   try {
     const { searchParams } = new URL(req.url);

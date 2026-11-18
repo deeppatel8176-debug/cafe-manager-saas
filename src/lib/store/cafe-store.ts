@@ -176,10 +176,17 @@ export const useCafeStore = create<CafeStoreState>()(
         }
       },
 
-      updateCategory: (id, updated) =>
+      updateCategory: (id, updated) => {
         set((state) => ({
           categories: state.categories.map((c) => (c.id === id ? { ...c, ...updated } : c)),
-        })),
+        }));
+        // Sync to Supabase
+        fetch('/api/categories', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, ...updated }),
+        }).catch((err) => console.error('Failed to sync category update to Supabase:', err));
+      },
 
       deleteCategory: async (id) => {
         set((state) => ({
@@ -216,10 +223,17 @@ export const useCafeStore = create<CafeStoreState>()(
         }
       },
 
-      updateMenuItem: (id, updated) =>
+      updateMenuItem: (id, updated) => {
         set((state) => ({
           menuItems: state.menuItems.map((m) => (m.id === id ? { ...m, ...updated } : m)),
-        })),
+        }));
+        // Sync to Supabase
+        fetch('/api/menu', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id, ...updated }),
+        }).catch((err) => console.error('Failed to sync menu item update to Supabase:', err));
+      },
 
       deleteMenuItem: async (id) => {
         set((state) => ({

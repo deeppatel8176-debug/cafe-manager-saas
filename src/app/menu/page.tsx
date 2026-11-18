@@ -63,6 +63,26 @@ export default function MenuPage() {
   const [categoryOrder, setCategoryOrder] = useState<number>(categories.length + 1);
   const [categoryIsBeverage, setCategoryIsBeverage] = useState(false);
 
+  // Edit Category state
+  const [editingCategory, setEditingCategory] = useState<Category | null>(null);
+  const [editCatName, setEditCatName] = useState('');
+  const [editCatSlug, setEditCatSlug] = useState('');
+  const [editCatDesc, setEditCatDesc] = useState('');
+  const [editCatOrder, setEditCatOrder] = useState<number>(1);
+  const [editCatIsBeverage, setEditCatIsBeverage] = useState(false);
+  const [editCatIsActive, setEditCatIsActive] = useState(true);
+
+  // Edit Item state
+  const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
+  const [editItemName, setEditItemName] = useState('');
+  const [editItemCat, setEditItemCat] = useState('');
+  const [editItemPrice, setEditItemPrice] = useState('');
+  const [editItemSku, setEditItemSku] = useState('');
+  const [editItemDesc, setEditItemDesc] = useState('');
+  const [editItemIsVeg, setEditItemIsVeg] = useState(true);
+  const [editItemIsBeverage, setEditItemIsBeverage] = useState(false);
+  const [editItemPrepTime, setEditItemPrepTime] = useState(5);
+
   // Filtered menu items
   const filteredItems = menuItems.filter((item) => {
     const matchCat = activeCategoryFilter === 'all' || item.category_id === activeCategoryFilter;
@@ -111,6 +131,60 @@ export default function MenuPage() {
     setCategoryDesc('');
     setCategoryIsBeverage(false);
     setShowAddCategoryModal(false);
+  };
+
+  const openEditCategory = (cat: Category) => {
+    setEditingCategory(cat);
+    setEditCatName(cat.name);
+    setEditCatSlug(cat.slug);
+    setEditCatDesc(cat.description || '');
+    setEditCatOrder(cat.display_order);
+    setEditCatIsBeverage(cat.is_beverage ?? false);
+    setEditCatIsActive(cat.is_active);
+  };
+
+  const handleUpdateCategory = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingCategory || !editCatName) return;
+    updateCategory(editingCategory.id, {
+      name: editCatName,
+      slug: editCatSlug || editingCategory.slug,
+      description: editCatDesc,
+      display_order: Number(editCatOrder) || 1,
+      is_active: editCatIsActive,
+      is_beverage: editCatIsBeverage,
+    });
+    toast.success(`Category "${editCatName}" updated!`);
+    setEditingCategory(null);
+  };
+
+  const openEditItem = (item: MenuItem) => {
+    setEditingItem(item);
+    setEditItemName(item.name);
+    setEditItemCat(item.category_id);
+    setEditItemPrice(String(item.base_price));
+    setEditItemSku(item.sku || '');
+    setEditItemDesc(item.description || '');
+    setEditItemIsVeg(item.is_veg);
+    setEditItemIsBeverage(item.is_beverage);
+    setEditItemPrepTime(item.prep_time_minutes || 5);
+  };
+
+  const handleUpdateItem = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!editingItem || !editItemName) return;
+    updateMenuItem(editingItem.id, {
+      name: editItemName,
+      category_id: editItemCat,
+      base_price: parseFloat(editItemPrice) || 0,
+      sku: editItemSku,
+      description: editItemDesc,
+      is_veg: editItemIsVeg,
+      is_beverage: editItemIsBeverage,
+      prep_time_minutes: editItemPrepTime,
+    });
+    toast.success(`"${editItemName}" updated!`);
+    setEditingItem(null);
   };
 
   const handleCreateItem = (e: React.FormEvent) => {
@@ -376,14 +450,26 @@ export default function MenuPage() {
                         </td>
 
                         <td className="py-3 px-4 text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => deleteMenuItem(item.id)}
-                            className="h-7 px-2 text-zinc-400 hover:text-rose-600"
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </Button>
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => openEditItem(item)}
+                              className="h-7 px-2 text-zinc-400 hover:text-amber-600"
+                              title="Edit item"
+                            >
+                              <Edit2 className="w-3.5 h-3.5" />
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => deleteMenuItem(item.id)}
+                              className="h-7 px-2 text-zinc-400 hover:text-rose-600"
+                              title="Delete item"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </Button>
+                          </div>
                         </td>
                       </tr>
                     ))
@@ -509,24 +595,36 @@ export default function MenuPage() {
                           </td>
 
                           <td className="py-3 px-4 text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => {
-                                if (itemCount > 0) {
-                                  if (
-                                    !confirm(
-                                      `This category has ${itemCount} linked menu items. Are you sure you want to delete it?`
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => openEditCategory(cat)}
+                                className="h-7 px-2 text-zinc-400 hover:text-amber-600"
+                                title="Edit category"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                onClick={() => {
+                                  if (itemCount > 0) {
+                                    if (
+                                      !confirm(
+                                        `This category has ${itemCount} linked menu items. Are you sure you want to delete it?`
+                                      )
                                     )
-                                  )
-                                    return;
-                                }
-                                deleteCategory(cat.id);
-                              }}
-                              className="h-7 px-2 text-zinc-400 hover:text-rose-600"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </Button>
+                                      return;
+                                  }
+                                  deleteCategory(cat.id);
+                                }}
+                                className="h-7 px-2 text-zinc-400 hover:text-rose-600"
+                                title="Delete category"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </Button>
+                            </div>
                           </td>
                         </tr>
                       );
@@ -785,6 +883,199 @@ export default function MenuPage() {
               <Button type="submit" variant="primary" size="sm">
                 Save Item
               </Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL 3: EDIT CATEGORY MODAL
+      ========================================================================= */}
+      {editingCategory && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={handleUpdateCategory}
+            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+              <div className="flex items-center gap-2">
+                <Edit2 className="w-4 h-4 text-amber-600" />
+                <h3 className="font-bold text-sm text-zinc-900">Edit Category</h3>
+              </div>
+              <button type="button" onClick={() => setEditingCategory(null)} className="text-zinc-400 hover:text-zinc-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">Category Name *</label>
+                <Input
+                  value={editCatName}
+                  onChange={(e) => {
+                    setEditCatName(e.target.value);
+                    setEditCatSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
+                  }}
+                  required
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Slug</label>
+                  <Input value={editCatSlug} onChange={(e) => setEditCatSlug(e.target.value)} />
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Display Order</label>
+                  <Input type="number" min={1} value={editCatOrder} onChange={(e) => setEditCatOrder(Number(e.target.value))} />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">Description</label>
+                <textarea
+                  rows={2}
+                  value={editCatDesc}
+                  onChange={(e) => setEditCatDesc(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                />
+              </div>
+
+              {/* Station Type */}
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-2">Kitchen Station</label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setEditCatIsBeverage(false)}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
+                      !editCatIsBeverage ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                    }`}
+                  >
+                    🥪 Kitchen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setEditCatIsBeverage(true)}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
+                      editCatIsBeverage ? 'border-amber-500 bg-amber-50 text-amber-700' : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                    }`}
+                  >
+                    ☕ Bar / Cashier
+                  </button>
+                </div>
+              </div>
+
+              {/* Active status */}
+              <label className="flex items-center gap-2 cursor-pointer font-medium text-zinc-800">
+                <input
+                  type="checkbox"
+                  checked={editCatIsActive}
+                  onChange={(e) => setEditCatIsActive(e.target.checked)}
+                  className="w-4 h-4 text-emerald-600 rounded"
+                />
+                <span>Active (visible to customers)</span>
+              </label>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEditingCategory(null)}>Cancel</Button>
+              <Button type="submit" variant="primary" size="sm">Update Category</Button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      {/* =========================================================================
+          MODAL 4: EDIT MENU ITEM MODAL
+      ========================================================================= */}
+      {editingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <form
+            onSubmit={handleUpdateItem}
+            className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+              <div className="flex items-center gap-2">
+                <Edit2 className="w-4 h-4 text-amber-600" />
+                <h3 className="font-bold text-sm text-zinc-900">Edit Menu Item</h3>
+              </div>
+              <button type="button" onClick={() => setEditingItem(null)} className="text-zinc-400 hover:text-zinc-600">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-3 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Item Name *</label>
+                  <Input value={editItemName} onChange={(e) => setEditItemName(e.target.value)} required />
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Category *</label>
+                  <select
+                    value={editItemCat}
+                    onChange={(e) => setEditItemCat(e.target.value)}
+                    className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
+                    required
+                  >
+                    {categories.map((c) => (
+                      <option key={c.id} value={c.id}>{c.name}</option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Base Price (₹) *</label>
+                  <Input type="number" value={editItemPrice} onChange={(e) => setEditItemPrice(e.target.value)} required />
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">SKU Code</label>
+                  <Input value={editItemSku} onChange={(e) => setEditItemSku(e.target.value)} placeholder="COF-LAT-05" />
+                </div>
+                <div>
+                  <label className="font-semibold text-zinc-700 block mb-1">Prep Time (min)</label>
+                  <Input type="number" value={editItemPrepTime} onChange={(e) => setEditItemPrepTime(Number(e.target.value))} />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">Short Description</label>
+                <textarea
+                  rows={2}
+                  value={editItemDesc}
+                  onChange={(e) => setEditItemDesc(e.target.value)}
+                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs"
+                />
+              </div>
+
+              <div className="flex gap-4 pt-1">
+                <label className="flex items-center gap-2 cursor-pointer font-medium text-zinc-800">
+                  <input
+                    type="checkbox"
+                    checked={editItemIsVeg}
+                    onChange={(e) => setEditItemIsVeg(e.target.checked)}
+                    className="w-4 h-4 text-emerald-600 rounded"
+                  />
+                  <span>Vegetarian (Green Dot)</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer font-medium text-zinc-800">
+                  <input
+                    type="checkbox"
+                    checked={editItemIsBeverage}
+                    onChange={(e) => setEditItemIsBeverage(e.target.checked)}
+                    className="w-4 h-4 text-amber-600 rounded"
+                  />
+                  <span>Beverage Item</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="pt-2 flex justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setEditingItem(null)}>Cancel</Button>
+              <Button type="submit" variant="primary" size="sm">Update Item</Button>
             </div>
           </form>
         </div>

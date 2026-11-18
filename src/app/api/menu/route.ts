@@ -112,7 +112,7 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    const { id, is_available, base_price, name, description } = body;
+    const { id, is_available, base_price, name, description, category_id, sku, is_veg, is_beverage, prep_time_minutes } = body;
 
     const validId = toValidUuidOrNull(id);
     if (!validId) {
@@ -124,6 +124,11 @@ export async function PATCH(req: Request) {
     if (base_price !== undefined) updates.base_price = Number(base_price);
     if (name) updates.name = name;
     if (description !== undefined) updates.description = description;
+    if (category_id) updates.category_id = category_id;
+    if (sku) updates.sku = sku;
+    if (is_veg !== undefined) updates.is_veg = is_veg;
+    if (is_beverage !== undefined) updates.is_beverage = is_beverage;
+    if (prep_time_minutes !== undefined) updates.prep_time_minutes = Number(prep_time_minutes);
 
     const { data, error } = await supabaseAdmin
       .from('menu_items')
