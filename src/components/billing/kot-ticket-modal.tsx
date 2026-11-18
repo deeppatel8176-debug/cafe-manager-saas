@@ -37,7 +37,7 @@ export function KotTicketModal({
   onClose,
   onSettleNow,
 }: KotTicketModalProps) {
-  const { settings, menuItems } = useCafeStore();
+  const { settings, menuItems, categories } = useCafeStore();
   const [activePreviewTab, setActivePreviewTab] = useState<'kitchen' | 'cashier'>('kitchen');
 
   const kitchenWidth = settings.kitchen_printer_paper_width || 80;
@@ -63,12 +63,12 @@ export function KotTicketModal({
   const tableLabel = order.table?.table_number || (order.order_type === 'dine_in' ? 'Table Walk-in' : order.order_type.toUpperCase());
   const sectionLabel = order.table?.section_name || 'Dine-In';
 
-  const kitchenItems = (order.items || []).filter((it) => isKitchenFoodItem(it, menuItems));
-  const beverageItems = (order.items || []).filter((it) => isBeverageItem(it, menuItems));
+  const kitchenItems = (order.items || []).filter((it) => isKitchenFoodItem(it, menuItems, categories));
+  const beverageItems = (order.items || []).filter((it) => isBeverageItem(it, menuItems, categories));
 
   // Thermal Print Handlers using dedicated thermal-printer utility (no popup blockers, 0mm margin)
   const handlePrintKitchenKot = () => {
-    const html = generateKitchenKotHtml({ order, settings, menuItems });
+    const html = generateKitchenKotHtml({ order, settings, menuItems, categories });
     printThermalDocument({
       html,
       title: `Kitchen KOT - ${order.kot_number}`,
@@ -77,7 +77,7 @@ export function KotTicketModal({
   };
 
   const handlePrintCashierKot = () => {
-    const html = generateCashierKotHtml({ order, settings, menuItems });
+    const html = generateCashierKotHtml({ order, settings, menuItems, categories });
     printThermalDocument({
       html,
       title: `Cashier KOT - ${order.kot_number}`,
@@ -86,8 +86,8 @@ export function KotTicketModal({
   };
 
   const handlePrintBothKot = () => {
-    const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems });
-    const cashierHtml = generateCashierKotHtml({ order, settings, menuItems });
+    const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
+    const cashierHtml = generateCashierKotHtml({ order, settings, menuItems, categories });
     const combinedHtml = `
       ${kitchenHtml}
       <div style="margin: 16px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0;">

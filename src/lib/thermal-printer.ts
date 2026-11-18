@@ -1,4 +1,4 @@
-import { Order, OrderItem, CafeSettings } from '@/types';
+import { Order, OrderItem, CafeSettings, Category } from '@/types';
 import { formatCurrency, formatDateTime } from './utils';
 
 export interface PrintThermalOptions {
@@ -314,16 +314,30 @@ export function generateBillThermalHtml({
 /**
  * Helper to identify beverage items (coffee, brew, mocktails, tea, shakes, drinks)
  * prepared at the Cashier / Barista Counter vs Kitchen food items (sandwiches, etc.)
+ * Priority: 1) category.is_beverage flag, 2) menuItem.is_beverage flag, 3) keyword fallback
  */
-export function isBeverageItem(item: OrderItem, menuItems?: any[]): boolean {
+export function isBeverageItem(
+  item: OrderItem,
+  menuItems?: any[],
+  categories?: Category[]
+): boolean {
   if (menuItems && menuItems.length > 0) {
     const found = menuItems.find(
       (m) => m.id === item.menu_item_id || m.name?.toLowerCase() === item.item_name?.toLowerCase()
     );
     if (found) {
+      // Priority 1: check category-level is_beverage flag
+      if (categories && categories.length > 0 && found.category_id) {
+        const cat = categories.find((c) => c.id === found.category_id);
+        if (cat && typeof cat.is_beverage === 'boolean') {
+          return cat.is_beverage;
+        }
+      }
+      // Priority 2: item-level is_beverage flag
       if (typeof found.is_beverage === 'boolean') {
         return found.is_beverage;
       }
+      // Priority 3: category name keyword check (legacy)
       if (found.category?.name) {
         const cat = found.category.name.toLowerCase();
         if (
@@ -380,8 +394,8 @@ export function isBeverageItem(item: OrderItem, menuItems?: any[]): boolean {
   return beverageKeywords.some((keyword) => name.includes(keyword));
 }
 
-export function isKitchenFoodItem(item: OrderItem, menuItems?: any[]): boolean {
-  return !isBeverageItem(item, menuItems);
+export function isKitchenFoodItem(item: OrderItem, menuItems?: any[], categories?: Category[]): boolean {
+  return !isBeverageItem(item, menuItems, categories);
 }
 
 /**
@@ -393,14 +407,16 @@ export function generateKitchenKotHtml({
   order,
   settings,
   menuItems,
+  categories,
 }: {
   order: Order;
   settings: CafeSettings;
   menuItems?: any[];
+  categories?: Category[];
 }): string {
   const allItems = order.items || [];
   // Filter ONLY kitchen items (sandwich, pizza, kitchen food)
-  const kitchenItems = allItems.filter((it) => isKitchenFoodItem(it, menuItems));
+  const kitchenItems = allItems.filter((it) => isKitchenFoodItem(it, menuItems, categories));
 
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
@@ -489,10 +505,12 @@ export function generateCashierKotHtml({
   order,
   settings,
   menuItems,
+  categories,
 }: {
   order: Order;
   settings: CafeSettings;
   menuItems?: any[];
+  categories?: Category[];
 }): string {
   const items = order.items || [];
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
@@ -504,8 +522,8 @@ export function generateCashierKotHtml({
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
   const sectionLabel = order.table?.section_name || '';
 
-  const beverageItems = items.filter((it) => isBeverageItem(it, menuItems));
-  const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems));
+  const beverageItems = items.filter((it) => isBeverageItem(it, menuItems, categories));
+  const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems, categories));
 
   return `
     <div class="center bold" style="font-size: 14px; text-transform: uppercase;">

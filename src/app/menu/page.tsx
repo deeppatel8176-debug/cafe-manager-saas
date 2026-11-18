@@ -61,6 +61,7 @@ export default function MenuPage() {
   const [categorySlug, setCategorySlug] = useState('');
   const [categoryDesc, setCategoryDesc] = useState('');
   const [categoryOrder, setCategoryOrder] = useState<number>(categories.length + 1);
+  const [categoryIsBeverage, setCategoryIsBeverage] = useState(false);
 
   // Filtered menu items
   const filteredItems = menuItems.filter((item) => {
@@ -102,11 +103,13 @@ export default function MenuPage() {
       description: categoryDesc,
       display_order: Number(categoryOrder) || 1,
       is_active: true,
+      is_beverage: categoryIsBeverage,
     });
 
     setCategoryName('');
     setCategorySlug('');
     setCategoryDesc('');
+    setCategoryIsBeverage(false);
     setShowAddCategoryModal(false);
   };
 
@@ -433,6 +436,7 @@ export default function MenuPage() {
                     <th className="py-3 px-4">Description</th>
                     <th className="py-3 px-4">Linked Menu Items</th>
                     <th className="py-3 px-4">Status</th>
+                    <th className="py-3 px-4">Station</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
@@ -490,6 +494,18 @@ export default function MenuPage() {
                             <Badge variant={cat.is_active ? 'success' : 'destructive'} className="text-[10px]">
                               {cat.is_active ? 'Active' : 'Disabled'}
                             </Badge>
+                          </td>
+
+                          <td className="py-3 px-4">
+                            <span
+                              className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
+                                cat.is_beverage
+                                  ? 'bg-amber-100 text-amber-700'
+                                  : 'bg-orange-100 text-orange-700'
+                              }`}
+                            >
+                              {cat.is_beverage ? '☕ Bar' : '🥪 Kitchen'}
+                            </span>
                           </td>
 
                           <td className="py-3 px-4 text-right">
@@ -596,6 +612,42 @@ export default function MenuPage() {
                   placeholder="e.g. Espresso-based handcrafted brews..."
                   className="w-full rounded-lg border border-zinc-200 p-2 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
                 />
+              </div>
+
+              {/* Station Type Toggle */}
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-2">
+                  Kitchen Station *
+                </label>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setCategoryIsBeverage(false)}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
+                      !categoryIsBeverage
+                        ? 'border-orange-500 bg-orange-50 text-orange-700'
+                        : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                    }`}
+                  >
+                    🥪 Kitchen
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setCategoryIsBeverage(true)}
+                    className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
+                      categoryIsBeverage
+                        ? 'border-amber-500 bg-amber-50 text-amber-700'
+                        : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                    }`}
+                  >
+                    ☕ Bar / Cashier
+                  </button>
+                </div>
+                <p className="mt-1 text-[10px] text-zinc-400">
+                  {categoryIsBeverage
+                    ? 'Items route to Cashier/Bar for Brews & Drinks'
+                    : 'Items route to Kitchen for food preparation'}
+                </p>
               </div>
             </div>
 

@@ -72,6 +72,7 @@ export interface Category {
   image_url?: string;
   display_order: number;
   is_active: boolean;
+  is_beverage?: boolean; // true = ☕ Bar/Cashier station, false = 🥪 Kitchen station
 }
 
 export interface MenuItemVariant {

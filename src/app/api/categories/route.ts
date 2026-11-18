@@ -20,7 +20,7 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { name, slug, description, display_order, is_active } = body;
+    const { name, slug, description, display_order, is_active, is_beverage } = body;
 
     const { data, error } = await supabaseAdmin
       .from('categories')
@@ -31,6 +31,7 @@ export async function POST(req: Request) {
           description: description || null,
           display_order: Number(display_order) || 1,
           is_active: is_active !== undefined ? is_active : true,
+          is_beverage: is_beverage !== undefined ? is_beverage : false,
         },
       ])
       .select()
