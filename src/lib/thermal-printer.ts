@@ -52,18 +52,32 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
           <title>${title}</title>
           <style>
             @page {
-              size: ${paperSize} auto;
-              margin: 0mm !important;
+              size: ${paperSize};
+              margin: 0 !important;
             }
             @media print {
-              html, body {
-                margin: 0mm !important;
-                padding: 0mm !important;
+              @page {
+                size: ${paperSize};
+                margin: 0 !important;
+              }
+              html {
+                margin: 0 !important;
+                padding: 0 !important;
                 width: ${paperSize} !important;
+                max-width: ${paperSize} !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+              }
+              body {
+                margin: 0 auto !important;
+                padding: 2mm 1mm 4mm 1mm !important;
+                width: ${contentWidth} !important;
+                max-width: ${contentWidth} !important;
                 background: #ffffff !important;
                 color: #000000 !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
+                overflow: hidden !important;
               }
             }
             * {
@@ -74,9 +88,9 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
               width: ${contentWidth};
               max-width: 100%;
               margin: 0 auto;
-              padding: 2mm 1mm 10mm 1mm;
+              padding: 2mm 1mm 6mm 1mm;
               font-size: 12px;
-              line-height: 1.4;
+              line-height: 1.35;
               color: #000000;
               background: #ffffff;
             }

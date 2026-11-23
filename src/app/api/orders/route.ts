@@ -89,7 +89,106 @@ export async function POST(req: Request) {
       finalOrderNumber = `INV-${nextNum}`;
     }
 
-    // 1. Insert order
+    // Check if an active unpaid order already exists on this table (Merge / Add-on workflow)
+    const validTableId = toValidUuidOrNull(table_id);
+    let activeExistingOrder: any = null;
+
+    if (validTableId) {
+      const { data: foundActive } = await supabaseAdmin
+        .from('orders')
+        .select('*, items:order_items(*)')
+        .eq('table_id', validTableId)
+        .eq('payment_status', 'unpaid')
+        .not('order_status', 'in', '("completed","cancelled")')
+        .order('created_at', { ascending: false })
+        .limit(1)
+        .maybeSingle();
+
+      if (foundActive) {
+        activeExistingOrder = foundActive;
+      }
+    }
+
+    // IF ACTIVE ORDER EXISTS ON THIS TABLE: APPEND ITEMS TO EXISTING ORDER (No duplicate order)
+    if (activeExistingOrder) {
+      const addSubtotal = Number(subtotal) || 0;
+      const addTax = Number(tax_amount) || 0;
+      const addTotal = Number(total_amount) || 0;
+
+      const newSubtotal = (Number(activeExistingOrder.subtotal) || 0) + addSubtotal;
+      const newTax = (Number(activeExistingOrder.tax_amount) || 0) + addTax;
+      const newCgst = newTax / 2;
+      const newSgst = newTax / 2;
+      const newTotal = (Number(activeExistingOrder.total_amount) || 0) + addTotal;
+
+      const updatedNotes = notes
+        ? activeExistingOrder.notes
+          ? `${activeExistingOrder.notes} | Add-on: ${notes}`
+          : `Add-on: ${notes}`
+        : activeExistingOrder.notes;
+
+      // Update parent order totals and set status to 'pending' to alert cashier for new items approval
+      await supabaseAdmin
+        .from('orders')
+        .update({
+          subtotal: newSubtotal,
+          tax_amount: newTax,
+          cgst_amount: newCgst,
+          sgst_amount: newSgst,
+          total_amount: newTotal,
+          notes: updatedNotes,
+          order_status: 'pending',
+          updated_at: new Date().toISOString(),
+        })
+        .eq('id', activeExistingOrder.id);
+
+      // Insert new line items linked to existing order
+      if (items && items.length > 0) {
+        const lineItems = [];
+        for (const i of items) {
+          let validItemId = toValidUuidOrNull(i.menu_item_id);
+          if (!validItemId) {
+            const { data: found } = await supabaseAdmin
+              .from('menu_items')
+              .select('id')
+              .ilike('name', i.item_name)
+              .limit(1)
+              .maybeSingle();
+            if (found?.id) validItemId = found.id;
+          }
+
+          if (validItemId) {
+            lineItems.push({
+              order_id: activeExistingOrder.id,
+              menu_item_id: validItemId,
+              variant_id: toValidUuidOrNull(i.variant_id),
+              item_name: i.item_name,
+              variant_name: i.variant_name || null,
+              unit_price: Number(i.unit_price) || 0,
+              quantity: Number(i.quantity) || 1,
+              subtotal: Number(i.subtotal) || 0,
+              special_instructions: i.special_instructions ? `[Add-on] ${i.special_instructions}` : '[Add-on]',
+              item_status: 'pending',
+            });
+          }
+        }
+
+        if (lineItems.length > 0) {
+          await supabaseAdmin.from('order_items').insert(lineItems);
+        }
+      }
+
+      // Return fully hydrated updated order
+      const { data: fullOrder } = await supabaseAdmin
+        .from('orders')
+        .select('*, items:order_items(*), table:cafe_tables!table_id(*), customer:customers(*)')
+        .eq('id', activeExistingOrder.id)
+        .single();
+
+      return NextResponse.json({ order: fullOrder || activeExistingOrder, is_addon: true });
+    }
+
+    // 1. Insert order for new table / fresh order
     const { data: orderData, error: orderErr } = await supabaseAdmin
       .from('orders')
       .insert([

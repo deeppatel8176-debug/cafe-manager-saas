@@ -17,6 +17,7 @@ import {
   UtensilsCrossed,
   Tag,
   ArrowUpDown,
+  AlertCircle,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,17 +61,17 @@ export default function MenuPage() {
   const [categoryName, setCategoryName] = useState('');
   const [categorySlug, setCategorySlug] = useState('');
   const [categoryDesc, setCategoryDesc] = useState('');
-  const [categoryOrder, setCategoryOrder] = useState<number>(categories.length + 1);
   const [categoryIsBeverage, setCategoryIsBeverage] = useState(false);
+  const [categoryError, setCategoryError] = useState('');
 
   // Edit Category state
   const [editingCategory, setEditingCategory] = useState<Category | null>(null);
   const [editCatName, setEditCatName] = useState('');
   const [editCatSlug, setEditCatSlug] = useState('');
   const [editCatDesc, setEditCatDesc] = useState('');
-  const [editCatOrder, setEditCatOrder] = useState<number>(1);
   const [editCatIsBeverage, setEditCatIsBeverage] = useState(false);
   const [editCatIsActive, setEditCatIsActive] = useState(true);
+  const [editCatError, setEditCatError] = useState('');
 
   // Edit Item state
   const [editingItem, setEditingItem] = useState<MenuItem | null>(null);
@@ -82,6 +83,15 @@ export default function MenuPage() {
   const [editItemIsVeg, setEditItemIsVeg] = useState(true);
   const [editItemIsBeverage, setEditItemIsBeverage] = useState(false);
   const [editItemPrepTime, setEditItemPrepTime] = useState(5);
+  const [itemError, setItemError] = useState('');
+  const [editItemError, setEditItemError] = useState('');
+
+  // Expanded descriptions for menu table
+  const [expandedDescItemIds, setExpandedDescItemIds] = useState<Record<string, boolean>>({});
+
+  const toggleDesc = (id: string) => {
+    setExpandedDescItemIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // Filtered menu items
   const filteredItems = menuItems.filter((item) => {
@@ -115,13 +125,24 @@ export default function MenuPage() {
 
   const handleCreateCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!categoryName) return;
+    const cleanName = categoryName.trim();
+    if (!cleanName || cleanName.length < 2) {
+      setCategoryError('Category Name must be at least 2 characters long.');
+      return;
+    }
+
+    const cleanSlug = categorySlug.trim() || cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+    const exists = categories.some((c) => c.name.toLowerCase() === cleanName.toLowerCase());
+    if (exists) {
+      setCategoryError(`A category named "${cleanName}" already exists.`);
+      return;
+    }
 
     addCategory({
-      name: categoryName,
-      slug: categorySlug || `cat-${Date.now()}`,
-      description: categoryDesc,
-      display_order: Number(categoryOrder) || 1,
+      name: cleanName,
+      slug: cleanSlug,
+      description: categoryDesc.trim() || undefined,
+      display_order: categories.length + 1,
       is_active: true,
       is_beverage: categoryIsBeverage,
     });
@@ -130,7 +151,9 @@ export default function MenuPage() {
     setCategorySlug('');
     setCategoryDesc('');
     setCategoryIsBeverage(false);
+    setCategoryError('');
     setShowAddCategoryModal(false);
+    toast.success(`Category "${cleanName}" added successfully!`);
   };
 
   const openEditCategory = (cat: Category) => {
@@ -138,24 +161,31 @@ export default function MenuPage() {
     setEditCatName(cat.name);
     setEditCatSlug(cat.slug);
     setEditCatDesc(cat.description || '');
-    setEditCatOrder(cat.display_order);
     setEditCatIsBeverage(cat.is_beverage ?? false);
     setEditCatIsActive(cat.is_active);
+    setEditCatError('');
   };
 
   const handleUpdateCategory = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingCategory || !editCatName) return;
+    if (!editingCategory) return;
+    const cleanName = editCatName.trim();
+    if (!cleanName || cleanName.length < 2) {
+      setEditCatError('Category Name must be at least 2 characters long.');
+      return;
+    }
+
     updateCategory(editingCategory.id, {
-      name: editCatName,
-      slug: editCatSlug || editingCategory.slug,
-      description: editCatDesc,
-      display_order: Number(editCatOrder) || 1,
+      name: cleanName,
+      slug: editCatSlug.trim() || editingCategory.slug,
+      description: editCatDesc.trim() || undefined,
+      display_order: editingCategory.display_order,
       is_active: editCatIsActive,
       is_beverage: editCatIsBeverage,
     });
-    toast.success(`Category "${editCatName}" updated!`);
+    toast.success(`Category "${cleanName}" updated!`);
     setEditingCategory(null);
+    setEditCatError('');
   };
 
   const openEditItem = (item: MenuItem) => {
@@ -168,39 +198,69 @@ export default function MenuPage() {
     setEditItemIsVeg(item.is_veg);
     setEditItemIsBeverage(item.is_beverage);
     setEditItemPrepTime(item.prep_time_minutes || 5);
+    setEditItemError('');
   };
 
   const handleUpdateItem = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!editingItem || !editItemName) return;
+    if (!editingItem) return;
+    const cleanName = editItemName.trim();
+    if (!cleanName || cleanName.length < 2) {
+      setEditItemError('Item Name must be at least 2 characters long.');
+      return;
+    }
+    const price = parseFloat(editItemPrice);
+    if (isNaN(price) || price <= 0) {
+      setEditItemError('Please enter a valid base price greater than ₹0.');
+      return;
+    }
+    if (!editItemCat) {
+      setEditItemError('Please select a category for this item.');
+      return;
+    }
+
     updateMenuItem(editingItem.id, {
-      name: editItemName,
+      name: cleanName,
       category_id: editItemCat,
-      base_price: parseFloat(editItemPrice) || 0,
-      sku: editItemSku,
-      description: editItemDesc,
+      base_price: price,
+      sku: editItemSku.trim() || editingItem.sku,
+      description: editItemDesc.trim() || undefined,
       is_veg: editItemIsVeg,
       is_beverage: editItemIsBeverage,
-      prep_time_minutes: editItemPrepTime,
+      prep_time_minutes: Math.max(1, editItemPrepTime || 5),
     });
-    toast.success(`"${editItemName}" updated!`);
+    toast.success(`"${cleanName}" updated!`);
     setEditingItem(null);
+    setEditItemError('');
   };
 
   const handleCreateItem = (e: React.FormEvent) => {
     e.preventDefault();
+    const cleanName = itemName.trim();
+    if (!cleanName || cleanName.length < 2) {
+      setItemError('Item Name must be at least 2 characters long.');
+      return;
+    }
+    const price = parseFloat(itemPrice);
+    if (isNaN(price) || price <= 0) {
+      setItemError('Please enter a valid base price greater than ₹0.');
+      return;
+    }
     const targetCat = itemCat || categories[0]?.id;
-    if (!itemName || !targetCat) return;
+    if (!targetCat) {
+      setItemError('Please create or select a category first.');
+      return;
+    }
 
     addMenuItem({
-      name: itemName,
+      name: cleanName,
       category_id: targetCat,
-      base_price: parseFloat(itemPrice) || 0,
-      sku: itemSku || `SKU-${Date.now().toString().slice(-4)}`,
-      description: itemDesc,
+      base_price: price,
+      sku: itemSku.trim() || `SKU-${Date.now().toString().slice(-4)}`,
+      description: itemDesc.trim() || undefined,
       is_veg: isVeg,
       is_beverage: isBeverage,
-      prep_time_minutes: prepTime,
+      prep_time_minutes: Math.max(1, prepTime || 5),
       gst_rate: 5,
       is_available: true,
       is_featured: false,
@@ -210,7 +270,11 @@ export default function MenuPage() {
 
     setItemName('');
     setItemDesc('');
+    setItemPrice('220');
+    setItemSku('');
+    setItemError('');
     setShowAddItemModal(false);
+    toast.success(`"${cleanName}" added to menu catalog!`);
   };
 
   return (
@@ -232,7 +296,6 @@ export default function MenuPage() {
             variant="outline"
             size="sm"
             onClick={() => {
-              setCategoryOrder(categories.length + 1);
               setShowAddCategoryModal(true);
             }}
             className="border-amber-300 text-amber-900 hover:bg-amber-50"
@@ -394,9 +457,9 @@ export default function MenuPage() {
                     filteredItems.map((item) => (
                       <tr key={item.id} className="hover:bg-zinc-50/70 transition-colors">
                         <td className="py-3 px-4">
-                          <div className="flex items-center gap-2">
+                          <div className="flex items-start gap-2">
                             <span
-                              className={`inline-flex items-center justify-center w-3 h-3 border rounded-sm ${
+                              className={`inline-flex items-center justify-center w-3 h-3 border rounded-sm mt-0.5 shrink-0 ${
                                 item.is_veg ? 'border-emerald-600 bg-white' : 'border-rose-600 bg-white'
                               }`}
                             >
@@ -408,7 +471,36 @@ export default function MenuPage() {
                             </span>
                             <div>
                               <span className="font-bold text-zinc-900 block">{item.name}</span>
-                              <span className="text-[10px] text-zinc-400 font-mono">{item.sku}</span>
+                              <span className="text-[10px] text-zinc-400 font-mono block">{item.sku}</span>
+                              {item.description && (
+                                <div className="mt-1 text-[11px] text-zinc-500 max-w-sm leading-relaxed">
+                                  {expandedDescItemIds[item.id] || item.description.length <= 55 ? (
+                                    <span>
+                                      {item.description}
+                                      {item.description.length > 55 && (
+                                        <button
+                                          type="button"
+                                          onClick={() => toggleDesc(item.id)}
+                                          className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                                        >
+                                          View less
+                                        </button>
+                                      )}
+                                    </span>
+                                  ) : (
+                                    <span>
+                                      {item.description.slice(0, 55)}...
+                                      <button
+                                        type="button"
+                                        onClick={() => toggleDesc(item.id)}
+                                        className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                                      >
+                                        View more
+                                      </button>
+                                    </span>
+                                  )}
+                                </div>
+                              )}
                             </div>
                           </div>
                         </td>
@@ -502,7 +594,6 @@ export default function MenuPage() {
               variant="primary"
               size="sm"
               onClick={() => {
-                setCategoryOrder(categories.length + 1);
                 setShowAddCategoryModal(true);
               }}
             >
@@ -516,7 +607,6 @@ export default function MenuPage() {
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-zinc-200 bg-zinc-50/70 text-zinc-500 font-semibold uppercase tracking-wider">
-                    <th className="py-3 px-4">Order #</th>
                     <th className="py-3 px-4">Category Name</th>
                     <th className="py-3 px-4">Slug / Identifier</th>
                     <th className="py-3 px-4">Description</th>
@@ -554,10 +644,6 @@ export default function MenuPage() {
 
                       return (
                         <tr key={cat.id} className="hover:bg-zinc-50/70 transition-colors">
-                          <td className="py-3 px-4 font-mono font-bold text-zinc-500">
-                            #{cat.display_order}
-                          </td>
-
                           <td className="py-3 px-4">
                             <span className="font-bold text-zinc-900 block">{cat.name}</span>
                           </td>
@@ -661,42 +747,41 @@ export default function MenuPage() {
             </div>
 
             <div className="space-y-3 text-xs">
+              {categoryError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span className="font-semibold">{categoryError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="font-semibold text-zinc-700 block mb-1">
                   Category Name *
                 </label>
                 <Input
                   value={categoryName}
-                  onChange={(e) => handleCategoryNameChange(e.target.value)}
+                  onChange={(e) => {
+                    handleCategoryNameChange(e.target.value);
+                    if (categoryError) setCategoryError('');
+                  }}
                   placeholder="e.g. Hot Specialty Coffees, Sandwiches, Desserts"
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-zinc-700 block mb-1">
-                    Slug / URL Key *
-                  </label>
-                  <Input
-                    value={categorySlug}
-                    onChange={(e) => setCategorySlug(e.target.value)}
-                    placeholder="e.g. hot-coffees"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="font-semibold text-zinc-700 block mb-1">
-                    Display Order
-                  </label>
-                  <Input
-                    type="number"
-                    min={1}
-                    value={categoryOrder}
-                    onChange={(e) => setCategoryOrder(Number(e.target.value))}
-                  />
-                </div>
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">
+                  Slug / URL Key *
+                </label>
+                <Input
+                  value={categorySlug}
+                  onChange={(e) => {
+                    setCategorySlug(e.target.value);
+                    if (categoryError) setCategoryError('');
+                  }}
+                  placeholder="e.g. hot-coffees"
+                  required
+                />
               </div>
 
               <div>
@@ -787,12 +872,22 @@ export default function MenuPage() {
             </div>
 
             <div className="space-y-3 text-xs">
+              {itemError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span className="font-semibold">{itemError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 block mb-1">Item Name *</label>
                   <Input
                     value={itemName}
-                    onChange={(e) => setItemName(e.target.value)}
+                    onChange={(e) => {
+                      setItemName(e.target.value);
+                      if (itemError) setItemError('');
+                    }}
                     placeholder="e.g. Vanilla Bean Latte"
                     required
                   />
@@ -908,6 +1003,13 @@ export default function MenuPage() {
             </div>
 
             <div className="space-y-3 text-xs">
+              {editCatError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span className="font-semibold">{editCatError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="font-semibold text-zinc-700 block mb-1">Category Name *</label>
                 <Input
@@ -915,20 +1017,21 @@ export default function MenuPage() {
                   onChange={(e) => {
                     setEditCatName(e.target.value);
                     setEditCatSlug(e.target.value.toLowerCase().trim().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, ''));
+                    if (editCatError) setEditCatError('');
                   }}
                   required
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-semibold text-zinc-700 block mb-1">Slug</label>
-                  <Input value={editCatSlug} onChange={(e) => setEditCatSlug(e.target.value)} />
-                </div>
-                <div>
-                  <label className="font-semibold text-zinc-700 block mb-1">Display Order</label>
-                  <Input type="number" min={1} value={editCatOrder} onChange={(e) => setEditCatOrder(Number(e.target.value))} />
-                </div>
+              <div>
+                <label className="font-semibold text-zinc-700 block mb-1">Slug</label>
+                <Input
+                  value={editCatSlug}
+                  onChange={(e) => {
+                    setEditCatSlug(e.target.value);
+                    if (editCatError) setEditCatError('');
+                  }}
+                />
               </div>
 
               <div>
@@ -1006,10 +1109,24 @@ export default function MenuPage() {
             </div>
 
             <div className="space-y-3 text-xs">
+              {editItemError && (
+                <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200 text-rose-700 flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 text-rose-600" />
+                  <span className="font-semibold">{editItemError}</span>
+                </div>
+              )}
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
                   <label className="font-semibold text-zinc-700 block mb-1">Item Name *</label>
-                  <Input value={editItemName} onChange={(e) => setEditItemName(e.target.value)} required />
+                  <Input
+                    value={editItemName}
+                    onChange={(e) => {
+                      setEditItemName(e.target.value);
+                      if (editItemError) setEditItemError('');
+                    }}
+                    required
+                  />
                 </div>
                 <div>
                   <label className="font-semibold text-zinc-700 block mb-1">Category *</label>

@@ -288,7 +288,7 @@ export default function CustomerTableMenuPage() {
           name: customerName.trim(),
           phone: cleanPhone,
         },
-        order_status: 'preparing',
+        order_status: 'pending',
         payment_status: 'unpaid',
         subtotal: cartSubtotal,
         tax_amount: taxAmount,
@@ -306,7 +306,7 @@ export default function CustomerTableMenuPage() {
           quantity: ci.quantity,
           subtotal: ci.subtotal,
           special_instructions: ci.notes,
-          item_status: 'preparing',
+          item_status: 'pending',
         })),
       };
 
@@ -325,6 +325,11 @@ export default function CustomerTableMenuPage() {
         setPlacedOrder(data.order);
         setCartItems([]);
         setShowCartDrawer(false);
+        if (data.is_addon) {
+          toast.success('Items Added to Order', `New items added to your active bill for Table ${table?.table_number || ''}!`);
+        } else {
+          toast.success('Order Sent to Cashier', `Order placed! Cashier will confirm & kitchen will prepare your food.`);
+        }
       }
     } catch (err: any) {
       console.error('Order placement error:', err);

@@ -232,43 +232,40 @@ export function ThermalInvoiceModal({
       `${settings.phone ? `Ph: ${settings.phone}\n` : ''}` +
       (settings.gstin ? `GSTIN: ${settings.gstin}` : '');
 
-    // 3. If on mobile / tablet / browser with Web Share API supporting files, share actual PDF!
-    if (pdfBlob && typeof navigator !== 'undefined' && 'canShare' in navigator) {
-      const pdfFile = new File([pdfBlob], filename, { type: 'application/pdf' });
-      if (navigator.canShare({ files: [pdfFile] })) {
-        try {
-          await navigator.share({
-            title: `Invoice #${order.order_number} - ${settings.cafe_name}`,
-            text: greetingMessage,
-            files: [pdfFile],
-          });
-          toast.success('Invoice Shared', 'PDF bill sent successfully via WhatsApp!');
-          return;
-        } catch (shareErr: any) {
-          if (shareErr.name !== 'AbortError') {
-            console.warn('Native share failed, opening WhatsApp Web:', shareErr);
-          }
-        }
-      }
-    }
-
-    // 4. Copy to clipboard for instant backup
+    // Copy to clipboard for instant backup
     try {
       if (typeof navigator !== 'undefined' && navigator.clipboard) {
         await navigator.clipboard.writeText(greetingMessage);
       }
     } catch (e) {}
 
-    // 5. Open WhatsApp Web / App directly with structured message & public cloud PDF link
+    // Open WhatsApp directly to the recipient phone number (never intercept with Windows OS Share)
+    const formattedPhone = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
     const encoded = encodeURIComponent(greetingMessage);
-    const whatsappUrl = `https://api.whatsapp.com/send?phone=91${cleanPhone.slice(-10)}&text=${encoded}`;
-    window.open(whatsappUrl, '_blank');
-    toast.success('WhatsApp Bill Ready', 'Cloud PDF invoice link attached & WhatsApp opened!');
+    const whatsappUrl = `https://wa.me/${formattedPhone}?text=${encoded}`;
+    
+    const waWin = window.open(whatsappUrl, '_blank');
+    if (!waWin || waWin.closed || typeof waWin.closed === 'undefined') {
+      // If popup blocker intervened, redirect current window or inform user
+      window.location.href = whatsappUrl;
+    }
+    toast.success('WhatsApp Bill Sent', `Invoice sent to +${formattedPhone}!`);
   };
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95 max-h-[94vh]">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95 max-h-[94vh] relative">
+        {/* Top-Right Close Window Button */}
+        <button
+          onClick={onClose}
+          type="button"
+          className="absolute top-3 right-3 z-30 p-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 transition-colors shadow-sm cursor-pointer"
+          title="Close Window (Esc)"
+          aria-label="Close bill settlement"
+        >
+          <X className="w-5 h-5" />
+        </button>
+
         {/* Left Side: Payment Settlement Controls */}
         <div className="p-4 sm:p-6 bg-zinc-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 overflow-y-auto max-h-[480px] md:max-h-none">
           <div>

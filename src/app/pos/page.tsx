@@ -29,6 +29,9 @@ import {
   Package,
   Grid,
   Zap,
+  Bell,
+  CheckCircle2,
+  Volume2,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -44,6 +47,41 @@ import { PosTableView } from '@/components/pos/table-view';
 import { TableMenuModal, ModalCartItem } from '@/components/pos/table-menu-modal';
 import { BillSettlementDock } from '@/components/pos/bill-settlement-dock';
 import { toast } from '@/lib/store/toast-store';
+
+function playOrderAlertSound() {
+  try {
+    const AudioCtx = window.AudioContext || (window as any).webkitAudioContext;
+    if (!AudioCtx) return;
+    const ctx = new AudioCtx();
+    const now = ctx.currentTime;
+
+    // High crisp bell chime (880Hz - A5)
+    const osc1 = ctx.createOscillator();
+    const gain1 = ctx.createGain();
+    osc1.type = 'sine';
+    osc1.frequency.setValueAtTime(880, now);
+    gain1.gain.setValueAtTime(0.3, now);
+    gain1.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+    osc1.connect(gain1);
+    gain1.connect(ctx.destination);
+    osc1.start(now);
+    osc1.stop(now + 0.45);
+
+    // Confirmation harmonic tone (1174.66Hz - D6)
+    const osc2 = ctx.createOscillator();
+    const gain2 = ctx.createGain();
+    osc2.type = 'triangle';
+    osc2.frequency.setValueAtTime(1174.66, now + 0.12);
+    gain2.gain.setValueAtTime(0.35, now + 0.12);
+    gain2.gain.exponentialRampToValueAtTime(0.001, now + 0.75);
+    osc2.connect(gain2);
+    gain2.connect(ctx.destination);
+    osc2.start(now + 0.12);
+    osc2.stop(now + 0.75);
+  } catch (e) {
+    console.warn('Audio chime failed:', e);
+  }
+}
 
 export default function PosPage() {
   const {
@@ -61,6 +99,7 @@ export default function PosPage() {
     upsertCustomer,
     settings,
     syncWithSupabase,
+    updateOrderStatus,
   } = useCafeStore();
   const { currentProfile } = useAuthStore();
   const cart = usePosCartStore();
@@ -77,6 +116,73 @@ export default function PosPage() {
   const [activeCreatedOrder, setActiveCreatedOrder] = useState<Order | null>(null);
   const [kotModalOrder, setKotModalOrder] = useState<Order | null>(null);
   const [showMobileBillsDrawer, setShowMobileBillsDrawer] = useState(false);
+
+  // Order Approval State & Realtime Notification Sound
+  const [reviewingPendingOrder, setReviewingPendingOrder] = useState<Order | null>(null);
+  const notifiedOrderIds = React.useRef<Set<string>>(new Set());
+
+  // Pending orders awaiting cashier approval
+  const pendingApprovalOrders = useMemo(() => {
+    return orders.filter(
+      (o) => o.order_status === 'pending' && o.payment_status === 'unpaid'
+    );
+  }, [orders]);
+
+  // Real-time Order Polling: fetch orders from Supabase every 3.5 seconds & play notification sound when customer orders
+  useEffect(() => {
+    let isMounted = true;
+    const pollOrders = async () => {
+      try {
+        const res = await fetch('/api/orders');
+        if (!res.ok) return;
+        const data = await res.json();
+        if (isMounted && data.orders && Array.isArray(data.orders)) {
+          const incomingOrders: Order[] = data.orders;
+          const pending = incomingOrders.filter(
+            (o) => o.order_status === 'pending' && o.payment_status === 'unpaid'
+          );
+
+          if (pending.length > 0) {
+            const hasNew = pending.some((po) => !notifiedOrderIds.current.has(po.id));
+            if (hasNew) {
+              playOrderAlertSound();
+              pending.forEach((po) => notifiedOrderIds.current.add(po.id));
+              setReviewingPendingOrder((prev) => prev || pending[0]);
+              toast.info(
+                'New Customer Order',
+                `Table ${pending[0].table?.table_number || ''} placed an order! Please approve to print KOT.`
+              );
+            }
+          }
+
+          useCafeStore.setState({ orders: incomingOrders });
+        }
+      } catch (err) {
+        // silent catch
+      }
+    };
+
+    pollOrders();
+    const intervalId = setInterval(pollOrders, 3500);
+    return () => {
+      isMounted = false;
+      clearInterval(intervalId);
+    };
+  }, []);
+
+  const handleApproveOrder = (order: Order) => {
+    updateOrderStatus(order.id, 'preparing');
+    setReviewingPendingOrder(null);
+    setKotModalOrder(order);
+    toast.success('Order Approved', `Table ${order.table?.table_number || ''} approved! Printing KOT...`);
+  };
+
+  const handleDeclineOrder = (order: Order) => {
+    if (!confirm(`Are you sure you want to decline this order from Table ${order.table?.table_number || ''}?`)) return;
+    updateOrderStatus(order.id, 'cancelled');
+    setReviewingPendingOrder(null);
+    toast.error('Order Declined', `Order from Table ${order.table?.table_number || ''} was rejected.`);
+  };
 
   // Keep activeRunningOrder fresh if orders in store change
   useEffect(() => {
@@ -366,6 +472,30 @@ export default function PosPage() {
 
   return (
     <div className="flex flex-col h-[calc(100vh-4rem)] overflow-hidden select-none relative">
+      {/* ===== REAL-TIME PENDING ORDER APPROVAL BANNER ===== */}
+      {pendingApprovalOrders.length > 0 && (
+        <div className="bg-gradient-to-r from-amber-600 via-orange-600 to-amber-700 text-white px-4 py-2 flex items-center justify-between text-xs font-bold shadow-md z-30 shrink-0">
+          <div className="flex items-center gap-2">
+            <span className="p-1 rounded-full bg-white/20 animate-bounce">
+              <Bell className="w-4 h-4 text-white" />
+            </span>
+            <span>
+              🔔 {pendingApprovalOrders.length} Customer Order Request{pendingApprovalOrders.length > 1 ? 's' : ''} Awaiting Cashier Approval!
+            </span>
+          </div>
+          <div className="flex items-center gap-2">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setReviewingPendingOrder(pendingApprovalOrders[0])}
+              className="bg-white text-amber-900 hover:bg-amber-50 border-none font-black h-7 text-xs shadow-sm cursor-pointer"
+            >
+              Review &amp; Approve KOT ({pendingApprovalOrders[0].table ? `Table ${pendingApprovalOrders[0].table.table_number}` : 'Walk-In'}) →
+            </Button>
+          </div>
+        </div>
+      )}
+
       {/* ===== SPLIT LAYOUT: PETPOOJA TABLE VIEW + BILL SETTLEMENT DOCK ===== */}
       <div className="flex-1 flex flex-col lg:flex-row overflow-hidden relative">
         {/* Left: Petpooja Table View Floor Plan */}
@@ -469,6 +599,140 @@ export default function PosPage() {
           setShowInvoiceModal(true);
         }}
       />
+
+      {/* ===== ORDER APPROVAL MODAL (Customer QR / Table Orders) ===== */}
+      {reviewingPendingOrder && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-zinc-200 animate-in zoom-in-95">
+            {/* Modal Header */}
+            <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <div className="w-8 h-8 rounded-full bg-white/20 flex items-center justify-center">
+                  <Bell className="w-4 h-4 text-white" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-bold">New Order Request for Approval</h3>
+                  <p className="text-[11px] text-amber-100">
+                    {reviewingPendingOrder.table
+                      ? `Table ${reviewingPendingOrder.table.table_number} (${reviewingPendingOrder.table.section_name})`
+                      : reviewingPendingOrder.order_type.toUpperCase()}
+                  </p>
+                </div>
+              </div>
+              <button
+                onClick={() => setReviewingPendingOrder(null)}
+                className="text-white/80 hover:text-white p-1 rounded-full hover:bg-white/10"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {/* Modal Body */}
+            <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto">
+              {/* Customer info */}
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
+                <div>
+                  <span className="text-zinc-500 block text-[10px] uppercase font-bold">Customer</span>
+                  <span className="font-bold text-zinc-900">
+                    {reviewingPendingOrder.customer?.name || 'Guest'}
+                  </span>
+                </div>
+                {reviewingPendingOrder.customer?.phone && (
+                  <div className="text-right">
+                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Mobile</span>
+                    <span className="font-mono font-bold text-zinc-800">
+                      +91 {reviewingPendingOrder.customer.phone}
+                    </span>
+                  </div>
+                )}
+              </div>
+
+              {/* Items List */}
+              <div className="border border-zinc-200 rounded-xl overflow-hidden">
+                <div className="bg-zinc-100/80 px-3 py-2 text-[11px] font-bold text-zinc-700 flex justify-between">
+                  <span>ITEMS REQUESTED</span>
+                  <span>QTY &bull; AMOUNT</span>
+                </div>
+                <div className="divide-y divide-zinc-100">
+                  {reviewingPendingOrder.items.map((it) => (
+                    <div key={it.id} className="p-3 text-xs flex items-center justify-between">
+                      <div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-bold text-zinc-900">{it.item_name}</span>
+                          {it.variant_name && (
+                            <span className="text-[10px] text-zinc-500">({it.variant_name})</span>
+                          )}
+                          {it.special_instructions?.includes('[Add-on]') && (
+                            <Badge variant="warning" className="text-[9px] px-1 py-0 font-bold">
+                              Add-on
+                            </Badge>
+                          )}
+                        </div>
+                        {it.special_instructions && (
+                          <p className="text-[11px] text-zinc-500 mt-0.5 italic">
+                            Note: {it.special_instructions.replace('[Add-on]', '').trim()}
+                          </p>
+                        )}
+                      </div>
+                      <div className="text-right">
+                        <span className="font-bold text-zinc-900">x{it.quantity}</span>
+                        <span className="text-zinc-500 block text-[11px]">
+                          {formatCurrency(it.subtotal)}
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+                <div className="bg-zinc-50 p-3 border-t border-zinc-200 flex justify-between items-center text-xs">
+                  <span className="font-semibold text-zinc-700">Total Order Value:</span>
+                  <span className="text-sm font-black text-zinc-900">
+                    {formatCurrency(reviewingPendingOrder.total_amount)}
+                  </span>
+                </div>
+              </div>
+
+              {reviewingPendingOrder.notes && (
+                <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
+                  <span className="font-bold block text-[10px] uppercase text-amber-700">Special Instructions</span>
+                  {reviewingPendingOrder.notes}
+                </div>
+              )}
+            </div>
+
+            {/* Modal Actions */}
+            <div className="p-4 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-3">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={() => handleDeclineOrder(reviewingPendingOrder)}
+                className="text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
+              >
+                Reject Order
+              </Button>
+
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setReviewingPendingOrder(null)}
+                  className="text-xs text-zinc-600"
+                >
+                  Review Later
+                </Button>
+                <Button
+                  variant="primary"
+                  size="md"
+                  onClick={() => handleApproveOrder(reviewingPendingOrder)}
+                  className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow-md shadow-emerald-600/20"
+                >
+                  <Printer className="w-3.5 h-3.5 mr-1.5" />
+                  Approve &amp; Print KOT
+                </Button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
