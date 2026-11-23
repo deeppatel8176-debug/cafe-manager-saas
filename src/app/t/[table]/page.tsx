@@ -87,6 +87,11 @@ export default function CustomerTableMenuPage() {
   // Placed order tracking
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
   const [waiterCalled, setWaiterCalled] = useState(false);
+  const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
+
+  const toggleDesc = (id: string) => {
+    setExpandedDescIds((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // Load menu, tables & settings from cloud API
   useEffect(() => {
@@ -617,9 +622,33 @@ export default function CustomerTableMenuPage() {
                   </div>
 
                   {item.description && (
-                    <p className="text-[11px] text-zinc-500 line-clamp-2 leading-snug">
-                      {item.description}
-                    </p>
+                    <div className="text-[11px] text-zinc-500 leading-snug">
+                      {expandedDescIds[item.id] || item.description.length <= 55 ? (
+                        <p>
+                          {item.description}
+                          {item.description.length > 55 && (
+                            <button
+                              type="button"
+                              onClick={() => toggleDesc(item.id)}
+                              className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                            >
+                              View less
+                            </button>
+                          )}
+                        </p>
+                      ) : (
+                        <p>
+                          {item.description.slice(0, 55)}...
+                          <button
+                            type="button"
+                            onClick={() => toggleDesc(item.id)}
+                            className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                          >
+                            View more
+                          </button>
+                        </p>
+                      )}
+                    </div>
                   )}
 
                   <div className="mt-2 flex items-center gap-2">
