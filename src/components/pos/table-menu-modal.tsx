@@ -17,6 +17,7 @@ import {
   IndianRupee,
   Layers,
   Percent,
+  Printer,
 } from 'lucide-react';
 import { CafeTable, Category, MenuItem, MenuItemVariant, Addon, Order, OrderItem, CafeSettings } from '@/types';
 import { formatCurrency } from '@/lib/utils';
@@ -67,6 +68,7 @@ export function TableMenuModal({
   const [selectedVariant, setSelectedVariant] = useState<MenuItemVariant | undefined>(undefined);
   const [selectedAddons, setSelectedAddons] = useState<Addon[]>([]);
   const [itemNote, setItemNote] = useState('');
+  const [showConfirmKotModal, setShowConfirmKotModal] = useState(false);
 
   // Mobile tab state: 'menu' | 'cart'
   const [mobileTab, setMobileTab] = useState<'menu' | 'cart'>('menu');
@@ -187,9 +189,14 @@ export function TableMenuModal({
   const previousTotal = existingOrder ? existingOrder.total_amount : 0;
   const combinedTotal = previousTotal + newItemsTotal;
 
-  // Handle Send KOT button
+  // Handle Send KOT button - Opens small confirmation modal instead of heavy KOT preview
   const handleSendKotClick = () => {
     if (cartItems.length === 0) return;
+    setShowConfirmKotModal(true);
+  };
+
+  const handleConfirmSendKot = () => {
+    setShowConfirmKotModal(false);
     onSendKot(cartItems, orderNotes);
   };
 
@@ -774,6 +781,56 @@ export function TableMenuModal({
               </Button>
               <Button variant="primary" size="sm" onClick={handleConfirmCustomization}>
                 Add to Cart
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* =========================================================================
+          CONFIRMATION POP-UP: Send KOT Direct Dispatch
+      ========================================================================= */}
+      {showConfirmKotModal && (
+        <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-amber-200 text-center space-y-4 animate-in zoom-in-95">
+            <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto shadow-sm">
+              <Printer className="w-6 h-6 text-amber-700" />
+            </div>
+            <div>
+              <h3 className="text-base font-bold text-zinc-900">Confirm Send KOT</h3>
+              <p className="text-xs text-zinc-600 mt-1">
+                Send <b>{cartItems.reduce((s, i) => s + i.quantity, 0)} items</b> for <b>Table {table.table_number}</b>?
+              </p>
+              <div className="text-[11px] text-amber-900 bg-amber-50 rounded-lg p-2.5 mt-2.5 text-left space-y-1">
+                <p className="font-semibold flex items-center gap-1.5">
+                  <span>☕</span>
+                  <span>Barista &amp; Drinks &rarr; Cashier Bar KOT</span>
+                </p>
+                <p className="font-semibold flex items-center gap-1.5">
+                  <span>🥪</span>
+                  <span>Kitchen Food Items &rarr; Kitchen Station KOT</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button
+                variant="outline"
+                size="sm"
+                type="button"
+                onClick={() => setShowConfirmKotModal(false)}
+                className="text-xs font-semibold"
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                type="button"
+                onClick={handleConfirmSendKot}
+                className="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+              >
+                Confirm &amp; Print KOT
               </Button>
             </div>
           </div>

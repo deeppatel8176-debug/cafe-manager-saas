@@ -512,6 +512,44 @@ export function generateKitchenKotHtml({
 }
 
 /**
+ * Direct 1-Click Category-Wise Thermal KOT Print:
+ * Formats Kitchen food items for Kitchen KOT, and Bar beverages (coffee, mocktails)
+ * + complete counter record for Cashier KOT, and dispatches directly to thermal print
+ * without showing any intermediate preview popup modal.
+ */
+export function printCategoryWiseKot({
+  order,
+  settings,
+  menuItems,
+  categories,
+}: {
+  order: Order;
+  settings: CafeSettings;
+  menuItems?: any[];
+  categories?: Category[];
+}): Promise<void> {
+  const rollWidth = settings.kitchen_printer_paper_width || settings.thermal_printer_paper_width || 80;
+  const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
+  const cashierHtml = generateCashierKotHtml({ order, settings, menuItems, categories });
+
+  const combinedHtml = `
+    ${kitchenHtml}
+    <div style="margin: 14px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0;">
+      ========================================<br/>
+      ✂️ CUT HERE / કાઉન્ટર કોપી (CASHIER SLIP)<br/>
+      ========================================
+    </div>
+    ${cashierHtml}
+  `;
+
+  return printThermalDocument({
+    html: combinedHtml,
+    title: `KOT - ${order.kot_number || 'Ticket'}`,
+    rollWidthMm: rollWidth,
+  });
+}
+
+/**
  * Generate Clean 80mm/58mm Thermal HTML for Cashier KOT (Counter Copy & Barista Station)
  * Prints COMPLETE KOT (brews, coffee, mocktails prepared at counter + sandwich/food items).
  */

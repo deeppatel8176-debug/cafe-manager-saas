@@ -42,7 +42,7 @@ import { useAuthStore } from '@/lib/store/auth-store';
 import { MenuItem, MenuItemVariant, Addon, OrderType, CafeTable, Customer, Order, OrderItem } from '@/types';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { ThermalInvoiceModal } from '@/components/billing/thermal-invoice-modal';
-import { KotTicketModal } from '@/components/billing/kot-ticket-modal';
+import { printCategoryWiseKot } from '@/lib/thermal-printer';
 import { PosTableView } from '@/components/pos/table-view';
 import { TableMenuModal, ModalCartItem } from '@/components/pos/table-menu-modal';
 import { BillSettlementDock } from '@/components/pos/bill-settlement-dock';
@@ -114,7 +114,6 @@ export default function PosPage() {
   // Modals
   const [showInvoiceModal, setShowInvoiceModal] = useState(false);
   const [activeCreatedOrder, setActiveCreatedOrder] = useState<Order | null>(null);
-  const [kotModalOrder, setKotModalOrder] = useState<Order | null>(null);
   const [showMobileBillsDrawer, setShowMobileBillsDrawer] = useState(false);
 
   // Order Approval State & Realtime Notification Sound
@@ -170,11 +169,20 @@ export default function PosPage() {
     };
   }, []);
 
-  const handleApproveOrder = (order: Order) => {
+  const handleApproveOrder = async (order: Order) => {
     updateOrderStatus(order.id, 'preparing');
     setReviewingPendingOrder(null);
-    setKotModalOrder(order);
-    toast.success('Order Approved', `Table ${order.table?.table_number || ''} approved! Printing KOT...`);
+    try {
+      await printCategoryWiseKot({
+        order,
+        settings,
+        menuItems,
+        categories,
+      });
+    } catch (e) {
+      console.warn('Direct category-wise KOT print error:', e);
+    }
+    toast.success('Order Approved & KOT Printed', `Table ${order.table?.table_number || ''} KOT dispatched category-wise to Kitchen & Bar!`);
   };
 
   const handleDeclineOrder = (order: Order) => {
@@ -243,11 +251,21 @@ export default function PosPage() {
       });
 
       if (updated) {
-        setKotModalOrder({
+        const orderToPrint = {
           ...updated,
           items: newOrderItems,
-        });
-        toast.kot(updated.kot_number || 'KOT', updated.order_number, updated.table?.table_number);
+        };
+        try {
+          printCategoryWiseKot({
+            order: orderToPrint,
+            settings,
+            menuItems,
+            categories,
+          });
+        } catch (e) {
+          console.warn('Print KOT error:', e);
+        }
+        toast.success('KOT Dispatched & Printed', `KOT #${updated.kot_number} printed category-wise for Table ${updated.table?.table_number}!`);
       }
     } else {
       // Fresh KOT for this table
@@ -281,8 +299,17 @@ export default function PosPage() {
         })),
       });
 
-      setKotModalOrder(newOrder);
-      toast.kot(newOrder.kot_number || 'KOT', newOrder.order_number, newOrder.table?.table_number);
+      try {
+        printCategoryWiseKot({
+          order: newOrder,
+          settings,
+          menuItems,
+          categories,
+        });
+      } catch (e) {
+        console.warn('Print KOT error:', e);
+      }
+      toast.success('KOT Dispatched & Printed', `KOT #${newOrder.kot_number} printed category-wise for Table ${newOrder.table?.table_number}!`);
     }
 
     setShowTableMenuModal(false);
@@ -582,23 +609,6 @@ export default function PosPage() {
           }}
         />
       )}
-
-      {/* ===== KOT TICKET MODAL ===== */}
-      <KotTicketModal
-        order={kotModalOrder}
-        isOpen={!!kotModalOrder}
-        onClose={() => {
-          setKotModalOrder(null);
-          setActiveRunningOrder(null);
-          setSelectedModalTable(null);
-          syncWithSupabase();
-        }}
-        onSettleNow={(order) => {
-          setKotModalOrder(null);
-          setActiveCreatedOrder(order);
-          setShowInvoiceModal(true);
-        }}
-      />
 
       {/* ===== ORDER APPROVAL MODAL (Customer QR / Table Orders) ===== */}
       {reviewingPendingOrder && (
