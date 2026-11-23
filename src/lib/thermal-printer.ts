@@ -9,7 +9,9 @@ export interface PrintThermalOptions {
 
 /**
  * Universal POS Thermal Printer Function using an isolated invisible iframe.
- * Avoids browser popup blockers and strips default browser headers (URL, title, timestamp, page numbers).
+ * Configured specifically for continuous thermal rolls (80mm & 58mm).
+ * Strips default browser headers (URL, title, timestamp, page numbers) by strictly
+ * using `@page { margin: 0; size: auto; }` without invalid `!important` modifiers.
  */
 export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidthMm = 80 }: PrintThermalOptions): Promise<void> {
   return new Promise((resolve) => {
@@ -19,17 +21,19 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
       existingIframe.remove();
     }
 
+    const paperSize = rollWidthMm === 58 ? '58mm' : '80mm';
+    const baseFontSize = rollWidthMm === 58 ? '11px' : '12px';
+
     const iframe = document.createElement('iframe');
     iframe.id = 'thermal-pos-print-iframe';
-    // Position completely off-screen and invisible
+    // Position completely off-screen, giving it actual paper dimensions so Chrome computes media queries properly
     iframe.style.position = 'fixed';
-    iframe.style.right = '0';
-    iframe.style.bottom = '0';
-    iframe.style.width = '0';
-    iframe.style.height = '0';
-    iframe.style.border = 'none';
-    iframe.style.opacity = '0';
-    iframe.style.pointerEvents = 'none';
+    iframe.style.top = '-9999px';
+    iframe.style.left = '-9999px';
+    iframe.style.width = paperSize;
+    iframe.style.height = '1000px';
+    iframe.style.border = '0';
+    iframe.style.visibility = 'hidden';
 
     document.body.appendChild(iframe);
 
@@ -41,9 +45,6 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
       return;
     }
 
-    const paperSize = rollWidthMm === 58 ? '58mm' : '80mm';
-    const contentWidth = rollWidthMm === 58 ? '48mm' : '72mm';
-
     const fullHtml = `
       <!DOCTYPE html>
       <html>
@@ -51,85 +52,104 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
           <meta charset="utf-8" />
           <title>${title}</title>
           <style>
+            /* 
+             * CRITICAL THERMAL RECEIPT PRINT RULES:
+             * 1. No "!important" inside @page (invalid in Blink/Chrome - causes Chrome to discard rule and show headers/footers)
+             * 2. "size: auto" avoids fixed-height square page breaks (which caused 80mm square multi-page splitting)
+             * 3. "margin: 0" strips browser URL, timestamp, title, and page numbering
+             */
             @page {
-              size: ${paperSize};
-              margin: 0 !important;
+              margin: 0;
+              size: auto;
             }
             @media print {
               @page {
-                size: ${paperSize};
-                margin: 0 !important;
+                margin: 0;
+                size: auto;
               }
-              html {
-                margin: 0 !important;
-                padding: 0 !important;
-                width: ${paperSize} !important;
-                max-width: ${paperSize} !important;
-                background: #ffffff !important;
-                color: #000000 !important;
-              }
-              body {
-                margin: 0 auto !important;
-                padding: 2mm 1mm 4mm 1mm !important;
-                width: ${contentWidth} !important;
-                max-width: ${contentWidth} !important;
-                background: #ffffff !important;
-                color: #000000 !important;
+              *, *:before, *:after {
+                box-sizing: border-box !important;
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
-                overflow: hidden !important;
+              }
+              html, body {
+                margin: 0 !important;
+                padding: 0 !important;
+                width: 100% !important;
+                background: #ffffff !important;
+                color: #000000 !important;
+              }
+              .ticket-container {
+                width: ${paperSize} !important;
+                max-width: 100% !important;
+                margin: 0 auto !important;
+                padding: 2mm 2.5mm 8mm 2.5mm !important;
+                box-sizing: border-box !important;
+                page-break-inside: avoid !important;
+                break-inside: avoid !important;
+                page-break-after: avoid !important;
+                break-after: avoid !important;
               }
             }
             * {
               box-sizing: border-box;
+              -webkit-print-color-adjust: exact;
+              print-color-adjust: exact;
             }
             body {
-              font-family: 'Courier New', Courier, monospace, system-ui;
-              width: ${contentWidth};
+              font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, monospace;
+              margin: 0;
+              padding: 0;
+              width: 100%;
+              background: #ffffff;
+              color: #000000;
+              font-size: ${baseFontSize};
+              line-height: 1.35;
+            }
+            .ticket-container {
+              width: ${paperSize};
               max-width: 100%;
               margin: 0 auto;
-              padding: 2mm 1mm 6mm 1mm;
-              font-size: 12px;
-              line-height: 1.35;
-              color: #000000;
-              background: #ffffff;
+              padding: 2mm 2.5mm 8mm 2.5mm;
+              box-sizing: border-box;
             }
             .center { text-align: center; }
             .left { text-align: left; }
             .right { text-align: right; }
             .bold { font-weight: 900; }
-            .divider { border-top: 1px dashed #000; margin: 8px 0; }
-            .double-divider { border-top: 2px dashed #000; margin: 10px 0; }
-            .solid-divider { border-top: 1px solid #000; margin: 8px 0; }
+            .divider { border-top: 1px dashed #000; margin: 6px 0; }
+            .double-divider { border-top: 2px dashed #000; margin: 8px 0; }
+            .solid-divider { border-top: 1px solid #000; margin: 6px 0; }
             .row { display: flex; justify-content: space-between; align-items: flex-start; margin: 3px 0; }
-            .table-head { font-weight: 900; border-bottom: 1px solid #000; padding-bottom: 5px; margin-bottom: 6px; }
-            .item-row { padding: 4px 0; line-height: 1.35; }
-            .notes { font-size: 11px; font-weight: bold; margin-left: 6px; margin-top: 2px; }
+            .table-head { font-weight: 900; border-bottom: 1px solid #000; padding-bottom: 4px; margin-bottom: 5px; }
+            .item-row { padding: 3px 0; line-height: 1.35; }
+            .notes { font-size: 10px; font-weight: bold; margin-top: 2px; }
             .kot-badge {
-              font-size: 26px;
+              font-size: 24px;
               font-weight: 900;
-              border: 3px solid #000;
-              padding: 4px 16px;
+              border: 2px solid #000;
+              padding: 3px 14px;
               display: inline-block;
-              margin: 4px 0;
+              margin: 3px 0;
+              letter-spacing: 1px;
             }
             .table-badge {
-              font-size: 18px;
-              font-weight: 900;
-              margin: 4px 0;
-            }
-            .grand-total {
               font-size: 16px;
               font-weight: 900;
-              padding: 7px 0;
+              margin: 3px 0;
+            }
+            .grand-total {
+              font-size: 15px;
+              font-weight: 900;
+              padding: 6px 0;
               border-top: 2px solid #000;
               border-bottom: 2px solid #000;
-              margin: 10px 0;
+              margin: 8px 0;
               line-height: 1.3;
             }
             .logo-img {
-              max-height: 50px;
-              max-width: 70px;
+              max-height: 48px;
+              max-width: 68px;
               display: block;
               margin: 0 auto 4px auto;
               filter: grayscale(100%) contrast(150%);
@@ -137,7 +157,9 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
           </style>
         </head>
         <body>
-          ${html}
+          <div class="ticket-container">
+            ${html}
+          </div>
         </body>
       </html>
     `;
@@ -146,8 +168,7 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
     doc.write(fullHtml);
     doc.close();
 
-    // Allow images/styles to render, then print
-    setTimeout(() => {
+    const runPrint = () => {
       try {
         iframe.contentWindow?.focus();
         iframe.contentWindow?.print();
@@ -155,13 +176,17 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
         console.error('Error triggering iframe print:', err);
         window.print();
       } finally {
-        // Clean up iframe after print dialog closes
         setTimeout(() => {
-          iframe.remove();
+          try {
+            iframe.remove();
+          } catch (_) {}
           resolve();
-        }, 1000);
+        }, 1500);
       }
-    }, 250);
+    };
+
+    // Allow styles & DOM to complete layout before opening print dialog
+    setTimeout(runPrint, 250);
   });
 }
 
@@ -415,7 +440,7 @@ export function isKitchenFoodItem(item: OrderItem, menuItems?: any[], categories
 /**
  * Generate Clean 80mm/58mm Thermal HTML for Kitchen KOT (Kitchen Station)
  * Prints ONLY Kitchen food items (sandwiches, hot kitchen prep, etc.).
- * Coffee/brews/mocktails are handled at the Cashier Counter.
+ * Coffee/brews/mocktails are handled at the Barista / Bar Counter.
  */
 export function generateKitchenKotHtml({
   order,
@@ -429,31 +454,40 @@ export function generateKitchenKotHtml({
   categories?: Category[];
 }): string {
   const allItems = order.items || [];
-  // Filter ONLY kitchen items (sandwich, pizza, kitchen food)
+  // Filter ONLY kitchen food items (sandwich, pizza, kitchen food)
   const kitchenItems = allItems.filter((it) => isKitchenFoodItem(it, menuItems, categories));
 
   const orderTime = new Date(order.created_at).toLocaleTimeString([], {
     hour: '2-digit',
     minute: '2-digit',
   });
+  const formattedDate = new Date(order.created_at).toLocaleDateString([], {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
   const tableLabel = order.table?.table_number
     ? `TABLE: ${order.table.table_number}`
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
   const sectionLabel = order.table?.section_name || '';
+  const totalQty = kitchenItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
   // If order has no food items (beverages only)
   if (kitchenItems.length === 0) {
     return `
-      <div class="center" style="margin-top: 4px; margin-bottom: 4px;">
+      <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
+        ${settings.cafe_name || 'PIE CAFE'}
+      </div>
+      <div class="center" style="margin: 4px 0;">
         <span class="kot-badge">${order.kot_number || 'KOT'}</span>
       </div>
       <div class="center table-badge">
         ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
       </div>
-      <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
-        ${orderTime}
+      <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+        <span>Date: ${formattedDate}</span>
+        <span>Time: ${orderTime}</span>
       </div>
-      <div style="border-top: 2px solid #000; margin: 6px 0;"></div>
       <div class="center bold" style="font-size: 13px; padding: 12px 0;">
         ☕ ALL BEVERAGE ORDER<br/>
         <span style="font-size: 11px; font-weight: normal; color: #444;">
@@ -465,57 +499,196 @@ export function generateKitchenKotHtml({
   }
 
   return `
+    <!-- Cafe Header & KOT Type -->
+    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
+      ${settings.cafe_name || 'PIE CAFE'}
+    </div>
+    <div class="center bold" style="font-size: 12px; margin-top: 3px; padding: 2px 0; background: #000; color: #fff; letter-spacing: 0.5px;">
+      *** KITCHEN ORDER TICKET (KOT) ***
+    </div>
+
     <!-- Prominent KOT Number Box -->
-    <div class="center" style="margin-top: 4px; margin-bottom: 4px;">
+    <div class="center" style="margin: 6px 0;">
       <span class="kot-badge">${order.kot_number || 'KOT'}</span>
     </div>
 
-    <!-- Table Number & Time -->
+    <!-- Table Number & Details -->
     <div class="center table-badge">
       ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
     </div>
-    <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
-      ${orderTime}
+    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+      <span>Date: ${formattedDate}</span>
+      <span>Time: ${orderTime}</span>
     </div>
 
-    <div style="border-top: 2px solid #000; margin: 6px 0 8px 0;"></div>
-
-    <!-- Kitchen Food Items Only (Sandwich, etc.) -->
-    ${kitchenItems
-      .map(
-        (it: OrderItem) => `
-        <div style="padding: 6px 0; border-bottom: 1px dashed #777;">
-          <div class="row" style="align-items: flex-start;">
-            <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.3;">
-              ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
-            </span>
-            <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px; font-family: monospace;">
-              x${it.quantity}
-            </span>
+    <!-- Kitchen Food Items Only (Sandwich, Pasta, etc.) -->
+    <div style="margin-top: 6px;">
+      ${kitchenItems
+        .map(
+          (it: OrderItem) => `
+          <div style="padding: 6px 0; border-bottom: 1px dashed #000;">
+            <div class="row" style="align-items: flex-start;">
+              <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.25;">
+                ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
+              </span>
+              <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px;">
+                x${it.quantity}
+              </span>
+            </div>
+            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
           </div>
-          ${it.special_instructions ? `<div class="notes" style="background:#eee; padding:2px 5px; margin-top: 3px;">NOTE: ${it.special_instructions}</div>` : ''}
-        </div>
-      `
-      )
-      .join('')}
+        `
+        )
+        .join('')}
+    </div>
 
     ${
       order.notes
-        ? `<div style="margin-top: 8px; font-size: 12px; font-weight: bold; background: #eee; padding: 4px 6px;">
-             NOTE: ${order.notes}
+        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 4px 6px;">
+             ORDER NOTE: ${order.notes}
            </div>`
         : ''
     }
 
-    <div style="border-top: 2px solid #000; margin-top: 8px;"></div>
+    <div class="row bold" style="font-size: 12px; border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;">
+      <span>TOTAL KITCHEN ITEMS:</span>
+      <span>${kitchenItems.length} items (${totalQty} qty)</span>
+    </div>
+    <div class="center" style="font-size: 10px; margin-top: 6px; font-weight: bold;">
+      *** KITCHEN STATION COPY ***
+    </div>
+  `;
+}
+
+/**
+ * Generate Clean 80mm/58mm Thermal HTML for Barista / Bar KOT (BOT)
+ * Prints ONLY Beverage / Brew items (Coffee, Mocktails, Cold Brews, Shakes, Teas).
+ */
+export function generateBarKotHtml({
+  order,
+  settings,
+  menuItems,
+  categories,
+}: {
+  order: Order;
+  settings: CafeSettings;
+  menuItems?: any[];
+  categories?: Category[];
+}): string {
+  const allItems = order.items || [];
+  const barItems = allItems.filter((it) => isBeverageItem(it, menuItems, categories));
+
+  const orderTime = new Date(order.created_at).toLocaleTimeString([], {
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+  const formattedDate = new Date(order.created_at).toLocaleDateString([], {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
+  const tableLabel = order.table?.table_number
+    ? `TABLE: ${order.table.table_number}`
+    : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
+  const sectionLabel = order.table?.section_name || '';
+  const totalQty = barItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
+
+  if (barItems.length === 0) {
+    return `
+      <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
+        ${settings.cafe_name || 'PIE CAFE'}
+      </div>
+      <div class="center" style="margin: 4px 0;">
+        <span class="kot-badge">${order.kot_number || 'BOT'}</span>
+      </div>
+      <div class="center table-badge">
+        ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+      </div>
+      <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+        <span>Date: ${formattedDate}</span>
+        <span>Time: ${orderTime}</span>
+      </div>
+      <div class="center bold" style="font-size: 13px; padding: 12px 0;">
+        🥪 ALL FOOD ORDER<br/>
+        <span style="font-size: 11px; font-weight: normal; color: #444;">
+          Prepared in Kitchen • No Bar Prep
+        </span>
+      </div>
+      <div style="border-top: 2px solid #000; margin-top: 6px;"></div>
+    `;
+  }
+
+  const botNumber = order.kot_number
+    ? (order.kot_number.startsWith('KOT') ? order.kot_number.replace('KOT', 'BOT') : order.kot_number)
+    : 'BOT';
+
+  return `
+    <!-- Cafe Header & BOT Type -->
+    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
+      ${settings.cafe_name || 'PIE CAFE'}
+    </div>
+    <div class="center bold" style="font-size: 12px; margin-top: 3px; padding: 2px 0; background: #000; color: #fff; letter-spacing: 0.5px;">
+      *** BARISTA / BAR TICKET (BOT) ***
+    </div>
+
+    <!-- Prominent BOT Number Box -->
+    <div class="center" style="margin: 6px 0;">
+      <span class="kot-badge">${botNumber}</span>
+    </div>
+
+    <!-- Table Number & Details -->
+    <div class="center table-badge">
+      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+    </div>
+    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+      <span>Date: ${formattedDate}</span>
+      <span>Time: ${orderTime}</span>
+    </div>
+
+    <!-- Bar Items Only (Coffee, Cold Brew, Mocktail, etc.) -->
+    <div style="margin-top: 6px;">
+      ${barItems
+        .map(
+          (it: OrderItem) => `
+          <div style="padding: 6px 0; border-bottom: 1px dashed #000;">
+            <div class="row" style="align-items: flex-start;">
+              <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.25;">
+                ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
+              </span>
+              <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px;">
+                x${it.quantity}
+              </span>
+            </div>
+            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
+          </div>
+        `
+        )
+        .join('')}
+    </div>
+
+    ${
+      order.notes
+        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 4px 6px;">
+             ORDER NOTE: ${order.notes}
+           </div>`
+        : ''
+    }
+
+    <div class="row bold" style="font-size: 12px; border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;">
+      <span>TOTAL BAR ITEMS:</span>
+      <span>${barItems.length} items (${totalQty} qty)</span>
+    </div>
+    <div class="center" style="font-size: 10px; margin-top: 6px; font-weight: bold;">
+      *** BARISTA / CASHIER COUNTER COPY ***
+    </div>
   `;
 }
 
 /**
  * Direct 1-Click Category-Wise Thermal KOT Print:
  * Formats Kitchen food items for Kitchen KOT, and Bar beverages (coffee, mocktails)
- * + complete counter record for Cashier KOT, and dispatches directly to thermal print
- * without showing any intermediate preview popup modal.
+ * for Barista BOT. If only one category exists, prints ONLY that ticket cleanly!
+ * If both exist, prints Kitchen slip, tear line, and Bar slip.
  */
 export function printCategoryWiseKot({
   order,
@@ -529,28 +702,48 @@ export function printCategoryWiseKot({
   categories?: Category[];
 }): Promise<void> {
   const rollWidth = settings.kitchen_printer_paper_width || settings.thermal_printer_paper_width || 80;
-  const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
-  const cashierHtml = generateCashierKotHtml({ order, settings, menuItems, categories });
+  const items = order.items || [];
+  const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems, categories));
+  const beverageItems = items.filter((it) => isBeverageItem(it, menuItems, categories));
 
-  const combinedHtml = `
-    ${kitchenHtml}
-    <div style="margin: 14px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0;">
-      ========================================<br/>
-      ✂️ CUT HERE / કાઉન્ટર કોપી (CASHIER SLIP)<br/>
-      ========================================
-    </div>
-    ${cashierHtml}
-  `;
+  let ticketHtml = '';
+
+  if (kitchenItems.length > 0 && beverageItems.length === 0) {
+    // 100% Kitchen Food order -> Kitchen KOT only!
+    ticketHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
+  } else if (beverageItems.length > 0 && kitchenItems.length === 0) {
+    // 100% Bar / Beverage order -> Barista BOT only!
+    ticketHtml = generateBarKotHtml({ order, settings, menuItems, categories });
+  } else if (kitchenItems.length > 0 && beverageItems.length > 0) {
+    // Mixed order (both Kitchen food and Bar beverages):
+    // Print Kitchen KOT first, then clear tear-off separator, then Bar BOT!
+    const kitchenHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
+    const barHtml = generateBarKotHtml({ order, settings, menuItems, categories });
+    ticketHtml = `
+      <div style="page-break-inside: avoid; break-inside: avoid;">
+        ${kitchenHtml}
+      </div>
+      <div style="margin: 16px 0; border-top: 2px dashed #000; text-align: center; font-weight: 900; font-size: 11px; padding: 6px 0; letter-spacing: 1px;">
+        ✂️ ----------------- TEAR HERE ----------------- ✂️
+      </div>
+      <div style="page-break-inside: avoid; break-inside: avoid;">
+        ${barHtml}
+      </div>
+    `;
+  } else {
+    // Fallback if no categorized items
+    ticketHtml = generateKitchenKotHtml({ order, settings, menuItems, categories });
+  }
 
   return printThermalDocument({
-    html: combinedHtml,
+    html: ticketHtml,
     title: `KOT - ${order.kot_number || 'Ticket'}`,
     rollWidthMm: rollWidth,
   });
 }
 
 /**
- * Generate Clean 80mm/58mm Thermal HTML for Cashier KOT (Counter Copy & Barista Station)
+ * Generate Clean 80mm/58mm Thermal HTML for Cashier KOT (Counter Copy & Complete Audit)
  * Prints COMPLETE KOT (brews, coffee, mocktails prepared at counter + sandwich/food items).
  */
 export function generateCashierKotHtml({
@@ -569,6 +762,11 @@ export function generateCashierKotHtml({
     hour: '2-digit',
     minute: '2-digit',
   });
+  const formattedDate = new Date(order.created_at).toLocaleDateString([], {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  });
   const tableLabel = order.table?.table_number
     ? `TABLE: ${order.table.table_number}`
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
@@ -576,13 +774,14 @@ export function generateCashierKotHtml({
 
   const beverageItems = items.filter((it) => isBeverageItem(it, menuItems, categories));
   const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems, categories));
+  const totalQty = items.reduce((s, i) => s + (i.quantity || 1), 0);
 
   return `
-    <div class="center bold" style="font-size: 14px; text-transform: uppercase;">
+    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
       ${settings.cafe_name || 'PIE CAFE'}
     </div>
-    <div class="center bold" style="font-size: 11px; margin-top: 2px;">
-      *** COMPLETE ORDER KOT (BAR & COUNTER) ***
+    <div class="center bold" style="font-size: 12px; margin-top: 2px; padding: 2px 0; background: #000; color: #fff;">
+      *** COMPLETE ORDER KOT (AUDIT COPY) ***
     </div>
 
     <!-- Prominent KOT Box -->
@@ -593,28 +792,27 @@ export function generateCashierKotHtml({
     <div class="center table-badge">
       ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
     </div>
-    <div class="center" style="font-size: 11px; font-weight: bold; margin-bottom: 6px;">
-      Time: ${orderTime} • Order #${order.order_number}
+    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+      <span>Date: ${formattedDate}</span>
+      <span>Time: ${orderTime}</span>
     </div>
-
-    <div style="border-top: 2px solid #000; margin: 6px 0;"></div>
 
     ${
       beverageItems.length > 0
         ? `
         <!-- Section 1: Brews, Coffee & Mocktails (Counter Bar) -->
-        <div style="background: #f0f0f0; padding: 4px 6px; font-size: 11px; font-weight: 900; margin-bottom: 4px; border: 1px solid #000;">
+        <div style="background: #eee; padding: 3px 6px; font-size: 11px; font-weight: 900; margin-top: 6px; border: 1px solid #000;">
           ☕ BARISTA / CASHIER BAR (BREWS & MOCKTAILS)
         </div>
         ${beverageItems
           .map(
             (it) => `
-            <div style="padding: 5px 0; border-bottom: 1px dashed #777;">
+            <div style="padding: 4px 0; border-bottom: 1px dashed #777;">
               <div class="row" style="align-items: flex-start;">
-                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.3;">
+                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.25;">
                   ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
                 </span>
-                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px; font-family: monospace;">
+                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px;">
                   x${it.quantity}
                 </span>
               </div>
@@ -631,18 +829,18 @@ export function generateCashierKotHtml({
       kitchenItems.length > 0
         ? `
         <!-- Section 2: Kitchen Food Items (Sandwiches, etc.) -->
-        <div style="background: #f0f0f0; padding: 4px 6px; font-size: 11px; font-weight: 900; margin-top: 8px; margin-bottom: 4px; border: 1px solid #000;">
+        <div style="background: #eee; padding: 3px 6px; font-size: 11px; font-weight: 900; margin-top: 6px; border: 1px solid #000;">
           🥪 KITCHEN FOOD (SANDWICHES & FOOD PREP)
         </div>
         ${kitchenItems
           .map(
             (it) => `
-            <div style="padding: 5px 0; border-bottom: 1px dashed #777;">
+            <div style="padding: 4px 0; border-bottom: 1px dashed #777;">
               <div class="row" style="align-items: flex-start;">
-                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.3;">
+                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.25;">
                   ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
                 </span>
-                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px; font-family: monospace;">
+                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px;">
                   x${it.quantity}
                 </span>
               </div>
@@ -657,16 +855,16 @@ export function generateCashierKotHtml({
 
     ${
       order.notes
-        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; background: #eee; padding: 4px 6px;">
+        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 3px 5px;">
              NOTE: ${order.notes}
            </div>`
         : ''
     }
 
     <div style="border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;"></div>
-    <div class="row bold" style="font-size: 12px;">
+    <div class="row bold" style="font-size: 11px;">
       <span>Total Items:</span>
-      <span>${items.length} items (${items.reduce((s, i) => s + (i.quantity || 1), 0)} qty)</span>
+      <span>${items.length} items (${totalQty} qty)</span>
     </div>
     <div class="row bold" style="font-size: 12px; margin-top: 2px;">
       <span>Estimated Total:</span>
