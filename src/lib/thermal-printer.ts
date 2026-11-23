@@ -467,76 +467,83 @@ export function generateKitchenKotHtml({
     month: '2-digit',
     year: 'numeric',
   });
-  const tableLabel = order.table?.table_number
+  const tableNumber = order.table?.table_number
     ? `TABLE: ${order.table.table_number}`
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
-  const sectionLabel = order.table?.section_name || '';
+  const sectionName = order.table?.section_name || '';
   const totalQty = kitchenItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
   // If order has no food items (beverages only)
   if (kitchenItems.length === 0) {
     return `
-      <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
+      <div class="center bold" style="font-size: 15px; text-transform: uppercase;">
         ${settings.cafe_name || 'PIE CAFE'}
+      </div>
+      <div class="center bold" style="font-size: 11px; margin: 3px 0; padding: 2px 0; background: #000; color: #fff; white-space: nowrap;">
+        KITCHEN ORDER TICKET
       </div>
       <div class="center" style="margin: 4px 0;">
         <span class="kot-badge">${order.kot_number || 'KOT'}</span>
       </div>
-      <div class="center table-badge">
-        ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+      <div class="center bold" style="font-size: 19px; margin: 2px 0;">
+        ${tableNumber}
       </div>
-      <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+      ${sectionName ? `<div class="center bold" style="font-size: 11px; text-transform: uppercase; margin-bottom: 2px;">[ ${sectionName} ]</div>` : ''}
+      <div class="row bold" style="font-size: 11px; border-bottom: 2px solid #000; padding-bottom: 3px; white-space: nowrap;">
         <span>Date: ${formattedDate}</span>
         <span>Time: ${orderTime}</span>
       </div>
-      <div class="center bold" style="font-size: 13px; padding: 12px 0;">
+      <div class="center bold" style="font-size: 13px; padding: 10px 0;">
         ☕ ALL BEVERAGE ORDER<br/>
-        <span style="font-size: 11px; font-weight: normal; color: #444;">
-          Prepared at Cashier Counter Bar • No Kitchen Prep
+        <span style="font-size: 10px; font-weight: normal; color: #444;">
+          Prepared at Barista Counter • No Kitchen Prep
         </span>
       </div>
-      <div style="border-top: 2px solid #000; margin-top: 6px;"></div>
+      <div style="border-top: 2px solid #000; margin-top: 4px;"></div>
     `;
   }
 
   return `
-    <!-- Cafe Header & KOT Type -->
-    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
+    <!-- Cafe Header -->
+    <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
       ${settings.cafe_name || 'PIE CAFE'}
     </div>
-    <div class="center bold" style="font-size: 12px; margin-top: 3px; padding: 2px 0; background: #000; color: #fff; letter-spacing: 0.5px;">
-      *** KITCHEN ORDER TICKET (KOT) ***
+    <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
+      KITCHEN ORDER TICKET
     </div>
 
     <!-- Prominent KOT Number Box -->
-    <div class="center" style="margin: 6px 0;">
+    <div class="center" style="margin: 4px 0;">
       <span class="kot-badge">${order.kot_number || 'KOT'}</span>
     </div>
 
-    <!-- Table Number & Details -->
-    <div class="center table-badge">
-      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+    <!-- Big Table Number & Clean Section Tag -->
+    <div class="center bold" style="font-size: 20px; letter-spacing: 0.5px; margin: 2px 0 1px 0; line-height: 1.2;">
+      ${tableNumber}
     </div>
-    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+    ${sectionName ? `<div class="center bold" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">[ ${sectionName} ]</div>` : ''}
+
+    <!-- Single Line Date & Time -->
+    <div class="row bold" style="font-size: 11px; margin-top: 3px; border-bottom: 2px solid #000; padding-bottom: 3px; white-space: nowrap;">
       <span>Date: ${formattedDate}</span>
       <span>Time: ${orderTime}</span>
     </div>
 
-    <!-- Kitchen Food Items Only (Sandwich, Pasta, etc.) -->
-    <div style="margin-top: 6px;">
+    <!-- Kitchen Food Items List -->
+    <div style="margin-top: 4px;">
       ${kitchenItems
         .map(
           (it: OrderItem) => `
-          <div style="padding: 6px 0; border-bottom: 1px dashed #000;">
-            <div class="row" style="align-items: flex-start;">
-              <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.25;">
+          <div style="padding: 5px 0; border-bottom: 1px dashed #000;">
+            <div class="row" style="align-items: center;">
+              <span style="flex: 1; font-weight: 900; font-size: 15px; line-height: 1.2; word-break: break-word;">
                 ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
               </span>
-              <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px;">
+              <span style="min-width: 44px; text-align: right; font-weight: 900; font-size: 20px; white-space: nowrap; margin-left: 8px;">
                 x${it.quantity}
               </span>
             </div>
-            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
+            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; background: #eee; padding: 2px 4px; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
           </div>
         `
         )
@@ -545,17 +552,21 @@ export function generateKitchenKotHtml({
 
     ${
       order.notes
-        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 4px 6px;">
+        ? `<div style="margin-top: 6px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 3px 5px;">
              ORDER NOTE: ${order.notes}
            </div>`
         : ''
     }
 
-    <div class="row bold" style="font-size: 12px; border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;">
-      <span>TOTAL KITCHEN ITEMS:</span>
-      <span>${kitchenItems.length} items (${totalQty} qty)</span>
+    <!-- Single Line Total Items Summary -->
+    <div style="border-top: 2px solid #000; margin-top: 6px; padding-top: 4px;">
+      <div class="row bold" style="font-size: 13px; white-space: nowrap;">
+        <span>TOTAL ITEMS:</span>
+        <span style="font-size: 14px;">${kitchenItems.length} (${totalQty} Qty)</span>
+      </div>
     </div>
-    <div class="center" style="font-size: 10px; margin-top: 6px; font-weight: bold;">
+
+    <div class="center bold" style="font-size: 10px; margin-top: 6px; letter-spacing: 0.5px;">
       *** KITCHEN STATION COPY ***
     </div>
   `;
@@ -588,34 +599,38 @@ export function generateBarKotHtml({
     month: '2-digit',
     year: 'numeric',
   });
-  const tableLabel = order.table?.table_number
+  const tableNumber = order.table?.table_number
     ? `TABLE: ${order.table.table_number}`
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
-  const sectionLabel = order.table?.section_name || '';
+  const sectionName = order.table?.section_name || '';
   const totalQty = barItems.reduce((sum, item) => sum + (item.quantity || 1), 0);
 
   if (barItems.length === 0) {
     return `
-      <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
+      <div class="center bold" style="font-size: 15px; text-transform: uppercase;">
         ${settings.cafe_name || 'PIE CAFE'}
+      </div>
+      <div class="center bold" style="font-size: 11px; margin: 3px 0; padding: 2px 0; background: #000; color: #fff; white-space: nowrap;">
+        BAR / BEVERAGE TICKET
       </div>
       <div class="center" style="margin: 4px 0;">
         <span class="kot-badge">${order.kot_number || 'BOT'}</span>
       </div>
-      <div class="center table-badge">
-        ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+      <div class="center bold" style="font-size: 19px; margin: 2px 0;">
+        ${tableNumber}
       </div>
-      <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+      ${sectionName ? `<div class="center bold" style="font-size: 11px; text-transform: uppercase; margin-bottom: 2px;">[ ${sectionName} ]</div>` : ''}
+      <div class="row bold" style="font-size: 11px; border-bottom: 2px solid #000; padding-bottom: 3px; white-space: nowrap;">
         <span>Date: ${formattedDate}</span>
         <span>Time: ${orderTime}</span>
       </div>
-      <div class="center bold" style="font-size: 13px; padding: 12px 0;">
+      <div class="center bold" style="font-size: 13px; padding: 10px 0;">
         🥪 ALL FOOD ORDER<br/>
-        <span style="font-size: 11px; font-weight: normal; color: #444;">
+        <span style="font-size: 10px; font-weight: normal; color: #444;">
           Prepared in Kitchen • No Bar Prep
         </span>
       </div>
-      <div style="border-top: 2px solid #000; margin-top: 6px;"></div>
+      <div style="border-top: 2px solid #000; margin-top: 4px;"></div>
     `;
   }
 
@@ -624,43 +639,46 @@ export function generateBarKotHtml({
     : 'BOT';
 
   return `
-    <!-- Cafe Header & BOT Type -->
-    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase; letter-spacing: 0.5px;">
+    <!-- Cafe Header -->
+    <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
       ${settings.cafe_name || 'PIE CAFE'}
     </div>
-    <div class="center bold" style="font-size: 12px; margin-top: 3px; padding: 2px 0; background: #000; color: #fff; letter-spacing: 0.5px;">
-      *** BARISTA / BAR TICKET (BOT) ***
+    <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
+      BAR / BEVERAGE TICKET
     </div>
 
     <!-- Prominent BOT Number Box -->
-    <div class="center" style="margin: 6px 0;">
+    <div class="center" style="margin: 4px 0;">
       <span class="kot-badge">${botNumber}</span>
     </div>
 
-    <!-- Table Number & Details -->
-    <div class="center table-badge">
-      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+    <!-- Big Table Number & Clean Section Tag -->
+    <div class="center bold" style="font-size: 20px; letter-spacing: 0.5px; margin: 2px 0 1px 0; line-height: 1.2;">
+      ${tableNumber}
     </div>
-    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+    ${sectionName ? `<div class="center bold" style="font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 4px;">[ ${sectionName} ]</div>` : ''}
+
+    <!-- Single Line Date & Time -->
+    <div class="row bold" style="font-size: 11px; margin-top: 3px; border-bottom: 2px solid #000; padding-bottom: 3px; white-space: nowrap;">
       <span>Date: ${formattedDate}</span>
       <span>Time: ${orderTime}</span>
     </div>
 
-    <!-- Bar Items Only (Coffee, Cold Brew, Mocktail, etc.) -->
-    <div style="margin-top: 6px;">
+    <!-- Bar Items List -->
+    <div style="margin-top: 4px;">
       ${barItems
         .map(
           (it: OrderItem) => `
-          <div style="padding: 6px 0; border-bottom: 1px dashed #000;">
-            <div class="row" style="align-items: flex-start;">
-              <span style="width: 75%; font-weight: 900; font-size: 15px; line-height: 1.25;">
+          <div style="padding: 5px 0; border-bottom: 1px dashed #000;">
+            <div class="row" style="align-items: center;">
+              <span style="flex: 1; font-weight: 900; font-size: 15px; line-height: 1.2; word-break: break-word;">
                 ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
               </span>
-              <span style="width: 25%; text-align: right; font-weight: 900; font-size: 20px;">
+              <span style="min-width: 44px; text-align: right; font-weight: 900; font-size: 20px; white-space: nowrap; margin-left: 8px;">
                 x${it.quantity}
               </span>
             </div>
-            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
+            ${it.special_instructions ? `<div class="notes" style="font-size: 11px; font-weight: bold; background: #eee; padding: 2px 4px; margin-top: 3px;">⚠️ NOTE: ${it.special_instructions}</div>` : ''}
           </div>
         `
         )
@@ -669,18 +687,22 @@ export function generateBarKotHtml({
 
     ${
       order.notes
-        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 4px 6px;">
+        ? `<div style="margin-top: 6px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 3px 5px;">
              ORDER NOTE: ${order.notes}
            </div>`
         : ''
     }
 
-    <div class="row bold" style="font-size: 12px; border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;">
-      <span>TOTAL BAR ITEMS:</span>
-      <span>${barItems.length} items (${totalQty} qty)</span>
+    <!-- Single Line Total Items Summary -->
+    <div style="border-top: 2px solid #000; margin-top: 6px; padding-top: 4px;">
+      <div class="row bold" style="font-size: 13px; white-space: nowrap;">
+        <span>TOTAL ITEMS:</span>
+        <span style="font-size: 14px;">${barItems.length} (${totalQty} Qty)</span>
+      </div>
     </div>
-    <div class="center" style="font-size: 10px; margin-top: 6px; font-weight: bold;">
-      *** BARISTA / CASHIER COUNTER COPY ***
+
+    <div class="center bold" style="font-size: 10px; margin-top: 6px; letter-spacing: 0.5px;">
+      *** BARISTA / COUNTER COPY ***
     </div>
   `;
 }
@@ -768,32 +790,34 @@ export function generateCashierKotHtml({
     month: '2-digit',
     year: 'numeric',
   });
-  const tableLabel = order.table?.table_number
+  const tableNumber = order.table?.table_number
     ? `TABLE: ${order.table.table_number}`
     : (order.order_type === 'dine_in' ? 'WALK-IN TABLE' : order.order_type.toUpperCase());
-  const sectionLabel = order.table?.section_name || '';
+  const sectionName = order.table?.section_name || '';
 
   const beverageItems = items.filter((it) => isBeverageItem(it, menuItems, categories));
   const kitchenItems = items.filter((it) => isKitchenFoodItem(it, menuItems, categories));
   const totalQty = items.reduce((s, i) => s + (i.quantity || 1), 0);
 
   return `
-    <div class="center" style="font-size: 15px; font-weight: 900; text-transform: uppercase;">
+    <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
       ${settings.cafe_name || 'PIE CAFE'}
     </div>
-    <div class="center bold" style="font-size: 12px; margin-top: 2px; padding: 2px 0; background: #000; color: #fff;">
-      *** COMPLETE ORDER KOT (AUDIT COPY) ***
+    <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
+      COUNTER AUDIT KOT
     </div>
 
     <!-- Prominent KOT Box -->
-    <div class="center" style="margin: 6px 0;">
+    <div class="center" style="margin: 4px 0;">
       <span class="kot-badge">${order.kot_number || 'KOT'}</span>
     </div>
 
-    <div class="center table-badge">
-      ${tableLabel} ${sectionLabel ? `(${sectionLabel})` : ''}
+    <div class="center bold" style="font-size: 20px; letter-spacing: 0.5px; margin: 2px 0 1px 0;">
+      ${tableNumber}
     </div>
-    <div class="row" style="font-size: 11px; font-weight: bold; margin-top: 4px; border-bottom: 2px solid #000; padding-bottom: 4px;">
+    ${sectionName ? `<div class="center bold" style="font-size: 11px; text-transform: uppercase; margin-bottom: 4px;">[ ${sectionName} ]</div>` : ''}
+
+    <div class="row bold" style="font-size: 11px; margin-top: 3px; border-bottom: 2px solid #000; padding-bottom: 3px; white-space: nowrap;">
       <span>Date: ${formattedDate}</span>
       <span>Time: ${orderTime}</span>
     </div>
@@ -802,18 +826,18 @@ export function generateCashierKotHtml({
       beverageItems.length > 0
         ? `
         <!-- Section 1: Brews, Coffee & Mocktails (Counter Bar) -->
-        <div style="background: #eee; padding: 3px 6px; font-size: 11px; font-weight: 900; margin-top: 6px; border: 1px solid #000;">
-          ☕ BARISTA / CASHIER BAR (BREWS & MOCKTAILS)
+        <div style="background: #eee; padding: 2px 5px; font-size: 11px; font-weight: 900; margin-top: 5px; border: 1px solid #000; white-space: nowrap;">
+          ☕ BARISTA / BAR ITEMS
         </div>
         ${beverageItems
           .map(
             (it) => `
             <div style="padding: 4px 0; border-bottom: 1px dashed #777;">
-              <div class="row" style="align-items: flex-start;">
-                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.25;">
+              <div class="row" style="align-items: center;">
+                <span style="flex: 1; font-weight: 900; font-size: 14px; line-height: 1.25;">
                   ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
                 </span>
-                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px;">
+                <span style="min-width: 44px; text-align: right; font-weight: 900; font-size: 18px; margin-left: 6px;">
                   x${it.quantity}
                 </span>
               </div>
@@ -830,18 +854,18 @@ export function generateCashierKotHtml({
       kitchenItems.length > 0
         ? `
         <!-- Section 2: Kitchen Food Items (Sandwiches, etc.) -->
-        <div style="background: #eee; padding: 3px 6px; font-size: 11px; font-weight: 900; margin-top: 6px; border: 1px solid #000;">
-          🥪 KITCHEN FOOD (SANDWICHES & FOOD PREP)
+        <div style="background: #eee; padding: 2px 5px; font-size: 11px; font-weight: 900; margin-top: 5px; border: 1px solid #000; white-space: nowrap;">
+          🥪 KITCHEN FOOD ITEMS
         </div>
         ${kitchenItems
           .map(
             (it) => `
             <div style="padding: 4px 0; border-bottom: 1px dashed #777;">
-              <div class="row" style="align-items: flex-start;">
-                <span style="width: 75%; font-weight: 900; font-size: 14px; line-height: 1.25;">
+              <div class="row" style="align-items: center;">
+                <span style="flex: 1; font-weight: 900; font-size: 14px; line-height: 1.25;">
                   ${it.item_name} ${it.variant_name ? `(${it.variant_name})` : ''}
                 </span>
-                <span style="width: 25%; text-align: right; font-weight: 900; font-size: 18px;">
+                <span style="min-width: 44px; text-align: right; font-weight: 900; font-size: 18px; margin-left: 6px;">
                   x${it.quantity}
                 </span>
               </div>
@@ -856,20 +880,21 @@ export function generateCashierKotHtml({
 
     ${
       order.notes
-        ? `<div style="margin-top: 8px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 3px 5px;">
+        ? `<div style="margin-top: 6px; font-size: 11px; font-weight: bold; border: 1px solid #000; padding: 3px 5px;">
              NOTE: ${order.notes}
            </div>`
         : ''
     }
 
-    <div style="border-top: 2px solid #000; margin-top: 8px; padding-top: 4px;"></div>
-    <div class="row bold" style="font-size: 11px;">
-      <span>Total Items:</span>
-      <span>${items.length} items (${totalQty} qty)</span>
-    </div>
-    <div class="row bold" style="font-size: 12px; margin-top: 2px;">
-      <span>Estimated Total:</span>
-      <span>${formatCurrency(order.total_amount)}</span>
+    <div style="border-top: 2px solid #000; margin-top: 6px; padding-top: 4px;">
+      <div class="row bold" style="font-size: 12px; white-space: nowrap;">
+        <span>TOTAL ITEMS:</span>
+        <span>${items.length} (${totalQty} Qty)</span>
+      </div>
+      <div class="row bold" style="font-size: 13px; margin-top: 2px; white-space: nowrap;">
+        <span>ESTIMATED TOTAL:</span>
+        <span>${formatCurrency(order.total_amount)}</span>
+      </div>
     </div>
     <div style="border-top: 1px dashed #000; margin-top: 6px;"></div>
   `;
