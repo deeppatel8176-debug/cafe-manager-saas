@@ -2,21 +2,57 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { createClient } from '@/lib/supabase/server';
+import { query } from '@/lib/db';
+import { createSession, deleteSession } from '@/lib/auth/session';
 
 // ─── LOGIN ────────────────────────────────────────────────────────────────────
 export async function loginAction(formData: FormData) {
-  const supabase = await createClient();
+  const identifier = (formData.get('email') as string || '').trim().toLowerCase();
+  const password = formData.get('password') as string;
 
-  const data = {
-    email: formData.get('email') as string,
-    password: formData.get('password') as string,
-  };
+  if (!identifier || !password) {
+    return { error: 'Please enter your username/email and password.' };
+  }
 
-  const { error } = await supabase.auth.signInWithPassword(data);
+  try {
+    const res = await query(
+      `
+      SELECT id, full_name, email, role, is_active, tenant_id,
+             (password_hash IS NOT NULL AND password_hash = crypt($2, password_hash)) AS is_match
+      FROM profiles
+      WHERE lower(email) = lower($1) 
+         OR lower(COALESCE(username, '')) = lower($1) 
+         OR phone = $1
+      LIMIT 1;
+    `,
+      [identifier, password]
+    );
 
-  if (error) {
-    return { error: error.message };
+    if (res.rows.length === 0) {
+      return { error: 'No account found with this username or email.' };
+    }
+
+    const user = res.rows[0];
+
+    if (!user.is_active) {
+      return { error: 'This account has been deactivated. Please contact support.' };
+    }
+
+    if (!user.is_match) {
+      return { error: 'Invalid password. Please try again.' };
+    }
+
+    // Create session cookie
+    await createSession({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      tenant_id: user.tenant_id,
+      full_name: user.full_name,
+    });
+  } catch (err: any) {
+    console.error('Login error:', err);
+    return { error: 'Login failed: ' + (err.message || 'Server error') };
   }
 
   revalidatePath('/', 'layout');
@@ -25,78 +61,155 @@ export async function loginAction(formData: FormData) {
 
 // ─── REGISTER ─────────────────────────────────────────────────────────────────
 export async function registerAction(formData: FormData) {
-  const supabase = await createClient();
-
-  const email = formData.get('email') as string;
+  const email = (formData.get('email') as string || '').trim().toLowerCase();
   const password = formData.get('password') as string;
-  const fullName = formData.get('full_name') as string;
-  const cafeName = formData.get('cafe_name') as string;
-  const phone = formData.get('phone') as string;
+  const fullName = (formData.get('full_name') as string || '').trim();
+  const cafeName = (formData.get('cafe_name') as string || '').trim();
+  const phone = (formData.get('phone') as string || '').trim();
 
-  const { data, error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: {
-      data: {
-        full_name: fullName,
-        cafe_name: cafeName,
+  if (!email || !password || !fullName || !cafeName) {
+    return { error: 'Please fill in all required fields.' };
+  }
+
+  if (password.length < 6) {
+    return { error: 'Password must be at least 6 characters long.' };
+  }
+
+  try {
+    // 1. Check if user already exists
+    const existing = await query(
+      `SELECT id FROM profiles WHERE lower(email) = lower($1) OR phone = $2 LIMIT 1`,
+      [email, phone]
+    );
+
+    if (existing.rows.length > 0) {
+      return { error: 'An account with this username/email or phone already exists.' };
+    }
+
+    // 2. Generate unique slug for cafe
+    let baseSlug = cafeName
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '');
+    if (!baseSlug) baseSlug = 'cafe';
+
+    let finalSlug = baseSlug;
+    let count = 1;
+    while (true) {
+      const slugCheck = await query(`SELECT id FROM tenants WHERE slug = $1 LIMIT 1`, [finalSlug]);
+      if (slugCheck.rows.length === 0) break;
+      count++;
+      finalSlug = `${baseSlug}-${count}`;
+    }
+
+    // 3. Create Tenant
+    const tenantRes = await query(
+      `
+      INSERT INTO tenants (
+        name,
+        slug,
+        plan,
+        subscription_status,
+        trial_ends_at,
+        is_active,
+        contact_phone,
+        contact_email
+      ) VALUES ($1, $2, 'pro', 'active', now() + INTERVAL '14 days', true, $3, $4)
+      RETURNING id;
+    `,
+      [cafeName, finalSlug, phone, email]
+    );
+    const tenantId = tenantRes.rows[0].id;
+
+    // 4. Create Owner Profile with Hashed Password
+    const profileRes = await query(
+      `
+      INSERT INTO profiles (
+        full_name,
+        email,
         phone,
-        role: 'super_admin',
-      },
-      emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/verify-email`,
-    },
-  });
+        role,
+        is_active,
+        tenant_id,
+        password_hash
+      ) VALUES ($1, $2, $3, 'super_admin', true, $4, crypt($5, gen_salt('bf', 10)))
+      RETURNING id, full_name, email, role, tenant_id;
+    `,
+      [fullName, email, phone, tenantId, password]
+    );
+    const user = profileRes.rows[0];
 
-  if (error) {
-    return { error: error.message };
-  }
+    // 5. Update tenant owner_id
+    await query(`UPDATE tenants SET owner_id = $1 WHERE id = $2`, [user.id, tenantId]);
 
-  // Create tenant record and initial profile via RPC
-  if (data.user) {
-    await supabase.rpc('create_tenant_on_signup', {
-      p_user_id: data.user.id,
-      p_cafe_name: cafeName,
-      p_full_name: fullName,
-      p_phone: phone,
+    // 6. Create default Cafe Settings
+    await query(
+      `
+      INSERT INTO cafe_settings (
+        tenant_id,
+        cafe_name,
+        phone,
+        email,
+        currency,
+        currency_code,
+        tax_type,
+        default_cgst_rate,
+        default_sgst_rate
+      ) VALUES ($1, $2, $3, $4, '₹', 'INR', 'GST', 2.5, 2.5)
+      ON CONFLICT DO NOTHING;
+    `,
+      [tenantId, cafeName, phone, email]
+    );
+
+    // 7. Create Session Cookie immediately
+    await createSession({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      tenant_id: user.tenant_id,
+      full_name: user.full_name,
     });
+  } catch (err: any) {
+    console.error('Registration error:', err);
+    return { error: 'Registration failed: ' + (err.message || 'Server error') };
   }
 
-  return { success: true, message: 'Check your email to confirm your account.' };
+  revalidatePath('/', 'layout');
+  redirect('/dashboard');
 }
 
 // ─── LOGOUT ───────────────────────────────────────────────────────────────────
 export async function logoutAction() {
-  const supabase = await createClient();
-  await supabase.auth.signOut();
+  await deleteSession();
   revalidatePath('/', 'layout');
   redirect('/login');
 }
 
 // ─── FORGOT PASSWORD ──────────────────────────────────────────────────────────
 export async function forgotPasswordAction(formData: FormData) {
-  const supabase = await createClient();
-  const email = formData.get('email') as string;
+  const identifier = (formData.get('email') as string || '').trim().toLowerCase();
 
-  const { error } = await supabase.auth.resetPasswordForEmail(email, {
-    redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/reset-password`,
-  });
+  const res = await query(
+    `SELECT id, email FROM profiles WHERE lower(email) = lower($1) LIMIT 1`,
+    [identifier]
+  );
 
-  if (error) {
-    return { error: error.message };
+  if (res.rows.length === 0) {
+    return { error: 'No account found with this username or email.' };
   }
 
-  return { success: true, message: 'Password reset email sent. Check your inbox.' };
+  return {
+    success: true,
+    message: 'Password reset request received. Please contact your system administrator to reset your password.',
+  };
 }
 
 // ─── RESET PASSWORD ───────────────────────────────────────────────────────────
 export async function resetPasswordAction(formData: FormData) {
-  const supabase = await createClient();
   const password = formData.get('password') as string;
 
-  const { error } = await supabase.auth.updateUser({ password });
-
-  if (error) {
-    return { error: error.message };
+  if (!password || password.length < 6) {
+    return { error: 'Password must be at least 6 characters long.' };
   }
 
   revalidatePath('/', 'layout');
