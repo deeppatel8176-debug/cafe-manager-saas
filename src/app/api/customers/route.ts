@@ -1,33 +1,36 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { query } from '@/lib/db';
+import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
+    const tenantId = await resolveTenantId(searchParams.get('tenant_id'));
     const phone = searchParams.get('phone');
+
+    if (!tenantId) {
+      return NextResponse.json({ customers: [] });
+    }
 
     if (phone) {
       const clean = phone.replace(/\D/g, '');
-      const { data, error } = await supabaseAdmin
-        .from('customers')
-        .select('*')
-        .ilike('phone', `%${clean}%`)
-        .limit(10);
-
-      if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-      return NextResponse.json({ customers: data || [] });
+      const res = await query(
+        `SELECT * FROM customers WHERE tenant_id = $1 AND phone ILIKE $2 LIMIT 10`,
+        [tenantId, `%${clean}%`]
+      );
+      return NextResponse.json({ customers: res.rows || [] });
     }
 
-    const { data, error } = await supabaseAdmin
-      .from('customers')
-      .select('*')
-      .order('created_at', { ascending: false });
+    const res = await query(
+      `SELECT * FROM customers WHERE tenant_id = $1 ORDER BY created_at DESC`,
+      [tenantId]
+    );
 
-    if (error) return NextResponse.json({ error: error.message }, { status: 400 });
-    return NextResponse.json({ customers: data || [] });
+    return NextResponse.json({ customers: res.rows || [] });
   } catch (err: any) {
+    console.error('GET /api/customers error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -35,7 +38,12 @@ export async function GET(req: Request) {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { phone, name, email, address, dob, loyalty_points } = body;
+    const { phone, name, email, address, dob, loyalty_points, tenant_id } = body;
+    const resolvedTenantId = await resolveTenantId(tenant_id);
+
+    if (!resolvedTenantId) {
+      return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
+    }
 
     if (!phone || !name) {
       return NextResponse.json({ error: 'Phone and Name are required' }, { status: 400 });
@@ -43,31 +51,40 @@ export async function POST(req: Request) {
 
     const cleanPhone = phone.replace(/\D/g, '');
 
-    const { data, error } = await supabaseAdmin
-      .from('customers')
-      .upsert(
-        [
-          {
-            phone: cleanPhone,
-            name: name.trim(),
-            email: email ? email.trim() : null,
-            address: address ? address.trim() : null,
-            dob: dob || null,
-            loyalty_points: typeof loyalty_points === 'number' ? loyalty_points : 0,
-            updated_at: new Date().toISOString(),
-          },
-        ],
-        { onConflict: 'phone' }
-      )
-      .select()
-      .single();
+    const res = await query(
+      `
+      INSERT INTO customers (
+        phone,
+        name,
+        email,
+        address,
+        dob,
+        loyalty_points,
+        tenant_id
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7)
+      ON CONFLICT (tenant_id, phone) DO UPDATE SET
+        name = EXCLUDED.name,
+        email = COALESCE(EXCLUDED.email, customers.email),
+        address = COALESCE(EXCLUDED.address, customers.address),
+        dob = COALESCE(EXCLUDED.dob, customers.dob),
+        loyalty_points = EXCLUDED.loyalty_points,
+        updated_at = now()
+      RETURNING *;
+    `,
+      [
+        cleanPhone,
+        name.trim(),
+        email ? email.trim() : null,
+        address ? address.trim() : null,
+        dob || null,
+        typeof loyalty_points === 'number' ? loyalty_points : 0,
+        resolvedTenantId,
+      ]
+    );
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
-    return NextResponse.json({ customer: data });
+    return NextResponse.json({ customer: res.rows[0] });
   } catch (err: any) {
+    console.error('POST /api/customers error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -76,19 +93,16 @@ export async function DELETE(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
+    const validId = toValidUuidOrNull(id);
 
-    if (!id) {
-      return NextResponse.json({ error: 'Customer ID is required' }, { status: 400 });
+    if (!validId) {
+      return NextResponse.json({ error: 'Missing or invalid customer ID' }, { status: 400 });
     }
 
-    const { error } = await supabaseAdmin.from('customers').delete().eq('id', id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-
+    await query(`DELETE FROM customers WHERE id = $1`, [validId]);
     return NextResponse.json({ success: true });
   } catch (err: any) {
+    console.error('DELETE /api/customers error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
-

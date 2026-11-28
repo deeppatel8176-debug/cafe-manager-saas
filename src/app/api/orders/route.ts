@@ -1,28 +1,40 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { query } from '@/lib/db';
+import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const { data, error } = await supabaseAdmin
-      .from('orders')
-      .select('*, items:order_items(*), table:cafe_tables!table_id(*), customer:customers(*)')
-      .order('created_at', { ascending: false });
+    const { searchParams } = new URL(req.url);
+    const tenantId = await resolveTenantId(searchParams.get('tenant_id'));
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!tenantId) {
+      return NextResponse.json({ orders: [] });
     }
-    return NextResponse.json({ orders: data || [] });
+
+    const res = await query(
+      `
+      SELECT 
+        o.*,
+        COALESCE(
+          (SELECT json_agg(oi.*) FROM order_items oi WHERE oi.order_id = o.id),
+          '[]'::json
+        ) as items,
+        (SELECT row_to_json(t.*) FROM cafe_tables t WHERE t.id = o.table_id) as table,
+        (SELECT row_to_json(c.*) FROM customers c WHERE c.id = o.customer_id) as customer
+      FROM orders o
+      WHERE o.tenant_id = $1
+      ORDER BY o.created_at DESC
+    `,
+      [tenantId]
+    );
+
+    return NextResponse.json({ orders: res.rows || [] });
   } catch (err: any) {
+    console.error('GET /api/orders error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
-}
-
-function toValidUuidOrNull(val: any) {
-  if (!val || typeof val !== 'string') return null;
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  return uuidRegex.test(val) ? val : null;
 }
 
 export async function POST(req: Request) {
@@ -47,263 +59,207 @@ export async function POST(req: Request) {
       notes,
       items,
       customer,
+      tenant_id,
     } = body;
 
-    // Resolve or upsert customer to ensure a valid UUID
+    const resolvedTenantId = await resolveTenantId(tenant_id);
+    if (!resolvedTenantId) {
+      return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
+    }
+
+    // Resolve or upsert customer
     let validCustomerId = toValidUuidOrNull(customer_id);
     if (!validCustomerId && customer?.phone) {
       const cleanPhone = customer.phone.replace(/\D/g, '');
-      const { data: custRecord } = await supabaseAdmin
-        .from('customers')
-        .upsert(
-          [
-            {
-              phone: cleanPhone,
-              name: customer.name || 'Valued Guest',
-              updated_at: new Date().toISOString(),
-            },
-          ],
-          { onConflict: 'phone' }
-        )
-        .select()
-        .single();
-      if (custRecord?.id) {
-        validCustomerId = custRecord.id;
+      if (cleanPhone.length >= 10) {
+        const custRes = await query(
+          `
+          INSERT INTO customers (phone, name, tenant_id)
+          VALUES ($1, $2, $3)
+          ON CONFLICT (tenant_id, phone) DO UPDATE SET name = EXCLUDED.name, updated_at = now()
+          RETURNING id;
+        `,
+          [cleanPhone, customer.name || 'Valued Guest', resolvedTenantId]
+        );
+        validCustomerId = custRes.rows[0]?.id;
       }
     }
 
-    // Resolve unique order_number
+    // Order number
     let finalOrderNumber = order_number || `INV-${Date.now().toString().slice(-4)}`;
-    const { data: existingOrder } = await supabaseAdmin
-      .from('orders')
-      .select('id')
-      .eq('order_number', finalOrderNumber)
-      .maybeSingle();
-
-    if (existingOrder) {
-      const { data: latest } = await supabaseAdmin
-        .from('orders')
-        .select('order_number')
-        .order('created_at', { ascending: false })
-        .limit(1);
-      const digits = latest?.[0]?.order_number?.replace(/\D/g, '');
-      const nextNum = digits ? parseInt(digits, 10) + 1 : 1003;
-      finalOrderNumber = `INV-${nextNum}`;
+    const checkOrder = await query(
+      `SELECT id FROM orders WHERE tenant_id = $1 AND order_number = $2 LIMIT 1`,
+      [resolvedTenantId, finalOrderNumber]
+    );
+    if (checkOrder.rows.length > 0) {
+      finalOrderNumber = `INV-${Date.now().toString().slice(-6)}`;
     }
 
-    // Check if an active unpaid order already exists on this table (Merge / Add-on workflow)
+    // Check if unpaid active order already on table
     const validTableId = toValidUuidOrNull(table_id);
-    let activeExistingOrder: any = null;
-
     if (validTableId) {
-      const { data: foundActive } = await supabaseAdmin
-        .from('orders')
-        .select('*, items:order_items(*)')
-        .eq('table_id', validTableId)
-        .eq('payment_status', 'unpaid')
-        .not('order_status', 'in', '("completed","cancelled")')
-        .order('created_at', { ascending: false })
-        .limit(1)
-        .maybeSingle();
+      const activeRes = await query(
+        `
+        SELECT id, subtotal, tax_amount, total_amount, notes
+        FROM orders
+        WHERE tenant_id = $1 AND table_id = $2 AND payment_status = 'unpaid'
+          AND order_status NOT IN ('completed', 'cancelled')
+        ORDER BY created_at DESC LIMIT 1;
+      `,
+        [resolvedTenantId, validTableId]
+      );
 
-      if (foundActive) {
-        activeExistingOrder = foundActive;
-      }
-    }
+      if (activeRes.rows.length > 0) {
+        const active = activeRes.rows[0];
+        const addSubtotal = Number(subtotal) || 0;
+        const addTax = Number(tax_amount) || 0;
+        const addTotal = Number(total_amount) || 0;
 
-    // IF ACTIVE ORDER EXISTS ON THIS TABLE: APPEND ITEMS TO EXISTING ORDER (No duplicate order)
-    if (activeExistingOrder) {
-      const addSubtotal = Number(subtotal) || 0;
-      const addTax = Number(tax_amount) || 0;
-      const addTotal = Number(total_amount) || 0;
+        await query(
+          `
+          UPDATE orders
+          SET 
+            subtotal = subtotal + $1,
+            tax_amount = tax_amount + $2,
+            cgst_amount = (tax_amount + $2) / 2,
+            sgst_amount = (tax_amount + $2) / 2,
+            total_amount = total_amount + $3,
+            order_status = 'pending',
+            updated_at = now()
+          WHERE id = $4;
+        `,
+          [addSubtotal, addTax, addTotal, active.id]
+        );
 
-      const newSubtotal = (Number(activeExistingOrder.subtotal) || 0) + addSubtotal;
-      const newTax = (Number(activeExistingOrder.tax_amount) || 0) + addTax;
-      const newCgst = newTax / 2;
-      const newSgst = newTax / 2;
-      const newTotal = (Number(activeExistingOrder.total_amount) || 0) + addTotal;
-
-      const updatedNotes = notes
-        ? activeExistingOrder.notes
-          ? `${activeExistingOrder.notes} | Add-on: ${notes}`
-          : `Add-on: ${notes}`
-        : activeExistingOrder.notes;
-
-      // Update parent order totals and set status to 'pending' to alert cashier for new items approval
-      await supabaseAdmin
-        .from('orders')
-        .update({
-          subtotal: newSubtotal,
-          tax_amount: newTax,
-          cgst_amount: newCgst,
-          sgst_amount: newSgst,
-          total_amount: newTotal,
-          notes: updatedNotes,
-          order_status: 'pending',
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', activeExistingOrder.id);
-
-      // Insert new line items linked to existing order
-      if (items && items.length > 0) {
-        const lineItems = [];
-        for (const i of items) {
-          let validItemId = toValidUuidOrNull(i.menu_item_id);
-          if (!validItemId) {
-            const { data: found } = await supabaseAdmin
-              .from('menu_items')
-              .select('id')
-              .ilike('name', i.item_name)
-              .limit(1)
-              .maybeSingle();
-            if (found?.id) validItemId = found.id;
-          }
-
-          if (validItemId) {
-            lineItems.push({
-              order_id: activeExistingOrder.id,
-              menu_item_id: validItemId,
-              variant_id: toValidUuidOrNull(i.variant_id),
-              item_name: i.item_name,
-              variant_name: i.variant_name || null,
-              unit_price: Number(i.unit_price) || 0,
-              quantity: Number(i.quantity) || 1,
-              subtotal: Number(i.subtotal) || 0,
-              special_instructions: i.special_instructions ? `[Add-on] ${i.special_instructions}` : '[Add-on]',
-              item_status: 'pending',
-            });
+        if (items && Array.isArray(items)) {
+          for (const i of items) {
+            await query(
+              `
+              INSERT INTO order_items (
+                order_id, menu_item_id, item_name, unit_price, quantity, subtotal, special_instructions, item_status
+              ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'pending');
+            `,
+              [
+                active.id,
+                toValidUuidOrNull(i.menu_item_id),
+                i.item_name,
+                Number(i.unit_price) || 0,
+                Number(i.quantity) || 1,
+                Number(i.subtotal) || 0,
+                i.special_instructions ? `[Add-on] ${i.special_instructions}` : '[Add-on]',
+              ]
+            );
           }
         }
 
-        if (lineItems.length > 0) {
-          await supabaseAdmin.from('order_items').insert(lineItems);
-        }
+        const fullRes = await query(
+          `
+          SELECT 
+            o.*,
+            COALESCE((SELECT json_agg(oi.*) FROM order_items oi WHERE oi.order_id = o.id), '[]'::json) as items,
+            (SELECT row_to_json(t.*) FROM cafe_tables t WHERE t.id = o.table_id) as table,
+            (SELECT row_to_json(c.*) FROM customers c WHERE c.id = o.customer_id) as customer
+          FROM orders o WHERE o.id = $1;
+        `,
+          [active.id]
+        );
+
+        return NextResponse.json({ order: fullRes.rows[0], is_addon: true });
       }
-
-      // Return fully hydrated updated order
-      const { data: fullOrder } = await supabaseAdmin
-        .from('orders')
-        .select('*, items:order_items(*), table:cafe_tables!table_id(*), customer:customers(*)')
-        .eq('id', activeExistingOrder.id)
-        .single();
-
-      return NextResponse.json({ order: fullOrder || activeExistingOrder, is_addon: true });
     }
 
-    // 1. Insert order for new table / fresh order
-    const { data: orderData, error: orderErr } = await supabaseAdmin
-      .from('orders')
-      .insert([
-        {
-          order_number: finalOrderNumber,
-          kot_number: kot_number || `KOT-${Date.now().toString().slice(-3)}`,
-          order_type: order_type || 'dine_in',
-          table_id: toValidUuidOrNull(table_id),
-          customer_id: validCustomerId,
-          staff_id: toValidUuidOrNull(staff_id),
-          order_status: order_status || 'preparing',
-          payment_status: payment_status || 'unpaid',
-          subtotal: Number(subtotal) || 0,
-          discount_amount: Number(discount_amount) || 0,
-          tax_amount: Number(tax_amount) || 0,
-          cgst_amount: Number(cgst_amount) || 0,
-          sgst_amount: Number(sgst_amount) || 0,
-          round_off: Number(round_off) || 0,
-          total_amount: Number(total_amount) || 0,
-          notes: notes || null,
-        },
-      ])
-      .select()
-      .single();
+    // New Order
+    const orderRes = await query(
+      `
+      INSERT INTO orders (
+        order_number,
+        kot_number,
+        order_type,
+        table_id,
+        customer_id,
+        staff_id,
+        order_status,
+        payment_status,
+        subtotal,
+        discount_amount,
+        tax_amount,
+        cgst_amount,
+        sgst_amount,
+        round_off,
+        total_amount,
+        notes,
+        tenant_id
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17)
+      RETURNING *;
+    `,
+      [
+        finalOrderNumber,
+        kot_number || `KOT-${Date.now().toString().slice(-3)}`,
+        order_type || 'dine_in',
+        validTableId,
+        validCustomerId,
+        toValidUuidOrNull(staff_id),
+        order_status || 'preparing',
+        payment_status || 'unpaid',
+        Number(subtotal) || 0,
+        Number(discount_amount) || 0,
+        Number(tax_amount) || 0,
+        Number(cgst_amount) || 0,
+        Number(sgst_amount) || 0,
+        Number(round_off) || 0,
+        Number(total_amount) || 0,
+        notes || null,
+        resolvedTenantId,
+      ]
+    );
 
-    if (orderErr) {
-      return NextResponse.json({ error: orderErr.message }, { status: 400 });
-    }
+    const newOrder = orderRes.rows[0];
 
-    // 2. Insert line items if present
-    if (items && items.length > 0) {
-      const lineItems = [];
+    // Insert order items
+    if (items && Array.isArray(items)) {
       for (const i of items) {
-        let validItemId = toValidUuidOrNull(i.menu_item_id);
-        if (!validItemId) {
-          const { data: found } = await supabaseAdmin
-            .from('menu_items')
-            .select('id')
-            .ilike('name', i.item_name)
-            .limit(1)
-            .maybeSingle();
-          if (found?.id) {
-            validItemId = found.id;
-          } else {
-            // Auto-create menu item in Supabase so foreign key never fails
-            const { data: firstCat } = await supabaseAdmin
-              .from('categories')
-              .select('id')
-              .limit(1)
-              .maybeSingle();
-            let catId = firstCat?.id;
-            if (!catId) {
-              const { data: nc } = await supabaseAdmin
-                .from('categories')
-                .insert([{ name: 'General', slug: `general-${Date.now()}` }])
-                .select('id')
-                .single();
-              catId = nc?.id;
-            }
-            const { data: createdItem } = await supabaseAdmin
-              .from('menu_items')
-              .insert([
-                {
-                  name: i.item_name,
-                  category_id: catId,
-                  base_price: Number(i.unit_price) || 100,
-                  sku: `SKU-${Date.now().toString().slice(-4)}-${Math.random().toString(36).substring(2, 6)}`,
-                },
-              ])
-              .select('id')
-              .single();
-            if (createdItem?.id) validItemId = createdItem.id;
-          }
-        }
-
-        if (validItemId) {
-          lineItems.push({
-            order_id: orderData.id,
-            menu_item_id: validItemId,
-            variant_id: toValidUuidOrNull(i.variant_id),
-            item_name: i.item_name,
-            variant_name: i.variant_name || null,
-            unit_price: Number(i.unit_price) || 0,
-            quantity: Number(i.quantity) || 1,
-            subtotal: Number(i.subtotal) || 0,
-            special_instructions: i.special_instructions || null,
-            item_status: 'preparing',
-          });
-        }
-      }
-
-      if (lineItems.length > 0) {
-        await supabaseAdmin.from('order_items').insert(lineItems);
+        await query(
+          `
+          INSERT INTO order_items (
+            order_id, menu_item_id, item_name, unit_price, quantity, subtotal, special_instructions, item_status
+          ) VALUES ($1, $2, $3, $4, $5, $6, $7, 'preparing');
+        `,
+          [
+            newOrder.id,
+            toValidUuidOrNull(i.menu_item_id),
+            i.item_name,
+            Number(i.unit_price) || 0,
+            Number(i.quantity) || 1,
+            Number(i.subtotal) || 0,
+            i.special_instructions || null,
+          ]
+        );
       }
     }
 
-    // 3. If table attached, update table status to occupied
-    if (table_id) {
-      await supabaseAdmin
-        .from('cafe_tables')
-        .update({ status: 'occupied', current_order_id: orderData.id })
-        .eq('id', table_id);
+    // Mark table occupied
+    if (validTableId) {
+      await query(
+        `UPDATE cafe_tables SET status = 'occupied', current_order_id = $1 WHERE id = $2`,
+        [newOrder.id, validTableId]
+      );
     }
 
-    // 4. Return full hydrated order
-    const { data: fullOrder } = await supabaseAdmin
-      .from('orders')
-      .select('*, items:order_items(*), table:cafe_tables!table_id(*), customer:customers(*)')
-      .eq('id', orderData.id)
-      .single();
+    const fullOrderRes = await query(
+      `
+      SELECT 
+        o.*,
+        COALESCE((SELECT json_agg(oi.*) FROM order_items oi WHERE oi.order_id = o.id), '[]'::json) as items,
+        (SELECT row_to_json(t.*) FROM cafe_tables t WHERE t.id = o.table_id) as table,
+        (SELECT row_to_json(c.*) FROM customers c WHERE c.id = o.customer_id) as customer
+      FROM orders o WHERE o.id = $1;
+    `,
+      [newOrder.id]
+    );
 
-    return NextResponse.json({ order: fullOrder || orderData });
+    return NextResponse.json({ order: fullOrderRes.rows[0] });
   } catch (err: any) {
+    console.error('POST /api/orders error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -311,71 +267,51 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    const { id, order_number, order_status, payment_status, notes, customer_phone, customer_name } = body;
+    const { id, order_number, order_status, payment_status, notes } = body;
+    const validId = toValidUuidOrNull(id);
 
-    const updates: any = { updated_at: new Date().toISOString() };
-    if (order_status) updates.order_status = order_status;
-    if (payment_status) updates.payment_status = payment_status;
-    if (notes) updates.notes = notes;
-
-    // If customer phone is provided in PATCH, upsert customer and attach to order
-    if (customer_phone) {
-      const cleanPhone = customer_phone.replace(/\D/g, '');
-      if (cleanPhone.length >= 10) {
-        const { data: custRecord } = await supabaseAdmin
-          .from('customers')
-          .upsert(
-            [
-              {
-                phone: cleanPhone,
-                name: customer_name || 'Valued Guest',
-                updated_at: new Date().toISOString(),
-              },
-            ],
-            { onConflict: 'phone' }
-          )
-          .select()
-          .single();
-        if (custRecord?.id) {
-          updates.customer_id = custRecord.id;
-        }
+    let whereClause = 'id = $1';
+    let param = validId;
+    if (!validId) {
+      if (order_number) {
+        whereClause = 'order_number = $1';
+        param = order_number;
+      } else {
+        return NextResponse.json({ error: 'Valid order ID or order_number required' }, { status: 400 });
       }
     }
 
-    // Determine query filter: by UUID id, or by order_number
-    const validUuid = toValidUuidOrNull(id);
-    let query = supabaseAdmin.from('orders').update(updates);
+    const res = await query(
+      `
+      UPDATE orders
+      SET
+        order_status = COALESCE($2, order_status),
+        payment_status = COALESCE($3, payment_status),
+        notes = COALESCE($4, notes),
+        updated_at = now()
+      WHERE ${whereClause}
+      RETURNING *;
+    `,
+      [param, order_status, payment_status, notes]
+    );
 
-    if (validUuid) {
-      query = query.eq('id', validUuid);
-    } else if (order_number) {
-      query = query.eq('order_number', order_number);
-    } else if (typeof id === 'string' && id.startsWith('INV-')) {
-      query = query.eq('order_number', id);
-    } else {
-      // Fallback: check if id is in format 'ord-...' and search if any order matches
-      return NextResponse.json({ error: 'Valid UUID or order_number is required to update order' }, { status: 400 });
+    if (res.rows.length === 0) {
+      return NextResponse.json({ error: 'Order not found' }, { status: 404 });
     }
 
-    const { data, error } = await query
-      .select('*, items:order_items(*), table:cafe_tables!table_id(*), customer:customers(*)')
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+    const updated = res.rows[0];
 
     // If completed or cancelled, free the table
-    if ((order_status === 'completed' || order_status === 'cancelled') && data?.table_id) {
-      await supabaseAdmin
-        .from('cafe_tables')
-        .update({ status: 'available', current_order_id: null })
-        .eq('id', data.table_id);
+    if ((order_status === 'completed' || order_status === 'cancelled') && updated.table_id) {
+      await query(
+        `UPDATE cafe_tables SET status = 'available', current_order_id = NULL WHERE id = $1`,
+        [updated.table_id]
+      );
     }
 
-    return NextResponse.json({ order: data });
+    return NextResponse.json({ order: updated });
   } catch (err: any) {
+    console.error('PATCH /api/orders error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
-

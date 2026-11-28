@@ -124,13 +124,13 @@ export const useCafeStore = create<CafeStoreState>()(
           ]);
 
           set((state) => ({
-            categories: catRes.categories && catRes.categories.length > 0 ? catRes.categories : state.categories,
-            tables: tabRes.tables && tabRes.tables.length > 0 ? tabRes.tables : state.tables,
-            menuItems: menuRes.menuItems && menuRes.menuItems.length > 0 ? menuRes.menuItems : state.menuItems,
-            orders: ordRes.orders && ordRes.orders.length > 0 ? ordRes.orders : state.orders,
-            expenses: expRes.expenses && expRes.expenses.length > 0 ? expRes.expenses : state.expenses,
-            customers: custRes.customers && custRes.customers.length > 0 ? custRes.customers : state.customers,
-            inventory: invRes.inventory && invRes.inventory.length > 0 ? invRes.inventory : state.inventory,
+            categories: Array.isArray(catRes.categories) ? catRes.categories : state.categories,
+            tables: Array.isArray(tabRes.tables) ? tabRes.tables : state.tables,
+            menuItems: Array.isArray(menuRes.menuItems) ? menuRes.menuItems : state.menuItems,
+            orders: Array.isArray(ordRes.orders) ? ordRes.orders : state.orders,
+            expenses: Array.isArray(expRes.expenses) ? expRes.expenses : state.expenses,
+            customers: Array.isArray(custRes.customers) ? custRes.customers : state.customers,
+            inventory: Array.isArray(invRes.inventory) ? invRes.inventory : state.inventory,
             settings: setRes.settings ? { ...INITIAL_CAFE_SETTINGS, ...setRes.settings } : state.settings,
             isSyncing: false,
           }));

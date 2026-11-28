@@ -3,12 +3,12 @@ import { createClient } from '@supabase/supabase-js';
 const supabaseUrl =
   process.env.NEXT_PUBLIC_SUPABASE_URL ||
   process.env.SUPABASE_URL ||
-  'https://placeholder-url.supabase.co';
+  'https://ljpyhufcvvxgkmszohpw.supabase.co';
 
 const serviceRoleKey =
   process.env.SUPABASE_SERVICE_ROLE_KEY ||
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  'placeholder-service-key';
+  'sb_publishable__LpnEeTSAkerb6TnLDoKng_Ep-iVun5';
 
 export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
   auth: {
@@ -16,4 +16,3 @@ export const supabaseAdmin = createClient(supabaseUrl, serviceRoleKey, {
     autoRefreshToken: false,
   },
 });
-

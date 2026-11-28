@@ -1,20 +1,25 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { query } from '@/lib/db';
+import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const { data, error } = await supabaseAdmin
-      .from('cafe_tables')
-      .select('*')
-      .order('sort_order', { ascending: true });
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    const { searchParams } = new URL(req.url);
+    const tenantId = await resolveTenantId(searchParams.get('tenant_id'));
+    if (!tenantId) {
+      return NextResponse.json({ tables: [] });
     }
-    return NextResponse.json({ tables: data || [] });
+
+    const res = await query(
+      `SELECT * FROM cafe_tables WHERE tenant_id = $1 ORDER BY sort_order ASC, table_number ASC`,
+      [tenantId]
+    );
+
+    return NextResponse.json({ tables: res.rows || [] });
   } catch (err: any) {
+    console.error('GET /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -22,27 +27,48 @@ export async function GET() {
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { table_number, section_name, capacity, status, sort_order } = body;
+    const { table_number, section_name, capacity, status, sort_order, tenant_id } = body;
+    const resolvedTenantId = await resolveTenantId(tenant_id);
 
-    const { data, error } = await supabaseAdmin
-      .from('cafe_tables')
-      .insert([
-        {
-          table_number,
-          section_name: section_name || 'Main Dining',
-          capacity: Number(capacity) || 4,
-          status: status || 'available',
-          sort_order: Number(sort_order) || 1,
-        },
-      ])
-      .select()
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!resolvedTenantId) {
+      return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
     }
-    return NextResponse.json({ table: data });
+
+    if (!table_number) {
+      return NextResponse.json({ error: 'Table number is required' }, { status: 400 });
+    }
+
+    const res = await query(
+      `
+      INSERT INTO cafe_tables (
+        table_number,
+        section_name,
+        capacity,
+        status,
+        sort_order,
+        tenant_id
+      ) VALUES ($1, $2, $3, $4, $5, $6)
+      ON CONFLICT (tenant_id, table_number) DO UPDATE SET
+        section_name = EXCLUDED.section_name,
+        capacity = EXCLUDED.capacity,
+        status = EXCLUDED.status,
+        sort_order = EXCLUDED.sort_order,
+        updated_at = now()
+      RETURNING *;
+    `,
+      [
+        String(table_number),
+        section_name || 'Main Dining',
+        Number(capacity) || 4,
+        status || 'available',
+        Number(sort_order) || 1,
+        resolvedTenantId,
+      ]
+    );
+
+    return NextResponse.json({ table: res.rows[0] });
   } catch (err: any) {
+    console.error('POST /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -51,23 +77,28 @@ export async function PATCH(req: Request) {
   try {
     const body = await req.json();
     const { id, status, current_order_id } = body;
+    const validId = toValidUuidOrNull(id);
 
-    const { data, error } = await supabaseAdmin
-      .from('cafe_tables')
-      .update({
-        status,
-        current_order_id: current_order_id || null,
-        updated_at: new Date().toISOString(),
-      })
-      .eq('id', id)
-      .select()
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!validId) {
+      return NextResponse.json({ error: 'Valid table UUID required' }, { status: 400 });
     }
-    return NextResponse.json({ table: data });
+
+    const res = await query(
+      `
+      UPDATE cafe_tables
+      SET
+        status = COALESCE($1, status),
+        current_order_id = $2,
+        updated_at = now()
+      WHERE id = $3
+      RETURNING *;
+    `,
+      [status, toValidUuidOrNull(current_order_id), validId]
+    );
+
+    return NextResponse.json({ table: res.rows[0] });
   } catch (err: any) {
+    console.error('PATCH /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -76,15 +107,16 @@ export async function DELETE(req: Request) {
   try {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
-    if (!id) return NextResponse.json({ error: 'Missing table ID' }, { status: 400 });
+    const validId = toValidUuidOrNull(id);
 
-    const { error } = await supabaseAdmin.from('cafe_tables').delete().eq('id', id);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!validId) {
+      return NextResponse.json({ error: 'Missing or invalid table ID' }, { status: 400 });
     }
+
+    await query(`DELETE FROM cafe_tables WHERE id = $1`, [validId]);
     return NextResponse.json({ success: true });
   } catch (err: any) {
+    console.error('DELETE /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
-

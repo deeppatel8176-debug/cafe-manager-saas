@@ -1,26 +1,34 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { query } from '@/lib/db';
+import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
-function toValidUuidOrNull(val: any) {
-  if (!val || typeof val !== 'string') return null;
-  const uuidRegex = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-  return uuidRegex.test(val) ? val : null;
-}
-
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const { data, error } = await supabaseAdmin
-      .from('menu_items')
-      .select('*, variants:menu_item_variants(*), category:categories(*)')
-      .order('created_at', { ascending: false });
+    const { searchParams } = new URL(req.url);
+    const tenantId = await resolveTenantId(searchParams.get('tenant_id'));
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!tenantId) {
+      return NextResponse.json({ menuItems: [], menu_items: [] });
     }
-    return NextResponse.json({ menuItems: data || [], menu_items: data || [] });
+
+    const res = await query(
+      `
+      SELECT 
+        m.*,
+        row_to_json(c.*) as category
+      FROM menu_items m
+      LEFT JOIN categories c ON m.category_id = c.id
+      WHERE m.tenant_id = $1
+      ORDER BY m.created_at DESC
+    `,
+      [tenantId]
+    );
+
+    return NextResponse.json({ menuItems: res.rows || [], menu_items: res.rows || [] });
   } catch (err: any) {
+    console.error('GET /api/menu error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -39,74 +47,81 @@ export async function POST(req: Request) {
       prep_time_minutes,
       gst_rate,
       is_available,
+      tenant_id,
     } = body;
+
+    const resolvedTenantId = await resolveTenantId(tenant_id);
+    if (!resolvedTenantId) {
+      return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
+    }
 
     if (!name) {
       return NextResponse.json({ error: 'Item name is required' }, { status: 400 });
     }
 
-    // 1. Resolve valid category_id UUID
+    // Resolve or create default category for tenant
     let validCatId = toValidUuidOrNull(category_id);
     if (!validCatId) {
-      // Look up first existing category in Supabase
-      const { data: firstCat } = await supabaseAdmin
-        .from('categories')
-        .select('id')
-        .limit(1)
-        .maybeSingle();
-
-      if (firstCat?.id) {
-        validCatId = firstCat.id;
+      const catRes = await query(
+        `SELECT id FROM categories WHERE tenant_id = $1 LIMIT 1`,
+        [resolvedTenantId]
+      );
+      if (catRes.rows.length > 0) {
+        validCatId = catRes.rows[0].id;
       } else {
-        // Create a default category in Supabase
-        const { data: newCat } = await supabaseAdmin
-          .from('categories')
-          .insert([
-            {
-              name: 'General Menu',
-              slug: `general-${Date.now()}`,
-              description: 'Standard cafe menu items',
-              display_order: 1,
-            },
-          ])
-          .select('id')
-          .single();
-        if (newCat?.id) validCatId = newCat.id;
+        const newCat = await query(
+          `
+          INSERT INTO categories (name, slug, description, display_order, tenant_id)
+          VALUES ('General Menu', $1, 'Standard items', 1, $2)
+          RETURNING id;
+        `,
+          [`general-${Date.now()}`, resolvedTenantId]
+        );
+        validCatId = newCat.rows[0].id;
       }
     }
 
-    if (!validCatId) {
-      return NextResponse.json({ error: 'Could not resolve a valid category for menu item' }, { status: 400 });
-    }
-
-    // 2. Ensure unique SKU
     const uniqueSku = sku ? `${sku}-${Date.now().toString().slice(-4)}` : `SKU-${Date.now().toString().slice(-6)}`;
 
-    // 3. Insert menu item
-    const { data, error } = await supabaseAdmin
-      .from('menu_items')
-      .insert([
-        {
-          name: name.trim(),
-          category_id: validCatId,
-          base_price: Number(base_price) || 0,
-          sku: uniqueSku,
-          description: description || null,
-          is_veg: is_veg !== undefined ? is_veg : true,
-          is_beverage: is_beverage !== undefined ? is_beverage : false,
-          prep_time_minutes: Number(prep_time_minutes) || 10,
-          gst_rate: Number(gst_rate) || 5,
-          is_available: is_available !== undefined ? is_available : true,
-        },
-      ])
-      .select('*, category:categories(*)')
-      .single();
+    const res = await query(
+      `
+      INSERT INTO menu_items (
+        name,
+        category_id,
+        base_price,
+        sku,
+        description,
+        is_veg,
+        is_beverage,
+        prep_time_minutes,
+        gst_rate,
+        is_available,
+        tenant_id
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+      ON CONFLICT (tenant_id, sku) DO UPDATE SET
+        name = EXCLUDED.name,
+        base_price = EXCLUDED.base_price,
+        updated_at = now()
+      RETURNING *;
+    `,
+      [
+        name.trim(),
+        validCatId,
+        Number(base_price) || 0,
+        uniqueSku,
+        description || null,
+        is_veg !== undefined ? is_veg : true,
+        is_beverage !== undefined ? is_beverage : false,
+        Number(prep_time_minutes) || 10,
+        Number(gst_rate) || 5,
+        is_available !== undefined ? is_available : true,
+        resolvedTenantId,
+      ]
+    );
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    return NextResponse.json({ menuItem: data });
+    return NextResponse.json({ menuItem: res.rows[0] });
   } catch (err: any) {
+    console.error('POST /api/menu error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -114,36 +129,45 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    const { id, is_available, base_price, name, description, category_id, sku, is_veg, is_beverage, prep_time_minutes } = body;
-
+    const { id, is_available, base_price, name, description, category_id, is_veg, is_beverage, prep_time_minutes } = body;
     const validId = toValidUuidOrNull(id);
+
     if (!validId) {
       return NextResponse.json({ error: 'Valid UUID required for update' }, { status: 400 });
     }
 
-    const updates: any = { updated_at: new Date().toISOString() };
-    if (is_available !== undefined) updates.is_available = is_available;
-    if (base_price !== undefined) updates.base_price = Number(base_price);
-    if (name) updates.name = name;
-    if (description !== undefined) updates.description = description;
-    if (category_id) updates.category_id = category_id;
-    if (sku) updates.sku = sku;
-    if (is_veg !== undefined) updates.is_veg = is_veg;
-    if (is_beverage !== undefined) updates.is_beverage = is_beverage;
-    if (prep_time_minutes !== undefined) updates.prep_time_minutes = Number(prep_time_minutes);
+    const res = await query(
+      `
+      UPDATE menu_items
+      SET
+        is_available = COALESCE($1, is_available),
+        base_price = COALESCE($2, base_price),
+        name = COALESCE($3, name),
+        description = COALESCE($4, description),
+        category_id = COALESCE($5, category_id),
+        is_veg = COALESCE($6, is_veg),
+        is_beverage = COALESCE($7, is_beverage),
+        prep_time_minutes = COALESCE($8, prep_time_minutes),
+        updated_at = now()
+      WHERE id = $9
+      RETURNING *;
+    `,
+      [
+        is_available,
+        base_price !== undefined ? Number(base_price) : null,
+        name,
+        description,
+        toValidUuidOrNull(category_id),
+        is_veg,
+        is_beverage,
+        prep_time_minutes !== undefined ? Number(prep_time_minutes) : null,
+        validId,
+      ]
+    );
 
-    const { data, error } = await supabaseAdmin
-      .from('menu_items')
-      .update(updates)
-      .eq('id', validId)
-      .select('*, category:categories(*)')
-      .single();
-
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
-    return NextResponse.json({ menuItem: data });
+    return NextResponse.json({ menuItem: res.rows[0] });
   } catch (err: any) {
+    console.error('PATCH /api/menu error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -153,14 +177,13 @@ export async function DELETE(req: Request) {
     const { searchParams } = new URL(req.url);
     const id = searchParams.get('id');
     const validId = toValidUuidOrNull(id);
+
     if (!validId) return NextResponse.json({ error: 'Valid UUID required' }, { status: 400 });
 
-    const { error } = await supabaseAdmin.from('menu_items').delete().eq('id', validId);
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
-    }
+    await query(`DELETE FROM menu_items WHERE id = $1`, [validId]);
     return NextResponse.json({ success: true });
   } catch (err: any) {
+    console.error('DELETE /api/menu error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }

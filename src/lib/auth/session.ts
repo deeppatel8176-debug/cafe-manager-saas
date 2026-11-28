@@ -85,4 +85,27 @@ export async function deleteSession() {
   cookieStore.delete(COOKIE_NAME);
 }
 
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+export function toValidUuidOrNull(val: unknown): string | null {
+  if (!val || typeof val !== 'string') return null;
+  return UUID_REGEX.test(val) ? val : null;
+}
+
+/**
+ * Resolve tenant_id from the current authenticated session, or an explicit valid UUID,
+ * falling back to the most recent active tenant for unauthenticated public QR requests.
+ */
+export async function resolveTenantId(explicitTenantId?: unknown): Promise<string | null> {
+  const session = await getSession();
+  if (session?.tenant_id) return session.tenant_id;
+
+  const validExplicit = toValidUuidOrNull(explicitTenantId);
+  if (validExplicit) return validExplicit;
+
+  const { query } = await import('@/lib/db');
+  const res = await query(`SELECT id FROM tenants WHERE is_active = true ORDER BY created_at DESC LIMIT 1`);
+  return res.rows[0]?.id || null;
+}
+
 export { COOKIE_NAME, verify as verifySessionToken };
