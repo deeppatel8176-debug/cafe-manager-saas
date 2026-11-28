@@ -30,7 +30,28 @@ export async function GET(req: Request) {
       [tenantId]
     );
 
-    return NextResponse.json({ orders: res.rows || [] });
+    // Ensure numeric fields are numbers in JSON
+    const parsedOrders = (res.rows || []).map((ord: any) => {
+      const subtotal = Number(ord.subtotal) || 0;
+      let total_amount = Number(ord.total_amount) || 0;
+      const items = ord.items || [];
+      if (total_amount === 0 && items.length > 0) {
+        total_amount = items.reduce((sum: number, it: any) => sum + (Number(it.subtotal) || (Number(it.unit_price) * Number(it.quantity)) || 0), 0);
+      } else if (total_amount === 0 && subtotal > 0) {
+        total_amount = subtotal;
+      }
+      return {
+        ...ord,
+        subtotal: subtotal || total_amount,
+        tax_amount: Number(ord.tax_amount) || 0,
+        cgst_amount: Number(ord.cgst_amount) || 0,
+        sgst_amount: Number(ord.sgst_amount) || 0,
+        round_off: Number(ord.round_off) || 0,
+        total_amount,
+      };
+    });
+
+    return NextResponse.json({ orders: parsedOrders });
   } catch (err: any) {
     console.error('GET /api/orders error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
@@ -95,6 +116,21 @@ export async function POST(req: Request) {
       finalOrderNumber = `INV-${Date.now().toString().slice(-6)}`;
     }
 
+    // Calculate robust financial numbers
+    let calcSubtotal = Number(subtotal) || Number(body.subTotal) || 0;
+    if (calcSubtotal === 0 && items && Array.isArray(items)) {
+      calcSubtotal = items.reduce(
+        (sum: number, it: any) => sum + (Number(it.subtotal) || (Number(it.unit_price) * Number(it.quantity)) || 0),
+        0
+      );
+    }
+
+    let calcTax = Number(tax_amount) || Number(body.taxAmount) || 0;
+    let calcTotal = Number(total_amount) || Number(body.totalAmount) || 0;
+    if (calcTotal === 0) {
+      calcTotal = calcSubtotal + calcTax;
+    }
+
     // Check if unpaid active order already on table
     const validTableId = toValidUuidOrNull(table_id);
     if (validTableId) {
@@ -111,9 +147,6 @@ export async function POST(req: Request) {
 
       if (activeRes.rows.length > 0) {
         const active = activeRes.rows[0];
-        const addSubtotal = Number(subtotal) || 0;
-        const addTax = Number(tax_amount) || 0;
-        const addTotal = Number(total_amount) || 0;
 
         await query(
           `
@@ -128,7 +161,7 @@ export async function POST(req: Request) {
             updated_at = now()
           WHERE id = $4;
         `,
-          [addSubtotal, addTax, addTotal, active.id]
+          [calcSubtotal, calcTax, calcTotal, active.id]
         );
 
         if (items && Array.isArray(items)) {
@@ -145,7 +178,7 @@ export async function POST(req: Request) {
                 i.item_name,
                 Number(i.unit_price) || 0,
                 Number(i.quantity) || 1,
-                Number(i.subtotal) || 0,
+                Number(i.subtotal) || (Number(i.unit_price) * Number(i.quantity)) || 0,
                 i.special_instructions ? `[Add-on] ${i.special_instructions}` : '[Add-on]',
               ]
             );
@@ -201,13 +234,13 @@ export async function POST(req: Request) {
         toValidUuidOrNull(staff_id),
         order_status || 'preparing',
         payment_status || 'unpaid',
-        Number(subtotal) || 0,
+        calcSubtotal,
         Number(discount_amount) || 0,
-        Number(tax_amount) || 0,
-        Number(cgst_amount) || 0,
-        Number(sgst_amount) || 0,
+        calcTax,
+        Number(cgst_amount) || calcTax / 2,
+        Number(sgst_amount) || calcTax / 2,
         Number(round_off) || 0,
-        Number(total_amount) || 0,
+        calcTotal,
         notes || null,
         resolvedTenantId,
       ]
@@ -230,7 +263,7 @@ export async function POST(req: Request) {
             i.item_name,
             Number(i.unit_price) || 0,
             Number(i.quantity) || 1,
-            Number(i.subtotal) || 0,
+            Number(i.subtotal) || (Number(i.unit_price) * Number(i.quantity)) || 0,
             i.special_instructions || null,
           ]
         );
@@ -267,7 +300,18 @@ export async function POST(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    const { id, order_number, order_status, payment_status, notes } = body;
+    const {
+      id,
+      order_number,
+      order_status,
+      payment_status,
+      notes,
+      subtotal,
+      tax_amount,
+      cgst_amount,
+      sgst_amount,
+      total_amount,
+    } = body;
     const validId = toValidUuidOrNull(id);
 
     let whereClause = 'id = $1';
@@ -288,11 +332,26 @@ export async function PATCH(req: Request) {
         order_status = COALESCE($2, order_status),
         payment_status = COALESCE($3, payment_status),
         notes = COALESCE($4, notes),
+        subtotal = COALESCE($5, subtotal),
+        tax_amount = COALESCE($6, tax_amount),
+        cgst_amount = COALESCE($7, cgst_amount),
+        sgst_amount = COALESCE($8, sgst_amount),
+        total_amount = COALESCE($9, total_amount),
         updated_at = now()
       WHERE ${whereClause}
       RETURNING *;
     `,
-      [param, order_status, payment_status, notes]
+      [
+        param,
+        order_status,
+        payment_status,
+        notes,
+        subtotal !== undefined ? Number(subtotal) : null,
+        tax_amount !== undefined ? Number(tax_amount) : null,
+        cgst_amount !== undefined ? Number(cgst_amount) : null,
+        sgst_amount !== undefined ? Number(sgst_amount) : null,
+        total_amount !== undefined ? Number(total_amount) : null,
+      ]
     );
 
     if (res.rows.length === 0) {

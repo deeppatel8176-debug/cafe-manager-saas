@@ -428,7 +428,15 @@ export function PosTableView({
 
                           {/* Running Amount */}
                           <div className="text-[11px] font-black font-mono text-amber-900 leading-none">
-                            {formatCurrency(activeOrder.total_amount)}
+                            {formatCurrency(
+                              Number(activeOrder.total_amount) ||
+                                Number(activeOrder.subtotal) ||
+                                (activeOrder.items?.reduce(
+                                  (s, it) => s + (Number(it.subtotal) || (Number(it.unit_price) * Number(it.quantity)) || 0),
+                                  0
+                                )) ||
+                                0
+                            )}
                           </div>
 
                           {/* Bottom Action Buttons (Print & View) */}

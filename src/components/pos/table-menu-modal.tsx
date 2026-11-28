@@ -186,7 +186,19 @@ export function TableMenuModal({
   const newItemsTax = Math.round(newItemsSubtotal * (gstRate / 100) * 100) / 100;
   const newItemsTotal = newItemsSubtotal + newItemsTax;
 
-  const previousTotal = existingOrder ? existingOrder.total_amount : 0;
+  const previousTotal = useMemo(() => {
+    if (!existingOrder) return 0;
+    const directTotal = Number(existingOrder.total_amount) || 0;
+    if (directTotal > 0) return directTotal;
+    if (existingOrder.items && existingOrder.items.length > 0) {
+      return existingOrder.items.reduce(
+        (sum, it) => sum + (Number(it.subtotal) || (Number(it.unit_price) * Number(it.quantity)) || 0),
+        0
+      );
+    }
+    return Number(existingOrder.subtotal) || 0;
+  }, [existingOrder]);
+
   const combinedTotal = previousTotal + newItemsTotal;
 
   // Handle Send KOT button - Opens small confirmation modal instead of heavy KOT preview
@@ -268,7 +280,7 @@ export function TableMenuModal({
                 {existingOrder && (
                   <span className="text-[11px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
                     <Clock className="w-3 h-3" />
-                    Running KOT ({formatCurrency(existingOrder.total_amount)})
+                    Running KOT ({formatCurrency(previousTotal)})
                   </span>
                 )}
               </div>
@@ -519,7 +531,7 @@ export function TableMenuModal({
                       Already Placed Items ({existingOrder.items.length}):
                     </span>
                     <span className="font-mono text-amber-900 font-bold">
-                      {formatCurrency(existingOrder.total_amount)}
+                      {formatCurrency(previousTotal)}
                     </span>
                   </div>
 
