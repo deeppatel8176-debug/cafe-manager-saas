@@ -19,7 +19,9 @@ import {
   Bell,
   ArrowRightLeft,
   X,
+  LogOut,
 } from 'lucide-react';
+import { logoutAction } from '@/app/(auth)/actions';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useCafeStore } from '@/lib/store/cafe-store';
@@ -32,12 +34,17 @@ export function Sidebar() {
   const { settings, orders, inventory, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
-  // Hide staff sidebar on customer-facing pages (QR menu, invoices)
+  // Hide staff sidebar on customer-facing pages and SaaS auth/admin pages
   if (
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||
-    pathname?.startsWith('/m/')
+    pathname?.startsWith('/m/') ||
+    pathname?.startsWith('/admin') ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
   ) {
     return null;
   }
@@ -123,6 +130,13 @@ export function Sidebar() {
       href: '/settings',
       icon: Settings,
       roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Super Admin',
+      href: '/admin',
+      icon: ShieldCheck,
+      roles: ['super_admin'],
+      highlight: false,
     },
   ];
 
@@ -281,12 +295,23 @@ export function Sidebar() {
         })}
       </nav>
 
-      {/* Footer Info */}
-      <div className="p-3 border-t border-amber-100/60 text-[11px] text-zinc-500 flex items-center justify-between bg-zinc-50/50">
-        <span className="font-mono text-[10px] text-zinc-400">Petpooja Engine v1.0</span>
-        <span className="flex items-center gap-1 text-emerald-600 font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online
-        </span>
+      {/* Footer Info & Sign Out */}
+      <div className="p-3 border-t border-amber-100/60 text-[11px] text-zinc-500 flex flex-col gap-2 bg-zinc-50/50">
+        <div className="flex items-center justify-between">
+          <span className="font-mono text-[10px] text-zinc-400">Petpooja Engine v1.0</span>
+          <span className="flex items-center gap-1 text-emerald-600 font-medium">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online
+          </span>
+        </div>
+        <form action={logoutAction}>
+          <button
+            type="submit"
+            className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors"
+          >
+            <LogOut className="w-3.5 h-3.5" />
+            <span>Sign Out</span>
+          </button>
+        </form>
       </div>
     </aside>
   </>

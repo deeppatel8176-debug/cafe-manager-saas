@@ -13,12 +13,17 @@ export function BottomNav() {
   const { orders } = useCafeStore();
   const { toggleMobileSidebar } = useUiStore();
 
-  // Hide on customer pages
+  // Hide on customer pages and SaaS auth/admin pages
   if (
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||
-    pathname?.startsWith('/m/')
+    pathname?.startsWith('/m/') ||
+    pathname?.startsWith('/admin') ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
   ) {
     return null;
   }

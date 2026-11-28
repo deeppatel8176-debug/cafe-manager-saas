@@ -71,12 +71,17 @@ export function Header() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  // Hide staff header on customer-facing pages (QR menu, invoices)
+  // Hide staff header on customer-facing pages and SaaS auth/admin pages
   if (
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||
-    pathname?.startsWith('/m/')
+    pathname?.startsWith('/m/') ||
+    pathname?.startsWith('/admin') ||
+    pathname === '/login' ||
+    pathname === '/register' ||
+    pathname === '/forgot-password' ||
+    pathname === '/reset-password'
   ) {
     return null;
   }
