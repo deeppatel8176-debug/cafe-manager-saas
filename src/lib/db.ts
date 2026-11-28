@@ -1,19 +1,25 @@
 import { Pool } from 'pg';
 import dns from 'dns';
 
-// Ensure Node.js preserves DNS record order (critical for IPv6-only Supabase direct DB hosts)
+// Prefer IPv4 first on serverless/Vercel environments where IPv6 is unavailable
 try {
-  dns.setDefaultResultOrder('verbatim');
+  dns.setDefaultResultOrder('ipv4first');
 } catch {
   // Ignore if unsupported in current runtime
 }
 
-const connectionString =
-  process.env.DATABASE_URL ||
-  'postgresql://postgres:Saas_DB_123@db.ljpyhufcvvxgkmszohpw.supabase.co:5432/postgres';
+const POOLER_URL =
+  'postgresql://postgres.ljpyhufcvvxgkmszohpw:Saas_DB_123@aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres';
+
+let rawConnectionString = process.env.DATABASE_URL || POOLER_URL;
+
+// Auto-upgrade IPv6-only Supabase direct host to IPv4-compatible Supavisor pooler (fixes ENOTFOUND on Vercel)
+if (rawConnectionString.includes('db.ljpyhufcvvxgkmszohpw.supabase.co')) {
+  rawConnectionString = POOLER_URL;
+}
 
 const poolConfig = {
-  connectionString,
+  connectionString: rawConnectionString,
   ssl: { rejectUnauthorized: false },
   max: 10,
   connectionTimeoutMillis: 10000,
