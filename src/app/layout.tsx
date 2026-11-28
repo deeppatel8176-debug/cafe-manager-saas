@@ -10,10 +10,10 @@ export const metadata: Metadata = {
   description: 'Enterprise Indian Cafe Management, GST Invoicing, KDS & Point of Sale System',
   icons: {
     icon: [
-      { url: '/favicon.ico' },
+      { url: '/icon.png', type: 'image/png' },
       { url: '/logo.png', type: 'image/png' },
     ],
-    shortcut: '/favicon.ico',
+    shortcut: '/icon.png',
     apple: '/logo.png',
   },
 };
