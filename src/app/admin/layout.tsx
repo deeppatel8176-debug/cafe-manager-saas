@@ -10,7 +10,7 @@ import {
   Coffee,
   ExternalLink,
 } from 'lucide-react';
-import { logoutAction } from '@/app/(auth)/actions';
+import { adminLogoutAction } from '@/app/(auth)/actions';
 
 export default function SuperAdminLayout({
   children,
@@ -71,7 +71,7 @@ export default function SuperAdminLayout({
             <p className="text-[11px] text-slate-400 truncate">admin@cafemanager.io</p>
           </div>
 
-          <form action={logoutAction}>
+          <form action={adminLogoutAction}>
             <button
               type="submit"
               className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg bg-red-950/40 text-red-400 hover:bg-red-900/60 hover:text-red-200 text-xs font-semibold transition-colors border border-red-800/40"

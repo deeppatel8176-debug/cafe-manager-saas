@@ -185,6 +185,65 @@ export async function logoutAction() {
   redirect('/login');
 }
 
+// ─── ADMIN LOGOUT (redirects to /admin/login) ─────────────────────────────────
+export async function adminLogoutAction() {
+  await deleteSession();
+  revalidatePath('/', 'layout');
+  redirect('/admin/login');
+}
+
+// ─── ADMIN LOGIN (platform admin only) ────────────────────────────────────────
+export async function adminLoginAction(formData: FormData) {
+  const identifier = (formData.get('email') as string || '').trim().toLowerCase();
+  const password = formData.get('password') as string;
+
+  if (!identifier || !password) {
+    return { error: 'Please enter your email and password.' };
+  }
+
+  try {
+    const res = await query(
+      `
+      SELECT id, full_name, email, role, is_active, tenant_id, is_platform_admin,
+             (password_hash IS NOT NULL AND password_hash = crypt($2, password_hash)) AS is_match
+      FROM profiles
+      WHERE (lower(email) = lower($1) OR lower(COALESCE(username, '')) = lower($1))
+        AND is_platform_admin = true
+      LIMIT 1;
+    `,
+      [identifier, password]
+    );
+
+    if (res.rows.length === 0) {
+      return { error: 'No platform admin account found with this email.' };
+    }
+
+    const user = res.rows[0];
+
+    if (!user.is_active) {
+      return { error: 'This admin account has been deactivated.' };
+    }
+
+    if (!user.is_match) {
+      return { error: 'Invalid password. Please try again.' };
+    }
+
+    await createSession({
+      id: user.id,
+      email: user.email,
+      role: user.role,
+      tenant_id: user.tenant_id,
+      full_name: user.full_name,
+    });
+  } catch (err: any) {
+    console.error('Admin login error:', err);
+    return { error: 'Login failed: ' + (err.message || 'Server error') };
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/admin');
+}
+
 // ─── FORGOT PASSWORD ──────────────────────────────────────────────────────────
 export async function forgotPasswordAction(formData: FormData) {
   const identifier = (formData.get('email') as string || '').trim().toLowerCase();

@@ -15,7 +15,6 @@ import {
   BarChart3,
   Settings,
   Users,
-  ShieldCheck,
   Bell,
   ArrowRightLeft,
   X,
@@ -130,13 +129,6 @@ export function Sidebar() {
       href: '/settings',
       icon: Settings,
       roles: ['super_admin', 'manager'],
-    },
-    {
-      title: 'Super Admin',
-      href: '/admin',
-      icon: ShieldCheck,
-      roles: ['super_admin'],
-      highlight: false,
     },
   ];
 
