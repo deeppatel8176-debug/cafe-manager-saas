@@ -1,21 +1,32 @@
 import { NextResponse } from 'next/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getSession } from '@/lib/auth/session';
+import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
 export async function GET() {
   try {
-    const { data, error } = await supabaseAdmin
-      .from('cafe_settings')
-      .select('*')
-      .limit(1)
-      .maybeSingle();
+    const session = await getSession();
+    let tenantId = session?.tenant_id;
 
-    if (error) {
-      return NextResponse.json({ error: error.message }, { status: 400 });
+    if (!tenantId) {
+      // Fallback to first active tenant
+      const t = await query(`SELECT id FROM tenants ORDER BY created_at DESC LIMIT 1`);
+      tenantId = t.rows[0]?.id;
     }
-    return NextResponse.json({ settings: data || null });
+
+    if (!tenantId) {
+      return NextResponse.json({ settings: null });
+    }
+
+    const res = await query(
+      `SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`,
+      [tenantId]
+    );
+
+    return NextResponse.json({ settings: res.rows[0] || null });
   } catch (err: any) {
+    console.error('GET /api/settings error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
@@ -23,39 +34,87 @@ export async function GET() {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
+    const session = await getSession();
+    let tenantId = session?.tenant_id;
 
-    // Check if a row exists
-    const { data: existing } = await supabaseAdmin
-      .from('cafe_settings')
-      .select('id')
-      .limit(1)
-      .maybeSingle();
+    if (!tenantId) {
+      const t = await query(`SELECT id FROM tenants ORDER BY created_at DESC LIMIT 1`);
+      tenantId = t.rows[0]?.id;
+    }
 
-    let result;
-    if (existing?.id) {
-      result = await supabaseAdmin
-        .from('cafe_settings')
-        .update({
-          ...body,
-          updated_at: new Date().toISOString(),
-        })
-        .eq('id', existing.id)
-        .select()
-        .single();
+    if (!tenantId) {
+      return NextResponse.json({ error: 'No tenant found' }, { status: 400 });
+    }
+
+    // Check if settings exists for tenant
+    const existing = await query(
+      `SELECT id FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`,
+      [tenantId]
+    );
+
+    let res;
+    if (existing.rows.length > 0) {
+      res = await query(
+        `
+        UPDATE cafe_settings
+        SET 
+          cafe_name = COALESCE($1, cafe_name),
+          legal_entity_name = COALESCE($2, legal_entity_name),
+          tagline = COALESCE($3, tagline),
+          address = COALESCE($4, address),
+          phone = COALESCE($5, phone),
+          email = COALESCE($6, email),
+          gstin = COALESCE($7, gstin),
+          fssai_lic_no = COALESCE($8, fssai_lic_no),
+          updated_at = now()
+        WHERE tenant_id = $9
+        RETURNING *;
+      `,
+        [
+          body.cafe_name,
+          body.legal_entity_name,
+          body.tagline,
+          body.address,
+          body.phone,
+          body.email,
+          body.gstin,
+          body.fssai_lic_no,
+          tenantId,
+        ]
+      );
     } else {
-      result = await supabaseAdmin
-        .from('cafe_settings')
-        .insert([body])
-        .select()
-        .single();
+      res = await query(
+        `
+        INSERT INTO cafe_settings (
+          tenant_id,
+          cafe_name,
+          legal_entity_name,
+          tagline,
+          address,
+          phone,
+          email,
+          gstin,
+          fssai_lic_no
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+        RETURNING *;
+      `,
+        [
+          tenantId,
+          body.cafe_name || 'My Cafe',
+          body.legal_entity_name,
+          body.tagline,
+          body.address || '',
+          body.phone || '',
+          body.email || '',
+          body.gstin || '',
+          body.fssai_lic_no || '',
+        ]
+      );
     }
 
-    if (result.error) {
-      return NextResponse.json({ error: result.error.message }, { status: 400 });
-    }
-    return NextResponse.json({ settings: result.data });
+    return NextResponse.json({ settings: res.rows[0] });
   } catch (err: any) {
+    console.error('PATCH /api/settings error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });
   }
 }
-

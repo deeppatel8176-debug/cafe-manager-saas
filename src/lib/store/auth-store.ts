@@ -1,7 +1,6 @@
 import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import { Profile, UserRole } from '@/types';
-import { INITIAL_PROFILES } from '../mock-data';
 
 interface AuthState {
   currentProfile: Profile | null;
@@ -11,14 +10,30 @@ interface AuthState {
   switchUser: (role: UserRole) => void;
   logout: () => void;
   updateProfile: (updated: Partial<Profile>) => void;
+  fetchCurrentSession: () => Promise<void>;
 }
 
 export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
-      currentProfile: INITIAL_PROFILES[0], // Default logged in as Super Admin
-      allStaff: INITIAL_PROFILES,
-      isAuthenticated: true,
+      currentProfile: null,
+      allStaff: [],
+      isAuthenticated: false,
+
+      fetchCurrentSession: async () => {
+        try {
+          const res = await fetch('/api/auth/me').then((r) => r.json());
+          if (res.profile) {
+            set({
+              currentProfile: res.profile,
+              isAuthenticated: true,
+              allStaff: [res.profile],
+            });
+          }
+        } catch (err) {
+          console.error('Failed to fetch auth session:', err);
+        }
+      },
 
       login: async (email: string, pinOrPass: string) => {
         const staff = get().allStaff.find(
@@ -39,7 +54,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ currentProfile: null, isAuthenticated: false });
+        set({ currentProfile: null, isAuthenticated: false, allStaff: [] });
       },
 
       updateProfile: (updated) => {
@@ -53,8 +68,7 @@ export const useAuthStore = create<AuthState>()(
       },
     }),
     {
-      name: 'artisan-cafe-auth-session',
+      name: 'saas-cafe-auth-session-v2',
     }
   )
 );
-

@@ -131,7 +131,7 @@ export const useCafeStore = create<CafeStoreState>()(
             expenses: expRes.expenses && expRes.expenses.length > 0 ? expRes.expenses : state.expenses,
             customers: custRes.customers && custRes.customers.length > 0 ? custRes.customers : state.customers,
             inventory: invRes.inventory && invRes.inventory.length > 0 ? invRes.inventory : state.inventory,
-            settings: setRes.settings ? { ...state.settings, ...setRes.settings } : state.settings,
+            settings: setRes.settings ? { ...INITIAL_CAFE_SETTINGS, ...setRes.settings } : state.settings,
             isSyncing: false,
           }));
         } catch (err) {
@@ -849,7 +849,7 @@ export const useCafeStore = create<CafeStoreState>()(
         })),
     }),
     {
-      name: 'artisan-cafe-management-store',
+      name: 'saas-cafe-management-store-v2',
     }
   )
 );

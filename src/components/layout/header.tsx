@@ -51,7 +51,8 @@ export function Header() {
   }, [router, pathname]);
 
   useEffect(() => {
-    // Initial sync with Supabase cloud database
+    // Initial sync with real-time session and cloud database
+    useAuthStore.getState().fetchCurrentSession();
     syncWithSupabase();
 
     const update = () => {

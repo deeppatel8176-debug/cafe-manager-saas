@@ -42,6 +42,15 @@ export default function SettingsPage() {
   const [saved, setSaved] = useState(false);
   const [activeTab, setActiveTab] = useState<'cafe' | 'billing' | 'pos' | 'staff'>('cafe');
 
+  React.useEffect(() => {
+    if (settings && settings.cafe_name) {
+      setFormData((prev) => ({
+        ...prev,
+        ...settings,
+      }));
+    }
+  }, [settings]);
+
   const handleTestPrint = (type: 'cashier' | 'kitchen') => {
     const width =
       type === 'cashier'
