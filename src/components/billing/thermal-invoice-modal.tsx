@@ -217,10 +217,10 @@ export function ThermalInvoiceModal({
       `*ITEMS ORDERED:*\n` +
       `${itemsSummary}\n\n` +
       `--------------------------------------\n` +
-      `* Subtotal: Rs. ${order.subtotal.toFixed(2)}\n` +
-      (order.discount_amount > 0 ? `* Discount: -Rs. ${order.discount_amount.toFixed(2)}\n` : '') +
-      (order.tax_amount > 0 ? `* GST (${settings.default_cgst_rate + settings.default_sgst_rate}%): Rs. ${order.tax_amount.toFixed(2)}\n` : '') +
-      `*FINAL AMOUNT PAID: Rs. ${order.total_amount.toFixed(2)}*\n` +
+      `* Subtotal: Rs. ${Number(order.subtotal || 0).toFixed(2)}\n` +
+      (Number(order.discount_amount || 0) > 0 ? `* Discount: -Rs. ${Number(order.discount_amount || 0).toFixed(2)}\n` : '') +
+      (Number(order.tax_amount || 0) > 0 ? `* GST (${(Number(settings.default_cgst_rate) || 2.5) + (Number(settings.default_sgst_rate) || 2.5)}%): Rs. ${Number(order.tax_amount || 0).toFixed(2)}\n` : '') +
+      `*FINAL AMOUNT PAID: Rs. ${Number(order.total_amount || 0).toFixed(2)}*\n` +
       `--------------------------------------\n\n` +
       (finalPdfUrl
         ? `*DOWNLOAD OFFICIAL GST PDF INVOICE:*\n` +
@@ -517,7 +517,7 @@ export function ThermalInvoiceModal({
                 <span className="w-16 text-right">AMT</span>
               </div>
               <div className="space-y-1.5">
-                {order.items.map((item) => (
+                {(order.items || []).map((item) => (
                   <div key={item.id} className="py-0.5">
                     <div className="flex justify-between text-[10px] leading-normal">
                       <span className="w-1/2 font-semibold truncate">
@@ -526,7 +526,7 @@ export function ThermalInvoiceModal({
                       </span>
                       <span className="w-12 text-center font-bold">x{item.quantity}</span>
                       <span className="w-16 text-right font-semibold">
-                        ₹{item.subtotal.toFixed(2)}
+                        ₹{Number(item.subtotal || (Number(item.unit_price || 0) * Number(item.quantity || 1)) || 0).toFixed(2)}
                       </span>
                     </div>
                     {item.special_instructions && (
@@ -543,33 +543,33 @@ export function ThermalInvoiceModal({
             <div className="py-2 space-y-1 text-[10px]">
               <div className="flex justify-between">
                 <span>Subtotal:</span>
-                <span>₹{order.subtotal.toFixed(2)}</span>
+                <span>₹{Number(order.subtotal || 0).toFixed(2)}</span>
               </div>
-              {order.discount_amount > 0 && (
+              {Number(order.discount_amount || 0) > 0 && (
                 <div className="flex justify-between text-zinc-600">
                   <span>Discount:</span>
-                  <span>-₹{order.discount_amount.toFixed(2)}</span>
+                  <span>-₹{Number(order.discount_amount || 0).toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between text-[9px] text-zinc-700">
                 <span>CGST ({settings.default_cgst_rate}%):</span>
-                <span>₹{order.cgst_amount.toFixed(2)}</span>
+                <span>₹{Number(order.cgst_amount || 0).toFixed(2)}</span>
               </div>
               <div className="flex justify-between text-[9px] text-zinc-700">
                 <span>SGST ({settings.default_sgst_rate}%):</span>
-                <span>₹{order.sgst_amount.toFixed(2)}</span>
+                <span>₹{Number(order.sgst_amount || 0).toFixed(2)}</span>
               </div>
-              {order.round_off !== 0 && (
+              {Number(order.round_off || 0) !== 0 && (
                 <div className="flex justify-between text-[9px]">
                   <span>Round Off:</span>
-                  <span>₹{order.round_off.toFixed(2)}</span>
+                  <span>₹{Number(order.round_off || 0).toFixed(2)}</span>
                 </div>
               )}
 
               {/* NET TOTAL with safe vertical margins & borders */}
               <div className="mt-3 pt-2 pb-2 border-t border-b border-black flex justify-between font-black text-xs">
                 <span>NET TOTAL:</span>
-                <span>₹{order.total_amount.toFixed(2)}</span>
+                <span>₹{Number(order.total_amount || 0).toFixed(2)}</span>
               </div>
             </div>
 

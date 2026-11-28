@@ -102,11 +102,13 @@ export function PosTableView({
 
     // Sort tables naturally (by sort_order or numeric table_number)
     const sorted = [...tables].sort((a, b) => {
-      if (a.sort_order !== b.sort_order) return a.sort_order - b.sort_order;
-      const numA = parseInt(a.table_number.replace(/\D/g, ''), 10);
-      const numB = parseInt(b.table_number.replace(/\D/g, ''), 10);
+      if (a.sort_order !== b.sort_order) return (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0);
+      const strA = String(a.table_number || '');
+      const strB = String(b.table_number || '');
+      const numA = parseInt(strA.replace(/\D/g, ''), 10);
+      const numB = parseInt(strB.replace(/\D/g, ''), 10);
       if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
-      return a.table_number.localeCompare(b.table_number);
+      return strA.localeCompare(strB);
     });
 
     sorted.forEach((t) => {

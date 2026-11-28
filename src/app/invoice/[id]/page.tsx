@@ -186,7 +186,7 @@ export default function InvoicePublicPage() {
             <span className="w-16 text-right">AMT</span>
           </div>
           <div className="divide-y divide-dotted divide-zinc-300">
-            {order.items?.map((item) => (
+            {(order.items || []).map((item) => (
               <div key={item.id} className="py-1">
                 <div className="flex justify-between text-[10px]">
                   <span className="w-1/2 font-semibold truncate">
@@ -195,7 +195,7 @@ export default function InvoicePublicPage() {
                   </span>
                   <span className="w-12 text-center">{item.quantity}</span>
                   <span className="w-16 text-right font-semibold">
-                    ₹{item.subtotal.toFixed(2)}
+                    ₹{Number(item.subtotal || 0).toFixed(2)}
                   </span>
                 </div>
                 {item.special_instructions && (
@@ -212,31 +212,31 @@ export default function InvoicePublicPage() {
         <div className="py-2 border-b border-black space-y-1 text-[10px]">
           <div className="flex justify-between">
             <span>Subtotal:</span>
-            <span>₹{order.subtotal.toFixed(2)}</span>
+            <span>₹{Number(order.subtotal || 0).toFixed(2)}</span>
           </div>
-          {order.discount_amount > 0 && (
+          {Number(order.discount_amount || 0) > 0 && (
             <div className="flex justify-between text-zinc-600">
               <span>Discount:</span>
-              <span>-₹{order.discount_amount.toFixed(2)}</span>
+              <span>-₹{Number(order.discount_amount || 0).toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between text-[9px] text-zinc-700">
             <span>CGST ({settings.default_cgst_rate}%):</span>
-            <span>₹{order.cgst_amount.toFixed(2)}</span>
+            <span>₹{Number(order.cgst_amount || 0).toFixed(2)}</span>
           </div>
           <div className="flex justify-between text-[9px] text-zinc-700">
             <span>SGST ({settings.default_sgst_rate}%):</span>
-            <span>₹{order.sgst_amount.toFixed(2)}</span>
+            <span>₹{Number(order.sgst_amount || 0).toFixed(2)}</span>
           </div>
-          {order.round_off !== 0 && (
+          {Number(order.round_off || 0) !== 0 && (
             <div className="flex justify-between text-[9px]">
               <span>Round Off:</span>
-              <span>₹{order.round_off.toFixed(2)}</span>
+              <span>₹{Number(order.round_off || 0).toFixed(2)}</span>
             </div>
           )}
           <div className="flex justify-between font-black text-xs pt-1 border-t border-black">
             <span>NET TOTAL:</span>
-            <span>₹{order.total_amount.toFixed(2)}</span>
+            <span>₹{Number(order.total_amount || 0).toFixed(2)}</span>
           </div>
         </div>
 

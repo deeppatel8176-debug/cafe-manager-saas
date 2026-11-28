@@ -203,11 +203,13 @@ export default function PosPage() {
           o.order_status !== 'cancelled' &&
           o.order_status !== 'completed'
       );
-      if (refreshed) {
+      if (refreshed && refreshed.id !== activeRunningOrder.id) {
         setActiveRunningOrder(refreshed);
+      } else if (!refreshed && activeRunningOrder) {
+        setActiveRunningOrder(null);
       }
     }
-  }, [orders, cart.selectedTable, selectedModalTable, activeRunningOrder]);
+  }, [orders, cart.selectedTable?.id, selectedModalTable?.id]);
 
   // Table selection from Petpooja Table View: Open Menu Pop-up Modal directly!
   const handleSelectTableFromView = (table: CafeTable, existingOrder?: Order) => {

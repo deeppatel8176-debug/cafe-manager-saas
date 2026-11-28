@@ -92,10 +92,10 @@ export async function generateInvoicePdf({
     y += 4;
 
     pdf.setFont('helvetica', 'normal');
-    order.items.forEach((item) => {
+    (order.items || []).forEach((item) => {
       pdf.text(item.item_name, 5, y, { maxWidth: 42 });
       pdf.text(String(item.quantity), 50, y, { align: 'center' });
-      pdf.text(`INR ${item.subtotal.toFixed(2)}`, 75, y, { align: 'right' });
+      pdf.text(`INR ${Number(item.subtotal || 0).toFixed(2)}`, 75, y, { align: 'right' });
       y += 5;
     });
 
@@ -103,19 +103,19 @@ export async function generateInvoicePdf({
     y += 4;
 
     pdf.text('Subtotal:', 5, y);
-    pdf.text(`INR ${order.subtotal.toFixed(2)}`, 75, y, { align: 'right' });
+    pdf.text(`INR ${Number(order.subtotal || 0).toFixed(2)}`, 75, y, { align: 'right' });
     y += 4;
 
-    if (order.tax_amount > 0) {
-      pdf.text(`GST (${settings.default_cgst_rate + settings.default_sgst_rate}%):`, 5, y);
-      pdf.text(`INR ${order.tax_amount.toFixed(2)}`, 75, y, { align: 'right' });
+    if (Number(order.tax_amount || 0) > 0) {
+      pdf.text(`GST (${(Number(settings.default_cgst_rate) || 2.5) + (Number(settings.default_sgst_rate) || 2.5)}%):`, 5, y);
+      pdf.text(`INR ${Number(order.tax_amount || 0).toFixed(2)}`, 75, y, { align: 'right' });
       y += 4;
     }
 
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(10);
     pdf.text('NET TOTAL:', 5, y);
-    pdf.text(`INR ${order.total_amount.toFixed(2)}`, 75, y, { align: 'right' });
+    pdf.text(`INR ${Number(order.total_amount || 0).toFixed(2)}`, 75, y, { align: 'right' });
     y += 7;
 
     pdf.setFont('helvetica', 'italic');

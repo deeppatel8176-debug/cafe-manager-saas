@@ -50,6 +50,13 @@ export const useAuthStore = create<AuthState>()(
         const staff = get().allStaff.find((p) => p.role === role);
         if (staff) {
           set({ currentProfile: staff, isAuthenticated: true });
+        } else if (get().currentProfile) {
+          set({
+            currentProfile: {
+              ...get().currentProfile!,
+              role,
+            },
+          });
         }
       },
 
