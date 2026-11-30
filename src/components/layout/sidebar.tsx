@@ -135,7 +135,7 @@ export function Sidebar() {
   const allowedNav = navItems.filter((item) => item.roles.includes(role));
 
   const roleLabels: Record<UserRole, { label: string; badgeClass: string }> = {
-    super_admin: { label: 'Super Admin', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' },
+    super_admin: { label: 'Admin', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' },
     manager: { label: 'Store Manager', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' },
     cashier: { label: 'Cashier Staff', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
     kitchen_staff: { label: 'Kitchen Chef', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
@@ -217,7 +217,7 @@ export function Sidebar() {
               onChange={(e) => switchUser(e.target.value as UserRole)}
               className="text-xs bg-white border border-amber-200 rounded px-1.5 py-0.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
             >
-              <option value="super_admin">Super Admin</option>
+              <option value="super_admin">Admin</option>
               <option value="manager">Manager</option>
               <option value="cashier">Cashier</option>
               <option value="kitchen_staff">Kitchen Chef</option>

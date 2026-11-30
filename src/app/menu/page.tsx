@@ -823,12 +823,12 @@ export default function MenuPage() {
                         : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
                     }`}
                   >
-                    ☕ Bar / Cashier
+                    ☕ Bar
                   </button>
                 </div>
                 <p className="mt-1 text-[10px] text-zinc-400">
                   {categoryIsBeverage
-                    ? 'Items route to Cashier/Bar for Brews & Drinks'
+                    ? 'Items route to Bar for Brews & Drinks'
                     : 'Items route to Kitchen for food preparation'}
                 </p>
               </div>
@@ -1064,7 +1064,7 @@ export default function MenuPage() {
                       editCatIsBeverage ? 'border-amber-500 bg-amber-50 text-amber-700' : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
                     }`}
                   >
-                    ☕ Bar / Cashier
+                    ☕ Bar
                   </button>
                 </div>
               </div>
