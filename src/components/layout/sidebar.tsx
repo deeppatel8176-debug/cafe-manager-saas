@@ -10,7 +10,6 @@ import {
   ChefHat,
   Grid,
   BookOpen,
-  Boxes,
   Receipt,
   BarChart3,
   Settings,
@@ -30,7 +29,7 @@ import { UserRole } from '@/types';
 export function Sidebar() {
   const pathname = usePathname();
   const { currentProfile, switchUser } = useAuthStore();
-  const { settings, orders, inventory, customers } = useCafeStore();
+  const { settings, orders, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
   // Hide staff sidebar on customer-facing pages and SaaS auth/admin pages
@@ -49,7 +48,6 @@ export function Sidebar() {
   }
 
   const preparingCount = orders.filter((o) => o.order_status === 'preparing' || o.order_status === 'confirmed').length;
-  const lowStockCount = inventory.filter((i) => i.current_stock <= i.min_stock_alert).length;
 
   const role = currentProfile?.role || 'cashier';
 
@@ -94,14 +92,6 @@ export function Sidebar() {
       title: 'Menu Catalog',
       href: '/menu',
       icon: BookOpen,
-      roles: ['super_admin', 'manager'],
-    },
-    {
-      title: 'Inventory & BOM',
-      href: '/inventory',
-      icon: Boxes,
-      badge: lowStockCount > 0 ? `${lowStockCount} alert` : undefined,
-      badgeColor: 'bg-rose-500',
       roles: ['super_admin', 'manager'],
     },
     {

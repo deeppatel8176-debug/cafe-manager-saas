@@ -112,14 +112,13 @@ export const useCafeStore = create<CafeStoreState>()(
       syncWithSupabase: async () => {
         set({ isSyncing: true });
         try {
-          const [catRes, tabRes, menuRes, ordRes, expRes, custRes, invRes, setRes] = await Promise.all([
+          const [catRes, tabRes, menuRes, ordRes, expRes, custRes, setRes] = await Promise.all([
             fetch('/api/categories').then((r) => r.json()).catch(() => ({})),
             fetch('/api/tables').then((r) => r.json()).catch(() => ({})),
             fetch('/api/menu').then((r) => r.json()).catch(() => ({})),
             fetch('/api/orders').then((r) => r.json()).catch(() => ({})),
             fetch('/api/expenses').then((r) => r.json()).catch(() => ({})),
             fetch('/api/customers').then((r) => r.json()).catch(() => ({})),
-            fetch('/api/inventory').then((r) => r.json()).catch(() => ({})),
             fetch('/api/settings').then((r) => r.json()).catch(() => ({})),
           ]);
 
@@ -130,7 +129,6 @@ export const useCafeStore = create<CafeStoreState>()(
             orders: Array.isArray(ordRes.orders) ? ordRes.orders : state.orders,
             expenses: Array.isArray(expRes.expenses) ? expRes.expenses : state.expenses,
             customers: Array.isArray(custRes.customers) ? custRes.customers : state.customers,
-            inventory: Array.isArray(invRes.inventory) ? invRes.inventory : state.inventory,
             settings: setRes.settings ? { ...INITIAL_CAFE_SETTINGS, ...setRes.settings } : state.settings,
             isSyncing: false,
           }));

@@ -607,24 +607,6 @@ export default function SettingsPage() {
                     </div>
                   </div>
                 </div>
-
-                {/* AUTOMATED INVENTORY & BOM DEDUCTION */}
-                <div className="pt-2 border-t border-zinc-100">
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="checkbox"
-                      id="auto_inv"
-                      checked={formData.enable_auto_inventory_deduction}
-                      onChange={(e) =>
-                        setFormData({ ...formData, enable_auto_inventory_deduction: e.target.checked })
-                      }
-                      className="w-4 h-4 text-amber-600 rounded border-zinc-300"
-                    />
-                    <label htmlFor="auto_inv" className="text-xs font-medium text-zinc-800 cursor-pointer">
-                      Enable automatic ingredient stock deduction based on recipe Bill of Materials (BOM)
-                    </label>
-                  </div>
-                </div>
               </CardContent>
             </Card>
           </div>

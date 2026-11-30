@@ -8,7 +8,6 @@ import {
   TrendingUp,
   CreditCard,
   Users,
-  AlertTriangle,
   ArrowUpRight,
   Clock,
   CheckCircle,
@@ -42,7 +41,7 @@ type DateFilter = 'today' | 'yesterday' | '7days' | '30days';
 const COLORS = ['#D97706', '#059669', '#2563EB', '#7C3AED', '#E11D48'];
 
 export default function DashboardPage() {
-  const { orders, inventory, customers, settings } = useCafeStore();
+  const { orders, customers, settings } = useCafeStore();
   const [filter, setFilter] = useState<DateFilter>('today');
 
   // Compute metrics based on filter
@@ -69,9 +68,6 @@ export default function DashboardPage() {
     const bestSellers = Object.values(itemCounts)
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
-
-    // Low stock items
-    const lowStock = inventory.filter((i) => i.current_stock <= i.min_stock_alert);
 
     // Hourly / Daily sales data for Recharts dynamically aggregated
     const salesChartData = orders.length === 0 ? [
@@ -107,11 +103,10 @@ export default function DashboardPage() {
       avgOrderValue,
       totalCustomers: customers.length,
       bestSellers,
-      lowStock,
       salesChartData,
       paymentBreakdown,
     };
-  }, [orders, inventory, customers]);
+  }, [orders, customers]);
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -120,7 +115,7 @@ export default function DashboardPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Executive Cafe Dashboard</h1>
           <p className="text-xs text-zinc-500 mt-1">
-            Real-time sales, order streams, inventory levels & GST summaries
+            Real-time sales, order streams & GST summaries
           </p>
         </div>
 
@@ -325,100 +320,50 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* Bottom Row: Best Sellers & Critical Low Stock Alerts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        {/* Best Selling Items */}
-        <Card className="border-amber-200/60">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <CardTitle>Top Food & Beverage Items</CardTitle>
-              <CardDescription>Most ordered items ranked by volume</CardDescription>
-            </div>
-            <Link href="/menu" className="text-xs text-amber-700 hover:underline font-medium flex items-center">
-              View Catalog <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {metrics.bestSellers.length === 0 ? (
-                <div className="py-8 text-center text-xs text-zinc-400">
-                  No sales recorded yet. Items will rank here as orders are completed in POS.
-                </div>
-              ) : (
-                metrics.bestSellers.map((item, idx) => (
-                  <div
-                    key={item.name}
-                    className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-100"
-                  >
-                    <div className="flex items-center gap-3">
-                      <span className="w-6 h-6 rounded-md bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center">
-                        #{idx + 1}
-                      </span>
-                      <div>
-                        <p className="font-semibold text-xs text-zinc-900">{item.name}</p>
-                        <p className="text-[11px] text-zinc-500">{item.count} orders prepared</p>
-                      </div>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-bold text-xs text-zinc-900">
-                        {formatCurrency(item.revenue)}
-                      </span>
-                      <span className="block text-[10px] text-emerald-600 font-medium">Top grossing</span>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Low Stock Alerts */}
-        <Card className="border-amber-200/60">
-          <CardHeader className="flex flex-row items-center justify-between pb-3">
-            <div>
-              <CardTitle className="flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-rose-500" />
-                Raw Materials & Ingredient Alerts
-              </CardTitle>
-              <CardDescription>Items falling below minimum kitchen safety thresholds</CardDescription>
-            </div>
-            <Link href="/inventory" className="text-xs text-amber-700 hover:underline font-medium flex items-center">
-              Stock In <ChevronRight className="w-3.5 h-3.5" />
-            </Link>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {metrics.lowStock.length === 0 ? (
-                <div className="p-4 text-center text-xs text-zinc-400">
-                  All ingredients are above safe thresholds
-                </div>
-              ) : (
-                metrics.lowStock.map((item) => (
-                  <div
-                    key={item.id}
-                    className="p-3 rounded-lg bg-rose-50/60 border border-rose-200/70 flex items-center justify-between"
-                  >
+      {/* Best Sellers */}
+      <Card className="border-amber-200/60">
+        <CardHeader className="flex flex-row items-center justify-between pb-3">
+          <div>
+            <CardTitle>Top Food & Beverage Items</CardTitle>
+            <CardDescription>Most ordered items ranked by volume</CardDescription>
+          </div>
+          <Link href="/menu" className="text-xs text-amber-700 hover:underline font-medium flex items-center">
+            View Catalog <ChevronRight className="w-3.5 h-3.5" />
+          </Link>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-3">
+            {metrics.bestSellers.length === 0 ? (
+              <div className="py-8 text-center text-xs text-zinc-400">
+                No sales recorded yet. Items will rank here as orders are completed in POS.
+              </div>
+            ) : (
+              metrics.bestSellers.map((item, idx) => (
+                <div
+                  key={item.name}
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-100"
+                >
+                  <div className="flex items-center gap-3">
+                    <span className="w-6 h-6 rounded-md bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center">
+                      #{idx + 1}
+                    </span>
                     <div>
                       <p className="font-semibold text-xs text-zinc-900">{item.name}</p>
-                      <p className="text-[11px] text-zinc-500">
-                        Category: {item.category} • Supplier: {item.supplier_name || 'Standard'}
-                      </p>
-                    </div>
-                    <div className="text-right">
-                      <span className="font-bold text-xs text-rose-700">
-                        {item.current_stock} {item.unit}
-                      </span>
-                      <span className="block text-[10px] text-zinc-500">
-                        Min alert: {item.min_stock_alert} {item.unit}
-                      </span>
+                      <p className="text-[11px] text-zinc-500">{item.count} orders prepared</p>
                     </div>
                   </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+                  <div className="text-right">
+                    <span className="font-bold text-xs text-zinc-900">
+                      {formatCurrency(item.revenue)}
+                    </span>
+                    <span className="block text-[10px] text-emerald-600 font-medium">Top grossing</span>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+        </CardContent>
+      </Card>
 
       {/* Recent Orders Stream Table */}
       <Card className="border-amber-200/60">
