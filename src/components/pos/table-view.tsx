@@ -16,7 +16,6 @@ import {
   Utensils,
   Layers,
   Sparkles,
-  Zap,
   Trash2,
 } from 'lucide-react';
 import { CafeTable, Order, TableStatus } from '@/types';
@@ -212,14 +211,6 @@ export function PosTableView({
           {/* Left: Mode Title & Search Inputs */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h2 className="text-base font-bold text-zinc-900 tracking-tight">Table View</h2>
-
-            <button
-              onClick={onQuickBill}
-              className="px-3 py-1.5 rounded-md bg-[#7A242B] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
-            >
-              <Zap className="w-3.5 h-3.5" />
-              New Order
-            </button>
 
             {/* Bill No Search */}
             <div className="relative">
