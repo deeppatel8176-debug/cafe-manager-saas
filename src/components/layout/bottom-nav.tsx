@@ -13,8 +13,9 @@ export function BottomNav() {
   const { orders } = useCafeStore();
   const { toggleMobileSidebar } = useUiStore();
 
-  // Hide on customer pages and SaaS auth/admin pages
+  // Hide on customer pages, landing page and SaaS auth/admin pages
   if (
+    pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||

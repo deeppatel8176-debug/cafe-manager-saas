@@ -32,7 +32,7 @@ export default function RootLayout({
         {/* Content Viewport */}
         <div className="flex-1 flex flex-col h-screen overflow-hidden">
           <Header />
-          <main className="flex-1 overflow-y-auto bg-[#FDFBF7] pb-16 md:pb-0">
+          <main className="flex-1 overflow-y-auto bg-[#FDFBF7] pb-16 md:pb-0 scroll-smooth">
             {children}
           </main>
         </div>

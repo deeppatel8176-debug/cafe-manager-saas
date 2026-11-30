@@ -32,8 +32,9 @@ export function Sidebar() {
   const { settings, orders, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
-  // Hide staff sidebar on customer-facing pages and SaaS auth/admin pages
+  // Hide staff sidebar on customer-facing pages, landing page and SaaS auth/admin pages
   if (
+    pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||

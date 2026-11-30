@@ -72,8 +72,9 @@ export function Header() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  // Hide staff header on customer-facing pages and SaaS auth/admin pages
+  // Hide staff header on customer-facing pages, landing page and SaaS auth/admin pages
   if (
+    pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
     pathname === '/t' ||
