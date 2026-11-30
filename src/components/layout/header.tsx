@@ -52,8 +52,11 @@ export function Header() {
 
   useEffect(() => {
     // Initial sync with real-time session and cloud database
-    useAuthStore.getState().fetchCurrentSession();
-    syncWithSupabase();
+    const initSession = async () => {
+      await useAuthStore.getState().fetchCurrentSession();
+      await syncWithSupabase();
+    };
+    initSession();
 
     const update = () => {
       setTime(

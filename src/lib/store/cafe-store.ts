@@ -43,6 +43,7 @@ interface CafeStoreState {
 
   // Supabase cloud sync
   syncWithSupabase: () => Promise<void>;
+  resetStore: () => void;
 
   // Settings
   updateSettings: (settings: Partial<CafeSettings>) => void;
@@ -109,6 +110,28 @@ export const useCafeStore = create<CafeStoreState>()(
       notifications: [],
       isSyncing: false,
 
+      resetStore: () => {
+        set({
+          settings: INITIAL_CAFE_SETTINGS,
+          categories: [],
+          menuItems: [],
+          tables: [],
+          customers: [],
+          orders: [],
+          inventory: [],
+          suppliers: [],
+          expenses: [],
+          notifications: [],
+          isSyncing: false,
+        });
+        if (typeof window !== 'undefined') {
+          try {
+            localStorage.removeItem('saas-cafe-management-store-v2');
+            localStorage.removeItem('petpooja-cart-store-v2');
+          } catch {}
+        }
+      },
+
       syncWithSupabase: async () => {
         set({ isSyncing: true });
         try {
@@ -122,14 +145,14 @@ export const useCafeStore = create<CafeStoreState>()(
             fetch('/api/settings').then((r) => r.json()).catch(() => ({})),
           ]);
 
-          set((state) => ({
-            categories: Array.isArray(catRes.categories) ? catRes.categories : state.categories,
-            tables: Array.isArray(tabRes.tables) ? tabRes.tables : state.tables,
-            menuItems: Array.isArray(menuRes.menuItems) ? menuRes.menuItems : state.menuItems,
-            orders: Array.isArray(ordRes.orders) ? ordRes.orders : state.orders,
-            expenses: Array.isArray(expRes.expenses) ? expRes.expenses : state.expenses,
-            customers: Array.isArray(custRes.customers) ? custRes.customers : state.customers,
-            settings: setRes.settings ? { ...INITIAL_CAFE_SETTINGS, ...setRes.settings } : state.settings,
+          set(() => ({
+            categories: Array.isArray(catRes.categories) ? catRes.categories : [],
+            tables: Array.isArray(tabRes.tables) ? tabRes.tables : [],
+            menuItems: Array.isArray(menuRes.menuItems) ? menuRes.menuItems : [],
+            orders: Array.isArray(ordRes.orders) ? ordRes.orders : [],
+            expenses: Array.isArray(expRes.expenses) ? expRes.expenses : [],
+            customers: Array.isArray(custRes.customers) ? custRes.customers : [],
+            settings: setRes.settings ? { ...INITIAL_CAFE_SETTINGS, ...setRes.settings } : INITIAL_CAFE_SETTINGS,
             isSyncing: false,
           }));
         } catch (err) {

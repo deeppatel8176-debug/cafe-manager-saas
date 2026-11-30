@@ -299,10 +299,22 @@ export function Sidebar() {
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online
           </span>
         </div>
-        <form action={logoutAction}>
+        <form
+          action={logoutAction}
+          onSubmit={() => {
+            if (typeof window !== 'undefined') {
+              try {
+                localStorage.removeItem('saas-cafe-management-store-v2');
+                localStorage.removeItem('saas-cafe-auth-session-v2');
+                localStorage.removeItem('petpooja-cart-store-v2');
+                localStorage.removeItem('tenant_plan');
+              } catch {}
+            }
+          }}
+        >
           <button
             type="submit"
-            className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors"
+            className="w-full flex items-center justify-center gap-2 py-1.5 px-3 rounded-lg text-xs font-semibold text-red-700 bg-red-50 hover:bg-red-100 border border-red-200 transition-colors cursor-pointer"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Sign Out</span>

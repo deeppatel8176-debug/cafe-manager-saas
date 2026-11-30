@@ -11,11 +11,28 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
 
+  // Clear any leftover tenant data from previous sessions
+  React.useEffect(() => {
+    try {
+      localStorage.removeItem('saas-cafe-management-store-v2');
+      localStorage.removeItem('saas-cafe-auth-session-v2');
+      localStorage.removeItem('petpooja-cart-store-v2');
+      localStorage.removeItem('tenant_plan');
+    } catch {}
+  }, []);
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError('');
     setSuccess('');
+
+    try {
+      localStorage.removeItem('saas-cafe-management-store-v2');
+      localStorage.removeItem('saas-cafe-auth-session-v2');
+      localStorage.removeItem('petpooja-cart-store-v2');
+      localStorage.removeItem('tenant_plan');
+    } catch {}
 
     const formData = new FormData(e.currentTarget);
 

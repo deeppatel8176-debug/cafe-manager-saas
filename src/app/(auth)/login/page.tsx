@@ -11,10 +11,27 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  // Clear any leftover tenant data from previous sessions
+  React.useEffect(() => {
+    try {
+      localStorage.removeItem('saas-cafe-management-store-v2');
+      localStorage.removeItem('saas-cafe-auth-session-v2');
+      localStorage.removeItem('petpooja-cart-store-v2');
+      localStorage.removeItem('tenant_plan');
+    } catch {}
+  }, []);
+
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setLoading(true);
     setError('');
+
+    try {
+      localStorage.removeItem('saas-cafe-management-store-v2');
+      localStorage.removeItem('saas-cafe-auth-session-v2');
+      localStorage.removeItem('petpooja-cart-store-v2');
+      localStorage.removeItem('tenant_plan');
+    } catch {}
 
     const formData = new FormData(e.currentTarget);
     const result = await loginAction(formData);

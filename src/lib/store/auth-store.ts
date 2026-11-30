@@ -26,6 +26,15 @@ export const useAuthStore = create<AuthState>()(
         try {
           const res = await fetch('/api/auth/me').then((r) => r.json());
           if (res.profile) {
+            const previousTenantId = get().tenant?.id;
+            const newTenantId = res.tenant?.id;
+
+            // If tenant changed, immediately purge stale cafe data!
+            if (previousTenantId && newTenantId && previousTenantId !== newTenantId) {
+              const { useCafeStore } = await import('@/lib/store/cafe-store');
+              useCafeStore.getState().resetStore();
+            }
+
             set({
               currentProfile: res.profile,
               tenant: res.tenant || null,
