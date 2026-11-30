@@ -355,22 +355,12 @@ export function PosTableView({
             <div>
               <h3 className="font-bold text-base text-zinc-900">No Tables Configured Yet</h3>
               <p className="text-xs text-zinc-500 mt-1">
-                You can create your cafe tables individually or auto-generate the standard Petpooja layout (AC: 1-9, Garden: 10-21).
+                You can create your cafe tables individually to start taking dine-in orders.
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2 justify-center pt-2">
+            <div className="flex justify-center pt-2">
               <Button
                 variant="primary"
-                size="sm"
-                onClick={handleSeedClick}
-                disabled={isSeeding}
-                className="font-bold text-xs"
-              >
-                <Sparkles className="w-3.5 h-3.5 mr-1.5" />
-                {isSeeding ? 'Creating Tables...' : 'Generate AC (1-9) & Garden (10-21)'}
-              </Button>
-              <Button
-                variant="outline"
                 size="sm"
                 onClick={() => setShowAddTableModal(true)}
                 className="text-xs font-bold"
