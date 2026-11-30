@@ -19,6 +19,9 @@ export interface Tenant {
     full_name: string;
     email: string;
   };
+  total_orders?: number;
+  total_revenue?: number;
+  total_tables?: number;
 }
 
 export interface PlatformMetrics {
@@ -26,4 +29,22 @@ export interface PlatformMetrics {
   activeSubscriptions: number;
   trialingTenants: number;
   monthlyRecurringRevenue: number;
+  totalSystemRevenue?: number;
+  totalOrdersPlaced?: number;
+}
+
+export interface SaaSPlan {
+  id: string;
+  name: string;
+  badge: string;
+  description: string;
+  monthly_price: number;
+  yearly_price: number;
+  max_tables: number;
+  max_staff: number;
+  features: string[];
+  is_popular: boolean;
+  is_active: boolean;
+  updated_at?: string;
+  subscriber_count?: number;
 }

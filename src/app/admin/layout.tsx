@@ -54,6 +54,14 @@ export default function SuperAdminLayout({
             </Link>
 
             <Link
+              href="/admin/pricing"
+              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950 transition-all shadow-2xs"
+            >
+              <CreditCard className="w-4 h-4 text-amber-700" />
+              <span>Pricing & Plans</span>
+            </Link>
+
+            <Link
               href="/dashboard"
               className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-all"
             >

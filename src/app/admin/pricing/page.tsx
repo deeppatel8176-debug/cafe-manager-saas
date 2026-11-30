@@ -1,0 +1,350 @@
+'use client';
+
+import React, { useState, useEffect } from 'react';
+import {
+  CreditCard,
+  Check,
+  Edit2,
+  RefreshCw,
+  Sparkles,
+  Users,
+  Building2,
+  TrendingUp,
+  X,
+  AlertCircle,
+} from 'lucide-react';
+import { SaaSPlan } from '@/types/saas';
+import { getPricingPlans, updatePricingPlan } from '../actions';
+
+export default function AdminPricingPage() {
+  const [plans, setPlans] = useState<SaaSPlan[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [editingPlan, setEditingPlan] = useState<SaaSPlan | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
+
+  const fetchPlans = async () => {
+    setLoading(true);
+    try {
+      const data = await getPricingPlans();
+      setPlans(data || []);
+    } catch (err) {
+      console.error('Failed to load plans:', err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchPlans();
+  }, []);
+
+  const handleSavePlan = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!editingPlan) return;
+    setIsSaving(true);
+    setSaveError(null);
+
+    const formData = new FormData(e.currentTarget);
+    const updated = {
+      name: (formData.get('name') as string).trim(),
+      badge: (formData.get('badge') as string).trim(),
+      description: (formData.get('description') as string).trim(),
+      monthly_price: Number(formData.get('monthly_price')) || 0,
+      yearly_price: Number(formData.get('yearly_price')) || 0,
+      is_popular: formData.get('is_popular') === 'on',
+      is_active: formData.get('is_active') === 'on',
+    };
+
+    const res = await updatePricingPlan(editingPlan.id, updated);
+    if (res?.error) {
+      setSaveError(res.error);
+      setIsSaving(false);
+    } else {
+      await fetchPlans();
+      setIsSaving(false);
+      setEditingPlan(null);
+    }
+  };
+
+  const totalMrr = plans.reduce((acc, p) => acc + (p.monthly_price * (p.subscriber_count || 0)), 0);
+  const totalSubscribers = plans.reduce((acc, p) => acc + (p.subscriber_count || 0), 0);
+
+  return (
+    <div className="space-y-6 animate-in fade-in">
+      {/* Top Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <h1 className="text-2xl font-black tracking-tight text-zinc-950">Pricing & Subscription Plans</h1>
+          <p className="text-xs text-zinc-600 mt-0.5">Configure SaaS pricing tiers, feature packages, and subscriber rates</p>
+        </div>
+
+        <button
+          onClick={fetchPlans}
+          disabled={loading}
+          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
+        >
+          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+          <span>Refresh Plans</span>
+        </button>
+      </div>
+
+      {/* Overview Stat Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="p-4 bg-white border border-amber-200/80 rounded-2xl shadow-xs">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-600">Active Plans</span>
+            <CreditCard className="w-4 h-4 text-amber-700" />
+          </div>
+          <div className="mt-2">
+            <span className="text-2xl font-black text-zinc-950">{plans.filter((p) => p.is_active).length}</span>
+            <span className="text-xs text-zinc-500 ml-1.5">published tiers</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-white border border-amber-200/80 rounded-2xl shadow-xs">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-600">Total Subscribers</span>
+            <Users className="w-4 h-4 text-emerald-600" />
+          </div>
+          <div className="mt-2">
+            <span className="text-2xl font-black text-emerald-700">{totalSubscribers}</span>
+            <span className="text-xs text-zinc-500 ml-1.5">cafes subscribed</span>
+          </div>
+        </div>
+
+        <div className="p-4 bg-white border border-amber-200/80 rounded-2xl shadow-xs">
+          <div className="flex items-center justify-between text-zinc-500">
+            <span className="text-xs font-bold uppercase tracking-wider text-zinc-600">Subscription MRR</span>
+            <TrendingUp className="w-4 h-4 text-amber-600" />
+          </div>
+          <div className="mt-2">
+            <span className="text-2xl font-black text-zinc-950">₹{totalMrr.toLocaleString('en-IN')}</span>
+            <span className="text-xs text-zinc-500 ml-1.5">/ month</span>
+          </div>
+        </div>
+      </div>
+
+      {/* Plans Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
+        {loading ? (
+          <div className="col-span-3 py-16 text-center text-zinc-400">
+            <RefreshCw className="w-6 h-6 animate-spin mx-auto text-amber-700 mb-2" />
+            <p className="text-xs">Loading plans from cloud database...</p>
+          </div>
+        ) : plans.length === 0 ? (
+          <div className="col-span-3 py-16 text-center text-zinc-400">
+            <p className="text-sm">No plans configured yet.</p>
+          </div>
+        ) : (
+          plans.map((plan) => (
+            <div
+              key={plan.id}
+              className={`rounded-3xl p-6 bg-white border flex flex-col justify-between shadow-xs transition-all relative ${
+                plan.is_popular
+                  ? 'border-2 border-amber-500 shadow-md shadow-amber-950/10'
+                  : 'border-zinc-200'
+              }`}
+            >
+              {plan.is_popular && (
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full shadow-2xs">
+                  {plan.badge || 'Popular'}
+                </div>
+              )}
+
+              <div className="space-y-4">
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 className="font-extrabold text-lg text-zinc-950">{plan.name}</h3>
+                    <p className="text-xs text-zinc-500 mt-0.5">{plan.description}</p>
+                  </div>
+                  <button
+                    onClick={() => setEditingPlan(plan)}
+                    className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-800 hover:bg-amber-50 transition-colors shrink-0"
+                    title="Edit Plan Pricing"
+                  >
+                    <Edit2 className="w-4 h-4" />
+                  </button>
+                </div>
+
+                {/* Price Display */}
+                <div className="bg-[#FDFBF7] border border-amber-200/70 p-3.5 rounded-2xl">
+                  <div className="flex items-baseline gap-1">
+                    <span className="text-3xl font-black text-zinc-950">₹{plan.monthly_price}</span>
+                    <span className="text-xs font-semibold text-zinc-500">/ month</span>
+                  </div>
+                  <p className="text-[11px] text-zinc-600 mt-1">
+                    Yearly Rate: <b className="text-zinc-900">₹{plan.yearly_price}/mo</b> (₹{plan.yearly_price * 12}/yr)
+                  </p>
+                </div>
+
+                {/* Plan Metrics */}
+                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                  <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
+                    <span className="text-zinc-500 block">Subscribers</span>
+                    <span className="font-bold text-zinc-900 text-xs">{plan.subscriber_count || 0} Cafes</span>
+                  </div>
+                  <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
+                    <span className="text-zinc-500 block">Status</span>
+                    <span className={`font-bold text-xs ${plan.is_active ? 'text-emerald-700' : 'text-zinc-400'}`}>
+                      {plan.is_active ? 'Active' : 'Archived'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Features List */}
+                <div className="space-y-2 pt-2 border-t border-zinc-100">
+                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                    Feature Inclusions
+                  </span>
+                  {(plan.features || []).map((feat, i) => (
+                    <div key={i} className="flex items-start gap-2 text-xs text-zinc-700">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                      <span>{feat}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              <div className="pt-6">
+                <button
+                  onClick={() => setEditingPlan(plan)}
+                  className="w-full py-2.5 rounded-xl border border-zinc-300 hover:border-amber-400 text-zinc-800 hover:text-amber-950 font-bold text-xs transition-colors shadow-2xs flex items-center justify-center gap-1.5"
+                >
+                  <Edit2 className="w-3.5 h-3.5" />
+                  <span>Configure Tier</span>
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      {/* EDIT PLAN MODAL */}
+      {editingPlan && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-2xs animate-in fade-in">
+          <form
+            onSubmit={handleSavePlan}
+            className="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 space-y-4 border border-zinc-200"
+          >
+            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+              <h3 className="font-bold text-base text-zinc-900">Edit {editingPlan.name}</h3>
+              <button
+                type="button"
+                onClick={() => setEditingPlan(null)}
+                className="text-zinc-400 hover:text-zinc-600"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+
+            {saveError && (
+              <div className="p-3 bg-red-50 border border-red-200 text-red-700 text-xs rounded-xl flex items-center gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{saveError}</span>
+              </div>
+            )}
+
+            <div className="space-y-3 text-xs">
+              <div>
+                <label className="font-bold text-zinc-700 block mb-1">Plan Name</label>
+                <input
+                  type="text"
+                  name="name"
+                  defaultValue={editingPlan.name}
+                  required
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-zinc-700 block mb-1">Monthly Price (₹)</label>
+                  <input
+                    type="number"
+                    name="monthly_price"
+                    defaultValue={editingPlan.monthly_price}
+                    required
+                    min="0"
+                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-700 block mb-1">Yearly Rate / Mo (₹)</label>
+                  <input
+                    type="number"
+                    name="yearly_price"
+                    defaultValue={editingPlan.yearly_price}
+                    required
+                    min="0"
+                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="font-bold text-zinc-700 block mb-1">Badge Title</label>
+                <input
+                  type="text"
+                  name="badge"
+                  defaultValue={editingPlan.badge}
+                  placeholder="e.g. Most Popular"
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                />
+              </div>
+
+              <div>
+                <label className="font-bold text-zinc-700 block mb-1">Description</label>
+                <textarea
+                  name="description"
+                  defaultValue={editingPlan.description}
+                  rows={2}
+                  className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                />
+              </div>
+
+              <div className="pt-2 flex items-center gap-6">
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-zinc-800">
+                  <input
+                    type="checkbox"
+                    name="is_popular"
+                    defaultChecked={editingPlan.is_popular}
+                    className="w-4 h-4 text-amber-600 rounded"
+                  />
+                  <span>Highlight as Most Popular</span>
+                </label>
+
+                <label className="flex items-center gap-2 cursor-pointer font-semibold text-zinc-800">
+                  <input
+                    type="checkbox"
+                    name="is_active"
+                    defaultChecked={editingPlan.is_active}
+                    className="w-4 h-4 text-emerald-600 rounded"
+                  />
+                  <span>Active (Visible on Landing Page)</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-zinc-100">
+              <button
+                type="button"
+                onClick={() => setEditingPlan(null)}
+                className="px-4 py-2 rounded-xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-50"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSaving}
+                className="px-5 py-2 rounded-xl bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-xs shadow-sm disabled:opacity-50"
+              >
+                {isSaving ? 'Saving Changes...' : 'Save Plan'}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+}
