@@ -155,6 +155,7 @@ export default async function AdminDashboardPage() {
                 <th className="py-3 px-4">Tables & Activity</th>
                 <th className="py-3 px-4">Plan</th>
                 <th className="py-3 px-4">Status</th>
+                <th className="py-3 px-4">Plan Expiry (Date & Time)</th>
                 <th className="py-3 px-4">Created Date</th>
                 <th className="py-3 px-4 text-right">Actions</th>
               </tr>
@@ -162,69 +163,113 @@ export default async function AdminDashboardPage() {
             <tbody className="divide-y divide-zinc-100">
               {tenants.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-zinc-400 text-xs">
+                  <td colSpan={8} className="py-8 text-center text-zinc-400 text-xs">
                     No cafe tenants found in database.
                   </td>
                 </tr>
               ) : (
-                tenants.map((t) => (
-                  <tr key={t.id} className="hover:bg-amber-50/40 transition-colors">
-                    <td className="py-3.5 px-4">
-                      <div className="font-bold text-zinc-950">{t.name}</div>
-                      <div className="text-[11px] text-zinc-500 font-mono">slug: /{t.slug}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-700">
-                      <div className="font-semibold text-zinc-900">{t.owner?.full_name || 'Cafe Owner'}</div>
-                      <div className="text-[11px] text-zinc-500">{t.contact_phone || t.owner?.email}</div>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-600">
-                      <div className="font-semibold text-zinc-900">{t.total_tables || 0} Tables configured</div>
-                      <div className="text-[11px] text-zinc-500">{t.total_orders || 0} Orders (₹{(t.total_revenue || 0).toLocaleString('en-IN')})</div>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${
-                          t.plan === 'enterprise'
-                            ? 'bg-purple-100 text-purple-800 border border-purple-200'
-                            : t.plan === 'pro'
-                            ? 'bg-amber-100 text-amber-900 border border-amber-300'
-                            : t.plan === 'starter'
-                            ? 'bg-blue-100 text-blue-800 border border-blue-200'
-                            : 'bg-zinc-100 text-zinc-800 border border-zinc-200'
-                        }`}
-                      >
-                        {t.plan}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
-                          t.is_active
-                            ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                            : 'bg-rose-50 text-rose-700 border border-rose-200'
-                        }`}
-                      >
-                        <span className={`w-1.5 h-1.5 rounded-full ${t.is_active ? 'bg-emerald-500' : 'bg-rose-500'}`} />
-                        {t.is_active ? 'Active' : 'Suspended'}
-                      </span>
-                    </td>
-                    <td className="py-3.5 px-4 text-zinc-500">
-                      {new Date(t.created_at).toLocaleDateString('en-IN', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </td>
-                    <td className="py-3.5 px-4 text-right">
-                      <Link
-                        href="/admin/tenants"
-                        className="text-xs text-amber-800 hover:text-amber-950 font-bold"
-                      >
-                        Manage
-                      </Link>
-                    </td>
-                  </tr>
-                ))
+                tenants.map((t) => {
+                  const expiryDate = t.trial_ends_at ? new Date(t.trial_ends_at) : null;
+                  const isExpired = expiryDate ? expiryDate.getTime() < Date.now() : false;
+
+                  return (
+                    <tr key={t.id} className="hover:bg-amber-50/40 transition-colors">
+                      <td className="py-3.5 px-4">
+                        <div className="font-bold text-zinc-950">{t.name}</div>
+                        <div className="text-[11px] text-zinc-500 font-mono">slug: /{t.slug}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-zinc-700">
+                        <div className="font-semibold text-zinc-900">{t.owner?.full_name || 'Cafe Owner'}</div>
+                        <div className="text-[11px] text-zinc-500">{t.contact_phone || t.owner?.email}</div>
+                      </td>
+                      <td className="py-3.5 px-4 text-zinc-600">
+                        <div className="font-semibold text-zinc-900">{t.total_tables || 0} Tables configured</div>
+                        <div className="text-[11px] text-zinc-500">{t.total_orders || 0} Orders (₹{(t.total_revenue || 0).toLocaleString('en-IN')})</div>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-block px-2.5 py-0.5 rounded-md text-[11px] font-bold uppercase tracking-wide ${
+                            t.plan === 'enterprise'
+                              ? 'bg-purple-100 text-purple-800 border border-purple-200'
+                              : t.plan === 'pro'
+                              ? 'bg-amber-100 text-amber-900 border border-amber-300'
+                              : t.plan === 'starter'
+                              ? 'bg-blue-100 text-blue-800 border border-blue-200'
+                              : 'bg-zinc-100 text-zinc-800 border border-zinc-200'
+                          }`}
+                        >
+                          {t.plan}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <span
+                          className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-bold ${
+                            t.is_active
+                              ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                              : 'bg-rose-50 text-rose-700 border border-rose-200'
+                          }`}
+                        >
+                          <span className={`w-1.5 h-1.5 rounded-full ${t.is_active ? 'bg-emerald-500' : 'bg-rose-500'}`} />
+                          {t.is_active ? 'Active' : 'Suspended'}
+                        </span>
+                      </td>
+                      <td className="py-3.5 px-4">
+                        {expiryDate ? (
+                          <div>
+                            <div className={`font-bold text-xs ${isExpired ? 'text-rose-600' : 'text-zinc-900'}`}>
+                              {expiryDate.toLocaleDateString('en-IN', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </div>
+                            <div className="text-[11px] text-zinc-500 font-mono flex items-center gap-1">
+                              <Clock className="w-3 h-3 text-amber-700 shrink-0" />
+                              <span>
+                                {expiryDate.toLocaleTimeString('en-IN', {
+                                  hour: '2-digit',
+                                  minute: '2-digit',
+                                  hour12: true,
+                                })}
+                              </span>
+                              {isExpired && (
+                                <span className="text-[10px] bg-rose-100 text-rose-700 px-1 rounded font-bold">
+                                  Expired
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="text-zinc-400 text-xs">No Expiry Set</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 text-zinc-500">
+                        <div>
+                          {new Date(t.created_at).toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </div>
+                        <div className="text-[11px] text-zinc-400 font-mono">
+                          {new Date(t.created_at).toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true,
+                          })}
+                        </div>
+                      </td>
+                      <td className="py-3.5 px-4 text-right">
+                        <Link
+                          href="/admin/tenants"
+                          className="text-xs text-amber-800 hover:text-amber-950 font-bold"
+                        >
+                          Manage
+                        </Link>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>

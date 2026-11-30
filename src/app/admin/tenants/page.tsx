@@ -267,20 +267,47 @@ export default function TenantsAdminPage() {
 
                     {/* Trial / Expiry */}
                     <td className="py-3.5 px-4 text-zinc-600 font-medium">
-                      <div>
-                        {new Date(t.trial_ends_at).toLocaleDateString('en-IN', {
-                          day: 'numeric',
-                          month: 'short',
-                          year: 'numeric',
-                        })}
-                      </div>
+                      {t.trial_ends_at ? (
+                        (() => {
+                          const exp = new Date(t.trial_ends_at);
+                          const isExp = exp.getTime() < Date.now();
+                          return (
+                            <div>
+                              <div className={`font-bold text-xs ${isExp ? 'text-rose-600' : 'text-zinc-900'}`}>
+                                {exp.toLocaleDateString('en-IN', {
+                                  day: 'numeric',
+                                  month: 'short',
+                                  year: 'numeric',
+                                })}
+                              </div>
+                              <div className="text-[11px] text-zinc-500 font-mono flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-amber-700 shrink-0" />
+                                <span>
+                                  {exp.toLocaleTimeString('en-IN', {
+                                    hour: '2-digit',
+                                    minute: '2-digit',
+                                    hour12: true,
+                                  })}
+                                </span>
+                                {isExp && (
+                                  <span className="text-[9px] bg-rose-100 text-rose-700 px-1 rounded font-bold">
+                                    Expired
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })()
+                      ) : (
+                        <div className="text-zinc-400 text-xs">No Expiry</div>
+                      )}
                       <button
                         onClick={() => handleExtendTrial(t.id)}
                         disabled={updatingId === t.id}
-                        className="text-[10px] text-amber-800 hover:text-amber-950 font-bold underline inline-flex items-center gap-1 mt-0.5"
+                        className="text-[10px] text-amber-800 hover:text-amber-950 font-bold underline inline-flex items-center gap-1 mt-1"
                       >
                         <Plus className="w-2.5 h-2.5" />
-                        <span>+14 Days</span>
+                        <span>+14 Days Extension</span>
                       </button>
                     </td>
 
