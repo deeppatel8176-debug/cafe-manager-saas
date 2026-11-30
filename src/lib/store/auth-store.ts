@@ -4,6 +4,7 @@ import { Profile, UserRole } from '@/types';
 
 interface AuthState {
   currentProfile: Profile | null;
+  tenant: { id: string; name: string; plan: string; is_active: boolean } | null;
   allStaff: Profile[];
   isAuthenticated: boolean;
   login: (email: string, pinOrPass: string) => Promise<{ success: boolean; error?: string }>;
@@ -17,6 +18,7 @@ export const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       currentProfile: null,
+      tenant: null,
       allStaff: [],
       isAuthenticated: false,
 
@@ -26,6 +28,7 @@ export const useAuthStore = create<AuthState>()(
           if (res.profile) {
             set({
               currentProfile: res.profile,
+              tenant: res.tenant || null,
               isAuthenticated: true,
               allStaff: [res.profile],
             });
@@ -61,7 +64,7 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: () => {
-        set({ currentProfile: null, isAuthenticated: false, allStaff: [] });
+        set({ currentProfile: null, tenant: null, isAuthenticated: false, allStaff: [] });
       },
 
       updateProfile: (updated) => {

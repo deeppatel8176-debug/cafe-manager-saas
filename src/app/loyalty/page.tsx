@@ -32,21 +32,22 @@ import { formatCurrency } from '@/lib/utils';
 
 // ─── Plan check hook ────────────────────────────────────────────────────────
 function usePlanCheck() {
-  const [plan, setPlan] = React.useState<string | null>(null);
-  const [loading, setLoading] = React.useState(true);
+  const { tenant } = useAuthStore();
+  const [plan, setPlan] = React.useState<string | null>(tenant?.plan || null);
+  const [loading, setLoading] = React.useState(!tenant);
 
   React.useEffect(() => {
-    fetch('/api/pricing')
+    fetch('/api/auth/me')
       .then((r) => r.json())
       .then((data) => {
-        // We detect the tenant's plan from the settings / auth session
-        // For now we read from localStorage flag set during login
-        const tenantPlan = localStorage.getItem('tenant_plan') || 'pro'; // default pro for demo
-        setPlan(tenantPlan);
+        const actualPlan = data?.tenant?.plan || localStorage.getItem('tenant_plan') || 'starter';
+        setPlan(actualPlan);
       })
-      .catch(() => setPlan('pro'))
+      .catch(() => {
+        setPlan(tenant?.plan || 'starter');
+      })
       .finally(() => setLoading(false));
-  }, []);
+  }, [tenant]);
 
   return { plan, loading, isPro: plan === 'pro' || plan === 'enterprise' };
 }

@@ -38,6 +38,36 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Table number is required' }, { status: 400 });
     }
 
+    // Check plan table limit (Starter plan is restricted to max 10 tables)
+    const tenantRes = await query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [resolvedTenantId]);
+    const tenantPlan = tenantRes.rows[0]?.plan;
+
+    if (tenantPlan === 'starter') {
+      // Check if this table already exists (updating doesn't increase count)
+      const existingTable = await query(
+        `SELECT id FROM cafe_tables WHERE tenant_id = $1 AND lower(table_number) = lower($2) LIMIT 1`,
+        [resolvedTenantId, String(table_number).trim()]
+      );
+
+      if (existingTable.rows.length === 0) {
+        const countRes = await query(
+          `SELECT COUNT(*)::int as count FROM cafe_tables WHERE tenant_id = $1`,
+          [resolvedTenantId]
+        );
+        const currentCount = countRes.rows[0]?.count || 0;
+        if (currentCount >= 10) {
+          return NextResponse.json(
+            {
+              error: 'Starter plan is limited to 10 tables only. Please upgrade to Pro for unlimited tables.',
+              limitReached: true,
+              maxTables: 10,
+            },
+            { status: 403 }
+          );
+        }
+      }
+    }
+
     const res = await query(
       `
       INSERT INTO cafe_tables (

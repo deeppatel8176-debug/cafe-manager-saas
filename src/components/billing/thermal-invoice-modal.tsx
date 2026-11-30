@@ -22,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Order, PaymentMethod } from '@/types';
 import { useCafeStore } from '@/lib/store/cafe-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 import { generateInvoicePdf } from '@/lib/pdf-generator';
 import { toast } from '@/lib/store/toast-store';
@@ -41,6 +42,7 @@ export function ThermalInvoiceModal({
   onPaymentComplete,
 }: ThermalInvoiceModalProps) {
   const { settings, updatePaymentStatus, updateOrderStatus, upsertCustomer, customers } = useCafeStore();
+  const { tenant } = useAuthStore();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('upi');
   const [cashTendered, setCashTendered] = useState<string>(String(order.total_amount));
   const [isSettled, setIsSettled] = useState(order.payment_status === 'paid');
@@ -51,8 +53,9 @@ export function ThermalInvoiceModal({
   const [phoneError, setPhoneError] = useState('');
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
-  // Loyalty points state
-  const loyaltyEnabled = settings.loyalty_enabled ?? true;
+  // Loyalty points state (Pro plan only)
+  const isProPlan = tenant?.plan === 'pro' || tenant?.plan === 'enterprise';
+  const loyaltyEnabled = isProPlan && (settings.loyalty_enabled ?? true);
   const pointsPer100 = settings.loyalty_points_per_100 ?? 10;
   const redemptionValue = settings.loyalty_redemption_value ?? 0.5;
   const minRedemption = settings.loyalty_min_redemption ?? 50;

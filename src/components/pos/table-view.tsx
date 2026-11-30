@@ -17,11 +17,15 @@ import {
   Layers,
   Sparkles,
   Trash2,
+  Lock,
+  Crown,
+  AlertTriangle,
 } from 'lucide-react';
 import { CafeTable, Order, TableStatus } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { useAuthStore } from '@/lib/store/auth-store';
 
 interface PosTableViewProps {
   tables: CafeTable[];
@@ -66,7 +70,13 @@ export function PosTableView({
   const [newSection, setNewSection] = useState('AC');
   const [newCapacity, setNewCapacity] = useState(4);
   const [isAddingTable, setIsAddingTable] = useState(false);
+  const [addTableError, setAddTableError] = useState<string | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
+
+  // Plan limit check
+  const { tenant } = useAuthStore();
+  const isStarter = tenant?.plan === 'starter';
+  const tableLimitReached = isStarter && tables.length >= 10;
 
   // Map of active orders by table ID
   const activeOrdersByTable = useMemo(() => {
@@ -177,6 +187,13 @@ export function PosTableView({
   const handleCreateNewTable = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!newTableNum.trim()) return;
+
+    if (tableLimitReached) {
+      setAddTableError('Starter plan allows maximum 10 tables. Please upgrade to Pro.');
+      return;
+    }
+
+    setAddTableError(null);
     setIsAddingTable(true);
     try {
       await onAddTable({
@@ -186,6 +203,8 @@ export function PosTableView({
       });
       setNewTableNum('');
       setShowAddTableModal(false);
+    } catch (err: any) {
+      setAddTableError(err.message || 'Could not add table.');
     } finally {
       setIsAddingTable(false);
     }
@@ -518,6 +537,41 @@ export function PosTableView({
             </div>
 
             <div className="space-y-3 text-xs">
+              {addTableError && (
+                <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">{addTableError}</p>
+                    {tableLimitReached && (
+                      <a
+                        href="/#pricing"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                      >
+                        <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {tableLimitReached && !addTableError && (
+                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">Starter Plan Table Limit Reached (10/10)</p>
+                    <p className="text-[11px] text-amber-700 mt-0.5">
+                      Starter plan is limited to 10 tables maximum.
+                    </p>
+                    <a
+                      href="/#pricing"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                    >
+                      <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →
+                    </a>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="font-semibold text-zinc-700 block mb-1">
                   Table Number / Name *
@@ -577,8 +631,14 @@ export function PosTableView({
               >
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm" disabled={isAddingTable}>
-                {isAddingTable ? 'Saving...' : 'Create Table'}
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={isAddingTable || tableLimitReached}
+                className="disabled:opacity-50"
+              >
+                {tableLimitReached ? 'Limit Reached' : isAddingTable ? 'Saving...' : 'Create Table'}
               </Button>
             </div>
           </form>

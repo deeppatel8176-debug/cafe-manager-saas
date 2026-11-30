@@ -280,13 +280,22 @@ export const useCafeStore = create<CafeStoreState>()(
             body: JSON.stringify(table),
           });
           const data = await res.json();
+          if (data.limitReached || data.error) {
+            // Roll back the table from local store
+            set((state) => ({
+              tables: state.tables.filter((t) => t.id !== tempId),
+            }));
+            throw new Error(data.error || 'Table limit reached for your plan.');
+          }
           if (data.table) {
             set((state) => ({
               tables: state.tables.map((t) => (t.id === tempId ? data.table : t)),
             }));
           }
-        } catch (err) {
-          console.error('Failed to sync table with Supabase:', err);
+        } catch (err: any) {
+          // If error thrown or network error, revert local optimistic update if limit was reached
+          console.error('Failed to sync table with database:', err);
+          throw err;
         }
       },
 

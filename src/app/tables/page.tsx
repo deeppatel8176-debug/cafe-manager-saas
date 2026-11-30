@@ -17,12 +17,15 @@ import {
   Trash2,
   Edit2,
   AlertTriangle,
+  Lock,
+  Crown,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { useCafeStore } from '@/lib/store/cafe-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 import { TableStatus, CafeTable } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { TableQrModal } from '@/components/tables/table-qr-modal';
@@ -30,10 +33,16 @@ import { TableQrGenerator } from '@/components/tables/table-qr-generator';
 
 export default function TablesPage() {
   const { tables, orders, addTable, updateTable, setTableStatus, deleteTable, settings } = useCafeStore();
+  const { tenant } = useAuthStore();
   const [activeView, setActiveView] = useState<'map' | 'qr'>('map');
   const [selectedSection, setSelectedSection] = useState<string>('all');
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedQrTable, setSelectedQrTable] = useState<CafeTable | null>(null);
+
+  // Plan limit check
+  const isStarter = tenant?.plan === 'starter';
+  const tableLimitReached = isStarter && tables.length >= 10;
+  const [addError, setAddError] = useState<string | null>(null);
 
   // Add Table state
   const [newTableNum, setNewTableNum] = useState('');
@@ -57,18 +66,29 @@ export default function TablesPage() {
     (t) => selectedSection === 'all' || t.section_name === selectedSection
   );
 
-  const handleAddTable = (e: React.FormEvent) => {
+  const handleAddTable = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newTableNum) return;
-    addTable({
-      table_number: newTableNum.trim(),
-      section_name: newTableSection.trim(),
-      capacity: Number(newTableCapacity),
-      status: 'available',
-      sort_order: tables.length + 1,
-    });
-    setNewTableNum('');
-    setShowAddModal(false);
+    if (!newTableNum.trim()) return;
+
+    if (tableLimitReached) {
+      setAddError('Starter plan is limited to 10 tables maximum. Please upgrade to Pro.');
+      return;
+    }
+
+    setAddError(null);
+    try {
+      await addTable({
+        table_number: newTableNum.trim(),
+        section_name: newTableSection.trim(),
+        capacity: Number(newTableCapacity),
+        status: 'available',
+        sort_order: tables.length + 1,
+      });
+      setNewTableNum('');
+      setShowAddModal(false);
+    } catch (err: any) {
+      setAddError(err.message || 'Could not add table.');
+    }
   };
 
   const handleOpenEdit = (table: CafeTable) => {
@@ -135,12 +155,51 @@ export default function TablesPage() {
             {activeView === 'qr' ? 'View Seating Map' : 'QR Standee Generator'}
           </Button>
 
-          <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="bg-amber-600 hover:bg-amber-700">
+          <Button
+            variant="primary"
+            size="sm"
+            onClick={() => {
+              setAddError(null);
+              setShowAddModal(true);
+            }}
+            className="bg-amber-600 hover:bg-amber-700"
+          >
             <Plus className="w-4 h-4 mr-1.5" />
             Add New Table
           </Button>
         </div>
       </div>
+
+      {/* Starter Plan Table Limit Banner */}
+      {isStarter && (
+        <div className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
+          tableLimitReached
+            ? 'bg-amber-50 border-amber-300 text-amber-900'
+            : 'bg-zinc-50 border-zinc-200 text-zinc-700'
+        }`}>
+          <div className="flex items-center gap-2.5">
+            <span className={`w-2 h-2 rounded-full ${tableLimitReached ? 'bg-amber-600 animate-pulse' : 'bg-emerald-500'}`} />
+            <div>
+              <span className="font-bold">Starter Plan Table Limit: </span>
+              <span>{tables.length} / 10 Tables Created</span>
+              {tableLimitReached && (
+                <span className="ml-2 font-semibold text-amber-800">
+                  (Maximum 10 tables limit reached!)
+                </span>
+              )}
+            </div>
+          </div>
+          {tableLimitReached && (
+            <a
+              href="/#pricing"
+              className="inline-flex items-center gap-1.5 bg-[#7A242B] hover:bg-[#621d23] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0"
+            >
+              <Crown className="w-3.5 h-3.5 text-amber-300" />
+              Upgrade to Pro for Unlimited
+            </a>
+          )}
+        </div>
+      )}
 
       {/* Main Mode Tabs */}
       <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
@@ -486,6 +545,41 @@ export default function TablesPage() {
             </div>
 
             <div className="space-y-3 text-xs">
+              {addError && (
+                <div className="p-2.5 bg-red-50 border border-red-200 rounded-lg text-red-700 text-xs flex items-start gap-2">
+                  <AlertTriangle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">{addError}</p>
+                    {tableLimitReached && (
+                      <a
+                        href="/#pricing"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                      >
+                        <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
+                      </a>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {tableLimitReached && !addError && (
+                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                  <div>
+                    <p className="font-semibold">Starter Plan Limit Reached</p>
+                    <p className="text-[11px] text-amber-700 mt-0.5">
+                      You have reached the maximum limit of 10 tables on the Starter plan.
+                    </p>
+                    <a
+                      href="/#pricing"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                    >
+                      <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →
+                    </a>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label className="font-semibold text-zinc-700 block mb-1">
                   Table Number or Label *
@@ -532,8 +626,14 @@ export default function TablesPage() {
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddModal(false)} className="text-xs">
                 Cancel
               </Button>
-              <Button type="submit" variant="primary" size="sm" className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold">
-                Save Table
+              <Button
+                type="submit"
+                variant="primary"
+                size="sm"
+                disabled={tableLimitReached}
+                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold disabled:opacity-50"
+              >
+                {tableLimitReached ? 'Limit Reached' : 'Save Table'}
               </Button>
             </div>
           </form>
