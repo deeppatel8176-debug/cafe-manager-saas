@@ -495,20 +495,6 @@ export function PosTableView({
             );
           })
         )}
-
-        {/* Quick Helper Seed link if user has only few tables */}
-        {tables.length > 0 && tables.length < 10 && (
-          <div className="pt-4 text-center">
-            <button
-              onClick={handleSeedClick}
-              disabled={isSeeding}
-              className="text-xs text-amber-800 hover:text-amber-950 font-bold underline inline-flex items-center gap-1"
-            >
-              <Sparkles className="w-3 h-3" />
-              {isSeeding ? 'Generating tables...' : 'Need Petpooja layout? Add Tables 1-9 (AC) & 10-21 (Garden) with 1-click'}
-            </button>
-          </div>
-        )}
       </div>
 
       {/* =========================================================================

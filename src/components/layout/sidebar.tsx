@@ -289,8 +289,7 @@ export function Sidebar() {
 
       {/* Footer Info & Sign Out */}
       <div className="p-3 border-t border-amber-100/60 text-[11px] text-zinc-500 flex flex-col gap-2 bg-zinc-50/50">
-        <div className="flex items-center justify-between">
-          <span className="font-mono text-[10px] text-zinc-400">Petpooja Engine v1.0</span>
+        <div className="flex items-center justify-end">
           <span className="flex items-center gap-1 text-emerald-600 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online
           </span>
