@@ -102,7 +102,7 @@ export default function LandingPage() {
     {
       question: 'Do I need special hardware or expensive POS machines to use this?',
       answer:
-        'No! Pie Cafe Manager is 100% cloud-based. You can run it on any existing laptop, desktop PC, Mac, iPad, or Android tablet through a standard web browser. It natively pairs with standard 80mm or 58mm USB, Bluetooth, and Network thermal receipt printers.',
+        'No! Cafe OS is 100% cloud-based. You can run it on any existing laptop, desktop PC, Mac, iPad, or Android tablet through a standard web browser. It natively pairs with standard 80mm or 58mm USB, Bluetooth, and Network thermal receipt printers.',
     },
     {
       question: 'How does the Dual Station (Kitchen KDS + Barista Bar) work?',
@@ -136,12 +136,16 @@ export default function LandingPage() {
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo & Name */}
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-[#7A242B] to-[#9E2E37] p-2 shadow-md shadow-amber-900/10 flex items-center justify-center">
-                <Coffee className="w-6 h-6 text-white" />
+              <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Cafe OS Logo"
+                  className="h-full w-full object-cover"
+                />
               </div>
               <div>
                 <span className="font-extrabold text-xl tracking-tight text-zinc-950 flex items-center gap-1.5">
-                  Pie Cafe <span className="text-amber-700">Manager</span>
+                  Cafe <span className="text-amber-700">OS</span>
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">
                   Cloud SaaS POS Suite
@@ -331,7 +335,7 @@ export default function LandingPage() {
                       <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                       <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                     </div>
-                    <span className="font-bold text-xs tracking-wide">Pie Cafe — POS Terminal [Indoor AC & Garden]</span>
+                    <span className="font-bold text-xs tracking-wide">Cafe OS — POS Terminal [Indoor AC & Garden]</span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] bg-black/20 px-3 py-1 rounded-full font-mono">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -467,7 +471,7 @@ export default function LandingPage() {
               Everything Your Cafe Needs to Run Flawlessly
             </h2>
             <p className="text-sm sm:text-base text-zinc-600">
-              Stop juggling paper slips, slow desktop software, and missed orders. Here is how Pie Cafe Manager transforms your daily operations.
+              Stop juggling paper slips, slow desktop software, and missed orders. Here is how Cafe OS transforms your daily operations.
             </p>
           </div>
 
@@ -789,10 +793,14 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-zinc-800">
             <div className="flex items-center gap-3">
-              <div className="w-8 h-8 rounded-xl bg-amber-600 flex items-center justify-center text-white">
-                <Coffee className="w-4 h-4" />
+              <div className="h-9 w-9 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+                <img
+                  src="/logo.png"
+                  alt="Cafe OS Logo"
+                  className="h-full w-full object-cover"
+                />
               </div>
-              <span className="font-bold text-base text-white">Pie Cafe Manager</span>
+              <span className="font-bold text-base text-white">Cafe OS</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-6 text-zinc-400">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
@@ -805,7 +813,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
-            <p>© {new Date().getFullYear()} Pie Cafe Manager SaaS. Built for high-volume modern hospitality.</p>
+            <p>© {new Date().getFullYear()} Cafe OS SaaS. Built for high-volume modern hospitality.</p>
             <div className="flex items-center gap-4">
               <span>GST & FSSAI Ready</span>
               <span>•</span>
