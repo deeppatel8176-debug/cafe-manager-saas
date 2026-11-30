@@ -34,7 +34,7 @@ import { Customer, Order } from '@/types';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 
 export default function CustomersPage() {
-  const { customers, orders, upsertCustomer, deleteCustomer } = useCafeStore();
+  const { customers, orders, settings, upsertCustomer, deleteCustomer } = useCafeStore();
 
   // Search & Filter State
   const [searchQuery, setSearchQuery] = useState('');
@@ -485,7 +485,7 @@ export default function CustomersPage() {
                     .toUpperCase();
 
                   const whatsappMessage = encodeURIComponent(
-                    `Hello ${cust.name}! Greetings from Pie Cafe ☕\nThank you for choosing us. Your loyalty points balance is: ${cust.loyalty_points || 0} pts.\nWe look forward to serving you again soon!`
+                    `Hello ${cust.name}! Greetings from ${settings.cafe_name || 'Cafe OS'} ☕\nThank you for choosing us. Your loyalty points balance is: ${cust.loyalty_points || 0} pts.\nWe look forward to serving you again soon!`
                   );
 
                   return (

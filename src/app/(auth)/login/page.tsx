@@ -119,7 +119,7 @@ export default function LoginPage() {
       </div>
 
       <p className="text-center text-xs text-zinc-400 mt-5">
-        © {new Date().getFullYear()} Cafe Manager SaaS. All rights reserved.
+        © {new Date().getFullYear()} Cafe OS SaaS. All rights reserved.
       </p>
     </div>
   );

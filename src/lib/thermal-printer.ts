@@ -477,7 +477,7 @@ export function generateKitchenKotHtml({
   if (kitchenItems.length === 0) {
     return `
       <div class="center bold" style="font-size: 15px; text-transform: uppercase;">
-        ${settings.cafe_name || 'PIE CAFE'}
+        ${settings.cafe_name || 'CAFE OS'}
       </div>
       <div class="center bold" style="font-size: 11px; margin: 3px 0; padding: 2px 0; background: #000; color: #fff; white-space: nowrap;">
         KITCHEN ORDER TICKET
@@ -608,7 +608,7 @@ export function generateBarKotHtml({
   if (barItems.length === 0) {
     return `
       <div class="center bold" style="font-size: 15px; text-transform: uppercase;">
-        ${settings.cafe_name || 'PIE CAFE'}
+        ${settings.cafe_name || 'CAFE OS'}
       </div>
       <div class="center bold" style="font-size: 11px; margin: 3px 0; padding: 2px 0; background: #000; color: #fff; white-space: nowrap;">
         BAR / BEVERAGE TICKET

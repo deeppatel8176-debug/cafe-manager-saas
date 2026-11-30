@@ -57,7 +57,7 @@ export async function generateInvoicePdf({
     let y = 10;
     pdf.setFont('helvetica', 'bold');
     pdf.setFontSize(13);
-    pdf.text(settings.cafe_name || 'Pie Cafe', 40, y, { align: 'center' });
+    pdf.text(settings.cafe_name || 'Cafe OS', 40, y, { align: 'center' });
     y += 5;
 
     pdf.setFont('helvetica', 'normal');
