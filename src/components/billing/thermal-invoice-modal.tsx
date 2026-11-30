@@ -15,6 +15,8 @@ import {
   AlertCircle,
   Download,
   FileCheck,
+  Gift,
+  Sparkles,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -38,7 +40,7 @@ export function ThermalInvoiceModal({
   onClose,
   onPaymentComplete,
 }: ThermalInvoiceModalProps) {
-  const { settings, updatePaymentStatus, updateOrderStatus, upsertCustomer } = useCafeStore();
+  const { settings, updatePaymentStatus, updateOrderStatus, upsertCustomer, customers } = useCafeStore();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('upi');
   const [cashTendered, setCashTendered] = useState<string>(String(order.total_amount));
   const [isSettled, setIsSettled] = useState(order.payment_status === 'paid');
@@ -49,6 +51,32 @@ export function ThermalInvoiceModal({
   const [phoneError, setPhoneError] = useState('');
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
+  // Loyalty points state
+  const loyaltyEnabled = settings.loyalty_enabled ?? true;
+  const pointsPer100 = settings.loyalty_points_per_100 ?? 10;
+  const redemptionValue = settings.loyalty_redemption_value ?? 0.5;
+  const minRedemption = settings.loyalty_min_redemption ?? 50;
+  const maxRedemptionPct = settings.loyalty_max_redemption_pct ?? 50;
+
+  // Find existing customer by phone
+  const existingCustomer = customerPhone
+    ? customers.find((c) => c.phone.replace(/\D/g, '').endsWith(customerPhone.replace(/\D/g, '')))
+    : order.customer
+    ? customers.find((c) => c.id === order.customer?.id)
+    : null;
+
+  const availablePoints = existingCustomer?.loyalty_points || 0;
+  const [redeemPoints, setRedeemPoints] = useState(false);
+  const [pointsToRedeem, setPointsToRedeem] = useState(0);
+
+  const maxRedeemablePoints = Math.min(
+    availablePoints,
+    Math.floor((order.total_amount * maxRedemptionPct) / (100 * redemptionValue))
+  );
+  const pointsDiscount = redeemPoints ? Math.min(pointsToRedeem, maxRedeemablePoints) * redemptionValue : 0;
+  const finalAmount = Math.max(0, order.total_amount - pointsDiscount);
+  const pointsEarned = loyaltyEnabled ? Math.round((finalAmount / 100) * pointsPer100) : 0;
+
   // Keep state synchronized with incoming order prop
   useEffect(() => {
     setCustomerPhone(order.customer?.phone || '');
@@ -56,6 +84,8 @@ export function ThermalInvoiceModal({
     setCashTendered(String(order.total_amount));
     setIsSettled(order.payment_status === 'paid');
     setPhoneError('');
+    setRedeemPoints(false);
+    setPointsToRedeem(0);
   }, [order]);
 
   if (!isOpen) return null;
@@ -106,7 +136,16 @@ export function ThermalInvoiceModal({
     if (customerPhone) {
       const cleanPhone = customerPhone.replace(/\D/g, '');
       if (cleanPhone.length >= 10) {
-        upsertCustomer({ phone: cleanPhone, name: customerName });
+        // Calculate points delta: earned - redeemed
+        const redeemedQty = redeemPoints ? Math.min(pointsToRedeem, maxRedeemablePoints) : 0;
+        const currentPts = existingCustomer?.loyalty_points || 0;
+        const newPoints = Math.max(0, currentPts - redeemedQty + pointsEarned);
+
+        upsertCustomer({
+          phone: cleanPhone,
+          name: customerName,
+          loyalty_points: newPoints,
+        });
         fetch('/api/orders', {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
@@ -332,10 +371,68 @@ export function ThermalInvoiceModal({
               )}
             </div>
 
+            {/* ── Loyalty Points Block (Pro feature) ── */}
+            {loyaltyEnabled && !isSettled && (
+              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-2 mb-3">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                    <Gift className="w-3.5 h-3.5" />
+                    Loyalty Points
+                  </div>
+                  {availablePoints >= minRedemption && (
+                    <button
+                      onClick={() => {
+                        setRedeemPoints(!redeemPoints);
+                        if (!redeemPoints) setPointsToRedeem(maxRedeemablePoints);
+                        else setPointsToRedeem(0);
+                      }}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${redeemPoints ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-100'}`}
+                    >
+                      {redeemPoints ? '✓ Redeeming' : 'Redeem Points'}
+                    </button>
+                  )}
+                </div>
+
+                {existingCustomer ? (
+                  <div className="text-xs text-amber-800 space-y-1">
+                    <div className="flex justify-between">
+                      <span>Available balance</span>
+                      <span className="font-bold">{availablePoints.toLocaleString()} pts</span>
+                    </div>
+                    {redeemPoints && availablePoints >= minRedemption && (
+                      <div className="flex items-center gap-2 pt-1">
+                        <span className="shrink-0">Redeem:</span>
+                        <input
+                          type="number"
+                          min={minRedemption}
+                          max={maxRedeemablePoints}
+                          value={pointsToRedeem}
+                          onChange={(e) => setPointsToRedeem(Math.min(maxRedeemablePoints, Math.max(0, Number(e.target.value))))}
+                          className="w-20 h-7 text-xs text-center border border-amber-300 rounded-lg bg-white font-mono font-bold"
+                        />
+                        <span className="text-amber-700">pts = <strong>−{formatCurrency(pointsDiscount)}</strong></span>
+                      </div>
+                    )}
+                    {availablePoints < minRedemption && (
+                      <p className="text-[11px] text-amber-600">{minRedemption - availablePoints} more pts needed to redeem</p>
+                    )}
+                    <div className="flex justify-between pt-1 border-t border-amber-200">
+                      <span>Will earn this order</span>
+                      <span className="font-bold text-emerald-700">+{pointsEarned} pts</span>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-[11px] text-amber-700">
+                    <Sparkles className="w-3 h-3 inline mr-0.5" />
+                    Enter customer mobile to earn <strong>{pointsEarned} pts</strong> on this order
+                  </p>
+                )}
+              </div>
+            )}
+
             {/* Payment Method Selector */}
             <div className="space-y-2 mb-3">
-              <label className="text-xs font-semibold text-zinc-700 block">Select Payment Mode</label>
-              <div className="grid grid-cols-2 gap-2">
+              <label className="text-xs font-semibold text-zinc-700 block">Select Payment Mode</label>              <div className="grid grid-cols-2 gap-2">
                 {[
                   { id: 'upi', label: 'UPI / Dynamic QR', icon: Smartphone },
                   { id: 'cash', label: 'Cash in Hand', icon: IndianRupee },
@@ -389,6 +486,13 @@ export function ThermalInvoiceModal({
 
           {/* Action Buttons */}
           <div className="space-y-2 pt-3 border-t border-zinc-200">
+            {/* Loyalty discount summary */}
+            {!isSettled && loyaltyEnabled && redeemPoints && pointsDiscount > 0 && (
+              <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between font-semibold">
+                <span className="flex items-center gap-1"><Gift className="w-3.5 h-3.5" /> Loyalty Discount</span>
+                <span>−{formatCurrency(pointsDiscount)} → Pay <strong>{formatCurrency(finalAmount)}</strong></span>
+              </div>
+            )}
             {!isSettled ? (
               <Button
                 variant="primary"
@@ -397,12 +501,17 @@ export function ThermalInvoiceModal({
                 className="w-full text-sm font-bold shadow-md"
               >
                 <CheckCircle className="w-4 h-4 mr-2" />
-                Confirm Payment & Settle Bill
+                Confirm Payment &amp; Settle Bill
               </Button>
             ) : (
               <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-center text-xs font-bold flex items-center justify-center gap-2 border border-emerald-200">
                 <CheckCircle className="w-4 h-4 text-emerald-600" />
                 Bill Settled ({selectedMethod.toUpperCase()})
+                {loyaltyEnabled && pointsEarned > 0 && (
+                  <span className="ml-2 bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px] border border-amber-200">
+                    +{pointsEarned} pts earned 🎁
+                  </span>
+                )}
               </div>
             )}
 

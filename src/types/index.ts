@@ -27,6 +27,16 @@ export interface Profile {
   avatar_url?: string;
 }
 
+export interface LoyaltySettings {
+  loyalty_enabled: boolean;
+  points_per_100: number;        // points earned per ₹100 spent (default 10)
+  redemption_value: number;      // 1 point = ₹X (default 0.5)
+  min_redemption_points: number; // minimum points to redeem (default 50)
+  max_redemption_pct: number;    // max % of bill redeemable (default 50)
+  points_expiry_days: number;    // 0 = no expiry (default 365)
+  welcome_bonus_points: number;  // points on first visit (default 20)
+}
+
 export interface CafeSettings {
   id: string;
   cafe_name: string;
@@ -62,6 +72,14 @@ export interface CafeSettings {
   enable_auto_inventory_deduction: boolean;
   enable_round_off: boolean;
   business_hours?: Record<string, { open: string; close: string }>;
+  // Loyalty Program (Pro plan only)
+  loyalty_enabled?: boolean;
+  loyalty_points_per_100?: number;
+  loyalty_redemption_value?: number;
+  loyalty_min_redemption?: number;
+  loyalty_max_redemption_pct?: number;
+  loyalty_expiry_days?: number;
+  loyalty_welcome_bonus?: number;
 }
 
 export interface Category {

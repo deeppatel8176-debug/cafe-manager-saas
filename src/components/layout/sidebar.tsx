@@ -18,6 +18,8 @@ import {
   ArrowRightLeft,
   X,
   LogOut,
+  Gift,
+  Crown,
 } from 'lucide-react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { cn } from '@/lib/utils';
@@ -108,6 +110,13 @@ export function Sidebar() {
       badge: customers.length > 0 ? customers.length : undefined,
       badgeColor: 'bg-amber-600',
       roles: ['super_admin', 'manager', 'cashier'],
+    },
+    {
+      title: 'Loyalty Points',
+      href: '/loyalty',
+      icon: Gift,
+      proBadge: true,
+      roles: ['super_admin', 'manager'],
     },
     {
       title: 'Reports & GST',
@@ -261,6 +270,11 @@ export function Sidebar() {
                   >
                     {item.shortcut}
                   </kbd>
+                )}
+                {(item as any).proBadge && (
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300">
+                    <Crown className="w-2.5 h-2.5" />PRO
+                  </span>
                 )}
                 {item.badge && (
                   <span
