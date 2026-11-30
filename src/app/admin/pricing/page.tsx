@@ -14,6 +14,7 @@ import {
   AlertCircle,
   Plus,
   Trash2,
+  Percent,
 } from 'lucide-react';
 import { SaaSPlan } from '@/types/saas';
 import { getPricingPlans, updatePricingPlan } from '../actions';
@@ -24,6 +25,12 @@ export default function AdminPricingPage() {
   const [editingPlan, setEditingPlan] = useState<SaaSPlan | null>(null);
   const [editingFeatures, setEditingFeatures] = useState<string[]>([]);
   const [newFeatureText, setNewFeatureText] = useState('');
+  
+  // Real-time reactive price & discount state
+  const [modalMonthly, setModalMonthly] = useState<number>(0);
+  const [modalDiscount, setModalDiscount] = useState<number>(20);
+  const [modalYearly, setModalYearly] = useState<number>(0);
+
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -44,10 +51,39 @@ export default function AdminPricingPage() {
   }, []);
 
   const openEditModal = (plan: SaaSPlan) => {
+    const m = Number(plan.monthly_price) || 0;
+    const y = Number(plan.yearly_price) || 0;
+    const initialDiscount = m > 0 && y > 0 && y < m ? Math.round(((m - y) / m) * 100) : 20;
+
     setEditingPlan(plan);
     setEditingFeatures([...(plan.features || [])]);
     setNewFeatureText('');
     setSaveError(null);
+
+    setModalMonthly(m);
+    setModalDiscount(initialDiscount);
+    setModalYearly(y || Math.round(m * (1 - initialDiscount / 100)));
+  };
+
+  // Real-time handlers
+  const handleMonthlyChange = (newVal: number) => {
+    const m = Math.max(0, newVal);
+    setModalMonthly(m);
+    setModalYearly(Math.round(m * (1 - modalDiscount / 100)));
+  };
+
+  const handleDiscountChange = (newDiscount: number) => {
+    const d = Math.max(0, Math.min(100, newDiscount));
+    setModalDiscount(d);
+    setModalYearly(Math.round(modalMonthly * (1 - d / 100)));
+  };
+
+  const handleYearlyChange = (newYearly: number) => {
+    const y = Math.max(0, newYearly);
+    setModalYearly(y);
+    if (modalMonthly > 0 && y <= modalMonthly) {
+      setModalDiscount(Math.round(((modalMonthly - y) / modalMonthly) * 100));
+    }
   };
 
   const handleAddFeature = () => {
@@ -71,8 +107,8 @@ export default function AdminPricingPage() {
       name: (formData.get('name') as string).trim(),
       badge: (formData.get('badge') as string).trim(),
       description: (formData.get('description') as string).trim(),
-      monthly_price: Number(formData.get('monthly_price')) || 0,
-      yearly_price: Number(formData.get('yearly_price')) || 0,
+      monthly_price: modalMonthly,
+      yearly_price: modalYearly,
       is_popular: formData.get('is_popular') === 'on',
       is_active: formData.get('is_active') === 'on',
       features: editingFeatures,
@@ -99,7 +135,7 @@ export default function AdminPricingPage() {
         <div>
           <h1 className="text-2xl font-black tracking-tight text-zinc-950">Pricing & Subscription Plans</h1>
           <p className="text-xs text-zinc-600 mt-0.5">
-            Manage SaaS pricing tiers, feature packages, and rates. Changes reflect dynamically on the Landing Page!
+            Manage SaaS pricing tiers, yearly discount rates, and packages. Changes reflect dynamically on the Landing Page!
           </p>
         </div>
 
@@ -161,86 +197,99 @@ export default function AdminPricingPage() {
             <p className="text-sm">No plans configured yet.</p>
           </div>
         ) : (
-          plans.map((plan) => (
-            <div
-              key={plan.id}
-              className={`rounded-3xl p-6 bg-white border flex flex-col justify-between shadow-xs transition-all relative ${
-                plan.is_popular
-                  ? 'border-2 border-amber-500 shadow-md shadow-amber-950/10'
-                  : 'border-zinc-200'
-              }`}
-            >
-              {plan.is_popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full shadow-2xs">
-                  {plan.badge || 'Popular'}
-                </div>
-              )}
+          plans.map((plan) => {
+            const discountPct = plan.monthly_price > 0 && plan.yearly_price < plan.monthly_price
+              ? Math.round(((plan.monthly_price - plan.yearly_price) / plan.monthly_price) * 100)
+              : 0;
 
-              <div className="space-y-4">
-                <div className="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 className="font-extrabold text-lg text-zinc-950">{plan.name}</h3>
-                    <p className="text-xs text-zinc-500 mt-0.5">{plan.description}</p>
+            return (
+              <div
+                key={plan.id}
+                className={`rounded-3xl p-6 bg-white border flex flex-col justify-between shadow-xs transition-all relative ${
+                  plan.is_popular
+                    ? 'border-2 border-amber-500 shadow-md shadow-amber-950/10'
+                    : 'border-zinc-200'
+                }`}
+              >
+                {plan.is_popular && (
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full shadow-2xs">
+                    {plan.badge || 'Popular'}
                   </div>
+                )}
+
+                <div className="space-y-4">
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="font-extrabold text-lg text-zinc-950">{plan.name}</h3>
+                      <p className="text-xs text-zinc-500 mt-0.5">{plan.description}</p>
+                    </div>
+                    <button
+                      onClick={() => openEditModal(plan)}
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-800 hover:bg-amber-50 transition-colors shrink-0"
+                      title="Edit Plan Pricing"
+                    >
+                      <Edit2 className="w-4 h-4" />
+                    </button>
+                  </div>
+
+                  {/* Price Display */}
+                  <div className="bg-[#FDFBF7] border border-amber-200/70 p-3.5 rounded-2xl">
+                    <div className="flex items-baseline gap-1">
+                      <span className="text-3xl font-black text-zinc-950">₹{plan.monthly_price}</span>
+                      <span className="text-xs font-semibold text-zinc-500">/ month</span>
+                    </div>
+                    <div className="flex items-center justify-between text-[11px] text-zinc-600 mt-1.5">
+                      <span>
+                        Yearly: <b className="text-zinc-900">₹{plan.yearly_price}/mo</b> (₹{plan.yearly_price * 12}/yr)
+                      </span>
+                      {discountPct > 0 && (
+                        <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px]">
+                          Save {discountPct}%
+                        </span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Plan Metrics */}
+                  <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                    <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
+                      <span className="text-zinc-500 block">Subscribers</span>
+                      <span className="font-bold text-zinc-900 text-xs">{plan.subscriber_count || 0} Cafes</span>
+                    </div>
+                    <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
+                      <span className="text-zinc-500 block">Status</span>
+                      <span className={`font-bold text-xs ${plan.is_active ? 'text-emerald-700' : 'text-zinc-400'}`}>
+                        {plan.is_active ? 'Active' : 'Archived'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Features List */}
+                  <div className="space-y-2 pt-2 border-t border-zinc-100">
+                    <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
+                      Feature Inclusions
+                    </span>
+                    {(plan.features || []).map((feat, i) => (
+                      <div key={i} className="flex items-start gap-2 text-xs text-zinc-700">
+                        <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                        <span>{feat}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="pt-6">
                   <button
                     onClick={() => openEditModal(plan)}
-                    className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-800 hover:bg-amber-50 transition-colors shrink-0"
-                    title="Edit Plan Pricing"
+                    className="w-full py-2.5 rounded-xl border border-zinc-300 hover:border-amber-400 text-zinc-800 hover:text-amber-950 font-bold text-xs transition-colors shadow-2xs flex items-center justify-center gap-1.5"
                   >
-                    <Edit2 className="w-4 h-4" />
+                    <Edit2 className="w-3.5 h-3.5" />
+                    <span>Configure Tier & Pricing</span>
                   </button>
                 </div>
-
-                {/* Price Display */}
-                <div className="bg-[#FDFBF7] border border-amber-200/70 p-3.5 rounded-2xl">
-                  <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-zinc-950">₹{plan.monthly_price}</span>
-                    <span className="text-xs font-semibold text-zinc-500">/ month</span>
-                  </div>
-                  <p className="text-[11px] text-zinc-600 mt-1">
-                    Yearly Rate: <b className="text-zinc-900">₹{plan.yearly_price}/mo</b> (₹{plan.yearly_price * 12}/yr)
-                  </p>
-                </div>
-
-                {/* Plan Metrics */}
-                <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
-                  <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
-                    <span className="text-zinc-500 block">Subscribers</span>
-                    <span className="font-bold text-zinc-900 text-xs">{plan.subscriber_count || 0} Cafes</span>
-                  </div>
-                  <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
-                    <span className="text-zinc-500 block">Status</span>
-                    <span className={`font-bold text-xs ${plan.is_active ? 'text-emerald-700' : 'text-zinc-400'}`}>
-                      {plan.is_active ? 'Active' : 'Archived'}
-                    </span>
-                  </div>
-                </div>
-
-                {/* Features List */}
-                <div className="space-y-2 pt-2 border-t border-zinc-100">
-                  <span className="text-[10px] font-bold text-zinc-400 uppercase tracking-wider block">
-                    Feature Inclusions
-                  </span>
-                  {(plan.features || []).map((feat, i) => (
-                    <div key={i} className="flex items-start gap-2 text-xs text-zinc-700">
-                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0 mt-0.5" />
-                      <span>{feat}</span>
-                    </div>
-                  ))}
-                </div>
               </div>
-
-              <div className="pt-6">
-                <button
-                  onClick={() => openEditModal(plan)}
-                  className="w-full py-2.5 rounded-xl border border-zinc-300 hover:border-amber-400 text-zinc-800 hover:text-amber-950 font-bold text-xs transition-colors shadow-2xs flex items-center justify-center gap-1.5"
-                >
-                  <Edit2 className="w-3.5 h-3.5" />
-                  <span>Configure Tier & Features</span>
-                </button>
-              </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
 
@@ -254,7 +303,7 @@ export default function AdminPricingPage() {
             <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
               <div>
                 <h3 className="font-bold text-base text-zinc-900">Configure {editingPlan.name}</h3>
-                <p className="text-[11px] text-zinc-500">Changes will instantly sync to the live Landing Page.</p>
+                <p className="text-[11px] text-zinc-500">Updating Monthly Price or Discount auto-calculates the yearly plan.</p>
               </div>
               <button
                 type="button"
@@ -272,7 +321,8 @@ export default function AdminPricingPage() {
               </div>
             )}
 
-            <div className="space-y-3 text-xs max-h-[60vh] overflow-y-auto pr-1">
+            <div className="space-y-4 text-xs max-h-[60vh] overflow-y-auto pr-1">
+              {/* Plan Name */}
               <div>
                 <label className="font-bold text-zinc-700 block mb-1">Plan Display Name *</label>
                 <input
@@ -284,28 +334,82 @@ export default function AdminPricingPage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="font-bold text-zinc-700 block mb-1">Monthly Price (₹) *</label>
-                  <input
-                    type="number"
-                    name="monthly_price"
-                    defaultValue={editingPlan.monthly_price}
-                    required
-                    min="0"
-                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
+              {/* 3-Column Automatic Pricing & Discount Grid */}
+              <div className="p-3.5 bg-amber-50/50 border border-amber-200/80 rounded-2xl space-y-3">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  {/* Monthly Price */}
+                  <div>
+                    <label className="font-bold text-zinc-800 block mb-1">Monthly Price (₹) *</label>
+                    <input
+                      type="number"
+                      name="monthly_price"
+                      value={modalMonthly}
+                      onChange={(e) => handleMonthlyChange(Number(e.target.value) || 0)}
+                      required
+                      min="0"
+                      className="w-full px-3 py-2 bg-white border border-zinc-300 rounded-xl text-zinc-900 font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                    />
+                  </div>
+
+                  {/* Yearly Discount % */}
+                  <div>
+                    <label className="font-bold text-amber-900 block mb-1">
+                      Yearly Discount (%)
+                    </label>
+                    <div className="relative">
+                      <input
+                        type="number"
+                        value={modalDiscount}
+                        onChange={(e) => handleDiscountChange(Number(e.target.value) || 0)}
+                        min="0"
+                        max="100"
+                        className="w-full pl-3 pr-7 py-2 border border-amber-400 bg-white rounded-xl text-amber-900 font-black focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                      />
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-xs font-bold text-amber-800">%</span>
+                    </div>
+                  </div>
+
+                  {/* Calculated Yearly Rate / Mo */}
+                  <div>
+                    <label className="font-bold text-emerald-900 block mb-1">Yearly Rate / Mo (₹) *</label>
+                    <input
+                      type="number"
+                      name="yearly_price"
+                      value={modalYearly}
+                      onChange={(e) => handleYearlyChange(Number(e.target.value) || 0)}
+                      required
+                      min="0"
+                      className="w-full px-3 py-2 bg-emerald-50/80 border border-emerald-300 rounded-xl text-emerald-950 font-bold focus:outline-none focus:ring-2 focus:ring-emerald-500/50"
+                    />
+                  </div>
                 </div>
-                <div>
-                  <label className="font-bold text-zinc-700 block mb-1">Yearly Rate / Mo (₹) *</label>
-                  <input
-                    type="number"
-                    name="yearly_price"
-                    defaultValue={editingPlan.yearly_price}
-                    required
-                    min="0"
-                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                  />
+
+                {/* Quick Presets & Real-time Live Savings Summary */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-amber-200/60">
+                  <div className="flex items-center gap-1.5">
+                    <span className="text-[10px] font-bold text-zinc-500">Presets:</span>
+                    {[10, 15, 20, 25, 30].map((pct) => (
+                      <button
+                        key={pct}
+                        type="button"
+                        onClick={() => handleDiscountChange(pct)}
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-bold transition-all ${
+                          modalDiscount === pct
+                            ? 'bg-amber-800 text-white shadow-2xs'
+                            : 'bg-white border border-amber-200 text-amber-900 hover:bg-amber-100'
+                        }`}
+                      >
+                        {pct}%
+                      </button>
+                    ))}
+                  </div>
+
+                  <div className="text-[11px] text-zinc-600">
+                    Billed: <b className="text-zinc-900">₹{(modalYearly * 12).toLocaleString('en-IN')}/yr</b>
+                    <span className="text-emerald-700 font-bold ml-1.5">
+                      (Saves ₹{Math.max(0, (modalMonthly * 12) - (modalYearly * 12)).toLocaleString('en-IN')}/yr)
+                    </span>
+                  </div>
                 </div>
               </div>
 
@@ -333,7 +437,7 @@ export default function AdminPricingPage() {
               {/* Dynamic Features List */}
               <div className="pt-2 border-t border-zinc-100 space-y-2">
                 <label className="font-bold text-zinc-800 block">Features Included in this Plan</label>
-                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                <div className="space-y-1.5 max-h-36 overflow-y-auto">
                   {editingFeatures.map((feat, idx) => (
                     <div key={idx} className="flex items-center gap-2 p-2 bg-zinc-50 border border-zinc-200 rounded-xl">
                       <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
