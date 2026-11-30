@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import {
@@ -37,7 +37,7 @@ export default function LandingPage() {
     setOpenFaq(openFaq === index ? null : index);
   };
 
-  const pricingPlans = [
+  const initialPricingPlans = [
     {
       name: 'Starter Cafe',
       badge: 'Best for Small Cafes',
@@ -97,6 +97,36 @@ export default function LandingPage() {
       href: '/register?plan=enterprise',
     },
   ];
+
+  const [pricingPlans, setPricingPlans] = useState(initialPricingPlans);
+
+  // Dynamically load pricing plans from Super Admin configured database
+  useEffect(() => {
+    fetch('/api/pricing')
+      .then((res) => res.json())
+      .then((data) => {
+        if (data.plans && Array.isArray(data.plans) && data.plans.length > 0) {
+          const mapped = data.plans.map((p: any) => ({
+            name: p.name,
+            badge: p.badge || (p.is_popular ? 'Most Popular' : ''),
+            description: p.description,
+            monthlyPrice: Number(p.monthly_price) || 0,
+            yearlyPrice: Number(p.yearly_price) || 0,
+            highlight: Boolean(p.is_popular),
+            features: Array.isArray(p.features) ? p.features : [],
+            ctaText:
+              p.id === 'enterprise'
+                ? 'Contact Enterprise'
+                : p.is_popular
+                ? 'Start Pro Free Trial'
+                : 'Start 14-Day Free Trial',
+            href: `/register?plan=${p.id}`,
+          }));
+          setPricingPlans(mapped);
+        }
+      })
+      .catch((err) => console.error('Failed to load dynamic pricing plans:', err));
+  }, []);
 
   const faqs = [
     {

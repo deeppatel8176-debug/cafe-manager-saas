@@ -12,6 +12,8 @@ import {
   TrendingUp,
   X,
   AlertCircle,
+  Plus,
+  Trash2,
 } from 'lucide-react';
 import { SaaSPlan } from '@/types/saas';
 import { getPricingPlans, updatePricingPlan } from '../actions';
@@ -20,6 +22,8 @@ export default function AdminPricingPage() {
   const [plans, setPlans] = useState<SaaSPlan[]>([]);
   const [loading, setLoading] = useState(true);
   const [editingPlan, setEditingPlan] = useState<SaaSPlan | null>(null);
+  const [editingFeatures, setEditingFeatures] = useState<string[]>([]);
+  const [newFeatureText, setNewFeatureText] = useState('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
 
@@ -39,6 +43,23 @@ export default function AdminPricingPage() {
     fetchPlans();
   }, []);
 
+  const openEditModal = (plan: SaaSPlan) => {
+    setEditingPlan(plan);
+    setEditingFeatures([...(plan.features || [])]);
+    setNewFeatureText('');
+    setSaveError(null);
+  };
+
+  const handleAddFeature = () => {
+    if (!newFeatureText.trim()) return;
+    setEditingFeatures([...editingFeatures, newFeatureText.trim()]);
+    setNewFeatureText('');
+  };
+
+  const handleRemoveFeature = (index: number) => {
+    setEditingFeatures(editingFeatures.filter((_, i) => i !== index));
+  };
+
   const handleSavePlan = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (!editingPlan) return;
@@ -54,6 +75,7 @@ export default function AdminPricingPage() {
       yearly_price: Number(formData.get('yearly_price')) || 0,
       is_popular: formData.get('is_popular') === 'on',
       is_active: formData.get('is_active') === 'on',
+      features: editingFeatures,
     };
 
     const res = await updatePricingPlan(editingPlan.id, updated);
@@ -76,13 +98,15 @@ export default function AdminPricingPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <h1 className="text-2xl font-black tracking-tight text-zinc-950">Pricing & Subscription Plans</h1>
-          <p className="text-xs text-zinc-600 mt-0.5">Configure SaaS pricing tiers, feature packages, and subscriber rates</p>
+          <p className="text-xs text-zinc-600 mt-0.5">
+            Manage SaaS pricing tiers, feature packages, and rates. Changes reflect dynamically on the Landing Page!
+          </p>
         </div>
 
         <button
           onClick={fetchPlans}
           disabled={loading}
-          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
+          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Plans</span>
@@ -159,7 +183,7 @@ export default function AdminPricingPage() {
                     <p className="text-xs text-zinc-500 mt-0.5">{plan.description}</p>
                   </div>
                   <button
-                    onClick={() => setEditingPlan(plan)}
+                    onClick={() => openEditModal(plan)}
                     className="p-1.5 rounded-lg text-zinc-400 hover:text-amber-800 hover:bg-amber-50 transition-colors shrink-0"
                     title="Edit Plan Pricing"
                   >
@@ -208,11 +232,11 @@ export default function AdminPricingPage() {
 
               <div className="pt-6">
                 <button
-                  onClick={() => setEditingPlan(plan)}
+                  onClick={() => openEditModal(plan)}
                   className="w-full py-2.5 rounded-xl border border-zinc-300 hover:border-amber-400 text-zinc-800 hover:text-amber-950 font-bold text-xs transition-colors shadow-2xs flex items-center justify-center gap-1.5"
                 >
                   <Edit2 className="w-3.5 h-3.5" />
-                  <span>Configure Tier</span>
+                  <span>Configure Tier & Features</span>
                 </button>
               </div>
             </div>
@@ -222,13 +246,16 @@ export default function AdminPricingPage() {
 
       {/* EDIT PLAN MODAL */}
       {editingPlan && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-2xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-2xs animate-in fade-in overflow-y-auto">
           <form
             onSubmit={handleSavePlan}
-            className="bg-white rounded-3xl shadow-xl max-w-md w-full p-6 space-y-4 border border-zinc-200"
+            className="bg-white rounded-3xl shadow-xl max-w-lg w-full p-6 space-y-4 border border-zinc-200 my-8"
           >
             <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-base text-zinc-900">Edit {editingPlan.name}</h3>
+              <div>
+                <h3 className="font-bold text-base text-zinc-900">Configure {editingPlan.name}</h3>
+                <p className="text-[11px] text-zinc-500">Changes will instantly sync to the live Landing Page.</p>
+              </div>
               <button
                 type="button"
                 onClick={() => setEditingPlan(null)}
@@ -245,9 +272,9 @@ export default function AdminPricingPage() {
               </div>
             )}
 
-            <div className="space-y-3 text-xs">
+            <div className="space-y-3 text-xs max-h-[60vh] overflow-y-auto pr-1">
               <div>
-                <label className="font-bold text-zinc-700 block mb-1">Plan Name</label>
+                <label className="font-bold text-zinc-700 block mb-1">Plan Display Name *</label>
                 <input
                   type="text"
                   name="name"
@@ -259,7 +286,7 @@ export default function AdminPricingPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="font-bold text-zinc-700 block mb-1">Monthly Price (₹)</label>
+                  <label className="font-bold text-zinc-700 block mb-1">Monthly Price (₹) *</label>
                   <input
                     type="number"
                     name="monthly_price"
@@ -270,7 +297,7 @@ export default function AdminPricingPage() {
                   />
                 </div>
                 <div>
-                  <label className="font-bold text-zinc-700 block mb-1">Yearly Rate / Mo (₹)</label>
+                  <label className="font-bold text-zinc-700 block mb-1">Yearly Rate / Mo (₹) *</label>
                   <input
                     type="number"
                     name="yearly_price"
@@ -283,18 +310,18 @@ export default function AdminPricingPage() {
               </div>
 
               <div>
-                <label className="font-bold text-zinc-700 block mb-1">Badge Title</label>
+                <label className="font-bold text-zinc-700 block mb-1">Badge Pill (optional)</label>
                 <input
                   type="text"
                   name="badge"
                   defaultValue={editingPlan.badge}
-                  placeholder="e.g. Most Popular"
+                  placeholder="e.g. Most Popular or Best for Small Cafes"
                   className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
                 />
               </div>
 
               <div>
-                <label className="font-bold text-zinc-700 block mb-1">Description</label>
+                <label className="font-bold text-zinc-700 block mb-1">Short Description</label>
                 <textarea
                   name="description"
                   defaultValue={editingPlan.description}
@@ -303,7 +330,52 @@ export default function AdminPricingPage() {
                 />
               </div>
 
-              <div className="pt-2 flex items-center gap-6">
+              {/* Dynamic Features List */}
+              <div className="pt-2 border-t border-zinc-100 space-y-2">
+                <label className="font-bold text-zinc-800 block">Features Included in this Plan</label>
+                <div className="space-y-1.5 max-h-40 overflow-y-auto">
+                  {editingFeatures.map((feat, idx) => (
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-zinc-50 border border-zinc-200 rounded-xl">
+                      <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                      <span className="flex-1 text-xs text-zinc-800">{feat}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveFeature(idx)}
+                        className="text-zinc-400 hover:text-red-600 p-0.5"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Add new feature input */}
+                <div className="flex gap-2 pt-1">
+                  <input
+                    type="text"
+                    value={newFeatureText}
+                    onChange={(e) => setNewFeatureText(e.target.value)}
+                    placeholder="Add feature e.g. Contactless QR Standees..."
+                    className="flex-1 px-3 py-1.5 border border-zinc-300 rounded-xl text-xs text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter') {
+                        e.preventDefault();
+                        handleAddFeature();
+                      }
+                    }}
+                  />
+                  <button
+                    type="button"
+                    onClick={handleAddFeature}
+                    className="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 font-bold text-xs rounded-xl flex items-center gap-1 transition-colors shrink-0"
+                  >
+                    <Plus className="w-3 h-3" />
+                    <span>Add</span>
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-2 flex flex-wrap items-center gap-6 border-t border-zinc-100">
                 <label className="flex items-center gap-2 cursor-pointer font-semibold text-zinc-800">
                   <input
                     type="checkbox"
@@ -339,7 +411,7 @@ export default function AdminPricingPage() {
                 disabled={isSaving}
                 className="px-5 py-2 rounded-xl bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-xs shadow-sm disabled:opacity-50"
               >
-                {isSaving ? 'Saving Changes...' : 'Save Plan'}
+                {isSaving ? 'Saving Changes...' : 'Save & Publish'}
               </button>
             </div>
           </form>

@@ -136,7 +136,7 @@ export async function updateTenantPlan(tenantId: string, plan: Tenant['plan']) {
     const newStatus = plan === 'trial' ? 'trialing' : 'active';
     await query(
       `UPDATE tenants 
-       SET plan = $1, subscription_status = $2, updated_at = NOW() 
+       SET plan = $1::subscription_plan, subscription_status = $2, updated_at = NOW() 
        WHERE id = $3`,
       [plan, newStatus, tenantId]
     );
@@ -196,7 +196,7 @@ export async function getPricingPlans(): Promise<SaaSPlan[]> {
     const res = await query(`
       SELECT 
         p.*,
-        (SELECT COUNT(*)::int FROM tenants t WHERE t.plan = p.id AND t.is_active = true) as subscriber_count
+        (SELECT COUNT(*)::int FROM tenants t WHERE t.plan::text = p.id AND t.is_active = true) as subscriber_count
       FROM saas_pricing_plans p
       ORDER BY p.monthly_price ASC
     `);
