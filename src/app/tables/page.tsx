@@ -277,7 +277,7 @@ export default function TablesPage() {
               </Button>
             </div>
           ) : (
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
               {filteredTables.map((tbl) => {
                 const style = statusStyles[tbl.status];
                 const activeOrder = tbl.current_order_id
@@ -287,16 +287,29 @@ export default function TablesPage() {
                 return (
                   <div
                     key={tbl.id}
-                    className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-xs transition-all hover:shadow-md ${style.border}`}
+                    className={`rounded-2xl border p-4 flex flex-col justify-between bg-white shadow-xs transition-all hover:shadow-md overflow-hidden min-w-0 ${style.border}`}
                   >
-                    <div>
-                      {/* Table Header: Number, QR, Edit, Delete, Status */}
-                      <div className="flex items-center justify-between mb-2">
-                        <span className="font-mono font-black text-lg text-zinc-900">
+                    <div className="min-w-0">
+                      {/* Table Header: Number & Status Badge */}
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="font-mono font-black text-lg text-zinc-900 whitespace-nowrap truncate">
                           {tbl.table_number}
                         </span>
-                        <div className="flex items-center gap-1">
-                          {/* QR Code */}
+                        <span
+                          className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border shrink-0 ${style.bg} ${style.text} ${style.border}`}
+                        >
+                          {tbl.status}
+                        </span>
+                      </div>
+
+                      {/* Capacity + Quick QR / Edit Actions */}
+                      <div className="flex items-center justify-between gap-2 mb-3">
+                        <div className="flex items-center gap-1.5 text-xs text-zinc-500 min-w-0">
+                          <Users className="w-3.5 h-3.5 shrink-0" />
+                          <span className="truncate">{tbl.capacity} Seats ({tbl.section_name})</span>
+                        </div>
+
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             onClick={() => setSelectedQrTable(tbl)}
                             className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
@@ -304,8 +317,6 @@ export default function TablesPage() {
                           >
                             <QrCode className="w-3.5 h-3.5" />
                           </button>
-
-                          {/* Edit Table */}
                           <button
                             onClick={() => handleOpenEdit(tbl)}
                             className="p-1 rounded-md text-zinc-500 hover:text-amber-800 hover:bg-amber-50 border border-zinc-200 hover:border-amber-200 transition-colors"
@@ -313,27 +324,7 @@ export default function TablesPage() {
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                           </button>
-
-                          {/* Delete Table */}
-                          <button
-                            onClick={() => setTableToDelete(tbl)}
-                            className="p-1 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 hover:border-rose-200 transition-colors"
-                            title={`Delete Table ${tbl.table_number}`}
-                          >
-                            <Trash2 className="w-3.5 h-3.5" />
-                          </button>
-
-                          <span
-                            className={`text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border ${style.bg} ${style.text} ${style.border}`}
-                          >
-                            {tbl.status}
-                          </span>
                         </div>
-                      </div>
-
-                      <div className="flex items-center gap-1.5 text-xs text-zinc-500 mb-3">
-                        <Users className="w-3.5 h-3.5" />
-                        <span>{tbl.capacity} Seats ({tbl.section_name})</span>
                       </div>
 
                       {activeOrder ? (
@@ -358,7 +349,7 @@ export default function TablesPage() {
                       <select
                         value={tbl.status}
                         onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
-                        className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer flex-1"
+                        className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer flex-1 min-w-0 w-full"
                       >
                         <option value="available">Mark Available</option>
                         <option value="occupied">Mark Occupied</option>
