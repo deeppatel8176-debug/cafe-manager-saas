@@ -15,6 +15,7 @@ export async function GET() {
         yearly_price::numeric as yearly_price,
         max_tables,
         max_staff,
+        COALESCE(max_outlets, 1) as max_outlets,
         features,
         is_popular,
         is_active
@@ -27,6 +28,7 @@ export async function GET() {
       ...row,
       monthly_price: Number(row.monthly_price) || 0,
       yearly_price: Number(row.yearly_price) || 0,
+      max_outlets: Number(row.max_outlets) || 1,
       features: Array.isArray(row.features) ? row.features : [],
     }));
 

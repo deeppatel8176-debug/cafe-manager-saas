@@ -11,6 +11,7 @@ export interface Tenant {
   stripe_subscription_id?: string;
   max_outlets: number;
   max_staff: number;
+  parent_tenant_id?: string | null;
   contact_email?: string;
   contact_phone?: string;
   created_at: string;
@@ -42,6 +43,7 @@ export interface SaaSPlan {
   yearly_price: number;
   max_tables: number;
   max_staff: number;
+  max_outlets?: number;
   features: string[];
   is_popular: boolean;
   is_active: boolean;

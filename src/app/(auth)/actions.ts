@@ -66,6 +66,9 @@ export async function registerAction(formData: FormData) {
   const fullName = (formData.get('full_name') as string || '').trim();
   const cafeName = (formData.get('cafe_name') as string || '').trim();
   const phone = (formData.get('phone') as string || '').trim();
+  const rawPlan = (formData.get('plan') as string || 'pro').trim().toLowerCase();
+  const selectedPlan: 'starter' | 'pro' | 'enterprise' =
+    rawPlan === 'starter' || rawPlan === 'enterprise' ? rawPlan : 'pro';
 
   if (!email || !password || !fullName || !cafeName) {
     return { error: 'Please fill in all required fields.' };
@@ -102,7 +105,15 @@ export async function registerAction(formData: FormData) {
       finalSlug = `${baseSlug}-${count}`;
     }
 
-    // 3. Create Tenant
+    // 3. Resolve plan limits from saas_pricing_plans
+    const planMetaRes = await query(
+      `SELECT COALESCE(max_outlets, 1) as max_outlets, COALESCE(max_staff, 5) as max_staff FROM saas_pricing_plans WHERE id = $1 LIMIT 1`,
+      [selectedPlan]
+    ).catch(() => ({ rows: [] as any[] }));
+    const maxOutlets = Number(planMetaRes.rows[0]?.max_outlets) || (selectedPlan === 'enterprise' ? 4 : 1);
+    const maxStaff = Number(planMetaRes.rows[0]?.max_staff) || (selectedPlan === 'enterprise' ? 999 : selectedPlan === 'pro' ? 5 : 1);
+
+    // 4. Create Tenant
     const tenantRes = await query(
       `
       INSERT INTO tenants (
@@ -112,12 +123,14 @@ export async function registerAction(formData: FormData) {
         subscription_status,
         trial_ends_at,
         is_active,
+        max_outlets,
+        max_staff,
         contact_phone,
         contact_email
-      ) VALUES ($1, $2, 'pro', 'active', now() + INTERVAL '14 days', true, $3, $4)
+      ) VALUES ($1, $2, $3::subscription_plan, 'active', now() + INTERVAL '14 days', true, $4, $5, $6, $7)
       RETURNING id;
     `,
-      [cafeName, finalSlug, phone, email]
+      [cafeName, finalSlug, selectedPlan, maxOutlets, maxStaff, phone, email]
     );
     const tenantId = tenantRes.rows[0].id;
 

@@ -20,6 +20,7 @@ import {
   LogOut,
   Gift,
   Crown,
+  Building2,
 } from 'lucide-react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { cn } from '@/lib/utils';
@@ -116,6 +117,12 @@ export function Sidebar() {
       href: '/loyalty',
       icon: Gift,
       proBadge: true,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Outlets',
+      href: '/outlets',
+      icon: Building2,
       roles: ['super_admin', 'manager'],
     },
     {

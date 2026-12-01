@@ -134,11 +134,19 @@ export async function toggleTenantStatus(tenantId: string, currentActive: boolea
 export async function updateTenantPlan(tenantId: string, plan: Tenant['plan']) {
   try {
     const newStatus = plan === 'trial' ? 'trialing' : 'active';
+    const planMetaRes = await query(
+      `SELECT COALESCE(max_outlets, 1) as max_outlets, COALESCE(max_staff, 5) as max_staff FROM saas_pricing_plans WHERE id = $1 LIMIT 1`,
+      [plan]
+    ).catch(() => ({ rows: [] as any[] }));
+    const fallbackOutlets = plan === 'enterprise' ? 4 : 1;
+    const maxOutlets = Number(planMetaRes.rows[0]?.max_outlets) || fallbackOutlets;
+    const maxStaff = Number(planMetaRes.rows[0]?.max_staff) || (plan === 'enterprise' ? 999 : plan === 'pro' ? 5 : 1);
+
     await query(
       `UPDATE tenants 
-       SET plan = $1::subscription_plan, subscription_status = $2, updated_at = NOW() 
-       WHERE id = $3`,
-      [plan, newStatus, tenantId]
+       SET plan = $1::subscription_plan, subscription_status = $2, max_outlets = $3, max_staff = $4, updated_at = NOW() 
+       WHERE id = $5 OR parent_tenant_id = $5`,
+      [plan, newStatus, maxOutlets, maxStaff, tenantId]
     );
     revalidatePath('/admin');
     revalidatePath('/admin/tenants');
@@ -210,6 +218,7 @@ export async function getPricingPlans(): Promise<SaaSPlan[]> {
       yearly_price: Number(row.yearly_price) || 0,
       max_tables: Number(row.max_tables) || 0,
       max_staff: Number(row.max_staff) || 0,
+      max_outlets: Number(row.max_outlets) || 1,
       features: Array.isArray(row.features) ? row.features : [],
       is_popular: Boolean(row.is_popular),
       is_active: Boolean(row.is_active),
@@ -231,6 +240,7 @@ export async function updatePricingPlan(
     description: string;
     monthly_price: number;
     yearly_price: number;
+    max_outlets?: number;
     is_popular: boolean;
     is_active: boolean;
     features?: string[];
@@ -248,8 +258,9 @@ export async function updatePricingPlan(
          is_popular = $6,
          is_active = $7,
          features = COALESCE($8::jsonb, features),
+         max_outlets = COALESCE($9, max_outlets),
          updated_at = NOW()
-       WHERE id = $9`,
+       WHERE id = $10`,
       [
         data.name,
         data.badge,
@@ -259,6 +270,7 @@ export async function updatePricingPlan(
         data.is_popular,
         data.is_active,
         data.features ? JSON.stringify(data.features) : null,
+        data.max_outlets ?? null,
         planId,
       ]
     );

@@ -10,10 +10,16 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [selectedPlan, setSelectedPlan] = useState<'starter' | 'pro' | 'enterprise'>('pro');
 
   // Clear any leftover tenant data from previous sessions
   React.useEffect(() => {
     try {
+      const params = new URLSearchParams(window.location.search);
+      const planParam = params.get('plan');
+      if (planParam === 'starter' || planParam === 'pro' || planParam === 'enterprise') {
+        setSelectedPlan(planParam);
+      }
       localStorage.removeItem('saas-cafe-management-store-v2');
       localStorage.removeItem('saas-cafe-auth-session-v2');
       localStorage.removeItem('petpooja-cart-store-v2');
@@ -91,6 +97,13 @@ export default function RegisterPage() {
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
+          <input type="hidden" name="plan" value={selectedPlan} />
+          {selectedPlan === 'enterprise' && (
+            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 font-semibold flex items-center justify-between">
+              <span>Selected Plan: Multi-Outlet Chain</span>
+              <span className="bg-amber-700 text-white px-2 py-0.5 rounded-full text-[10px]">Up to 4 Outlets</span>
+            </div>
+          )}
           {error && (
             <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center gap-2">
               <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />

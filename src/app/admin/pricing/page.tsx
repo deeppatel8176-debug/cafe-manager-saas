@@ -30,6 +30,7 @@ export default function AdminPricingPage() {
   const [modalMonthly, setModalMonthly] = useState<number>(0);
   const [modalDiscount, setModalDiscount] = useState<number>(20);
   const [modalYearly, setModalYearly] = useState<number>(0);
+  const [modalMaxOutlets, setModalMaxOutlets] = useState<number>(1);
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -63,6 +64,7 @@ export default function AdminPricingPage() {
     setModalMonthly(m);
     setModalDiscount(initialDiscount);
     setModalYearly(y || Math.round(m * (1 - initialDiscount / 100)));
+    setModalMaxOutlets(Number(plan.max_outlets) || 1);
   };
 
   // Real-time handlers
@@ -109,6 +111,7 @@ export default function AdminPricingPage() {
       description: (formData.get('description') as string).trim(),
       monthly_price: modalMonthly,
       yearly_price: modalYearly,
+      max_outlets: modalMaxOutlets,
       is_popular: formData.get('is_popular') === 'on',
       is_active: formData.get('is_active') === 'on',
       features: editingFeatures,
@@ -251,10 +254,14 @@ export default function AdminPricingPage() {
                   </div>
 
                   {/* Plan Metrics */}
-                  <div className="grid grid-cols-2 gap-2 text-[11px] pt-1">
+                  <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
                     <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
                       <span className="text-zinc-500 block">Subscribers</span>
                       <span className="font-bold text-zinc-900 text-xs">{plan.subscriber_count || 0} Cafes</span>
+                    </div>
+                    <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
+                      <span className="text-zinc-500 block">Outlets</span>
+                      <span className="font-bold text-amber-800 text-xs">{plan.max_outlets || 1} {(plan.max_outlets || 1) > 1 ? 'Logins' : 'Outlet'}</span>
                     </div>
                     <div className="p-2 bg-zinc-50 rounded-xl border border-zinc-100">
                       <span className="text-zinc-500 block">Status</span>
@@ -413,15 +420,29 @@ export default function AdminPricingPage() {
                 </div>
               </div>
 
-              <div>
-                <label className="font-bold text-zinc-700 block mb-1">Badge Pill (optional)</label>
-                <input
-                  type="text"
-                  name="badge"
-                  defaultValue={editingPlan.badge}
-                  placeholder="e.g. Most Popular or Best for Small Cafes"
-                  className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
-                />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="font-bold text-zinc-700 block mb-1">Badge Pill (optional)</label>
+                  <input
+                    type="text"
+                    name="badge"
+                    defaultValue={editingPlan.badge}
+                    placeholder="e.g. Most Popular"
+                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-700 block mb-1">Max Outlet Logins *</label>
+                  <input
+                    type="number"
+                    name="max_outlets"
+                    min="1"
+                    max="50"
+                    value={modalMaxOutlets}
+                    onChange={(e) => setModalMaxOutlets(Math.max(1, Number(e.target.value) || 1))}
+                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-zinc-900 font-bold focus:outline-none focus:ring-2 focus:ring-amber-500/50"
+                  />
+                </div>
               </div>
 
               <div>
