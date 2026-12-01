@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/store/toast-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 
 interface TableQrGeneratorProps {
   tables: CafeTable[];
@@ -39,8 +40,12 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
   const activeTable = tables.find((t) => t.id === selectedTableId);
   const activeTableNumber = activeTable ? activeTable.table_number : customTableNumber;
 
-  const currentHost = typeof window !== 'undefined' ? window.location.origin : 'https://pie-cafe-manager-25c5.vercel.app';
-  const targetUrl = `${currentHost}/t/${encodeURIComponent(activeTableNumber)}`;
+  const { tenant } = useAuthStore();
+  const resolvedTenantId = tenant?.id || (activeTable as any)?.tenant_id || (settings as any)?.tenant_id || '';
+  const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
+
+  const currentHost = typeof window !== 'undefined' ? window.location.origin : 'https://cafe-manager-saas.vercel.app';
+  const targetUrl = `${currentHost}/t/${encodeURIComponent(activeTableNumber)}${tenantSuffix}`;
 
   // Generate QR for active preview
   useEffect(() => {
@@ -63,7 +68,10 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
     async function genBatch() {
       const results: { table: CafeTable; qrUrl: string }[] = [];
       for (const tbl of tables) {
-        const u = `${currentHost}/t/${encodeURIComponent(tbl.table_number)}`;
+        const tblTenantSuffix = ((tbl as any).tenant_id || resolvedTenantId)
+          ? `?tenant=${encodeURIComponent((tbl as any).tenant_id || resolvedTenantId)}`
+          : '';
+        const u = `${currentHost}/t/${encodeURIComponent(tbl.table_number)}${tblTenantSuffix}`;
         try {
           const qr = await QRCode.toDataURL(u, {
             width: 320,

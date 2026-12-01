@@ -97,11 +97,11 @@ export function toValidUuidOrNull(val: unknown): string | null {
  * falling back to the most recent active tenant for unauthenticated public QR requests.
  */
 export async function resolveTenantId(explicitTenantId?: unknown): Promise<string | null> {
-  const session = await getSession();
-  if (session?.tenant_id) return session.tenant_id;
-
   const validExplicit = toValidUuidOrNull(explicitTenantId);
   if (validExplicit) return validExplicit;
+
+  const session = await getSession();
+  if (session?.tenant_id) return session.tenant_id;
 
   const { query } = await import('@/lib/db');
   const demoRes = await query(`SELECT id FROM tenants WHERE slug = 'demo-cafe' AND is_active = true LIMIT 1`);

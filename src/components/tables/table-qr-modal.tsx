@@ -6,6 +6,7 @@ import { CafeTable, CafeSettings } from '@/types';
 import { X, Printer, Download, Copy, ExternalLink, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from '@/lib/store/toast-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 
 interface TableQrModalProps {
   table: CafeTable | null;
@@ -17,15 +18,19 @@ interface TableQrModalProps {
 export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalProps) {
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const printAreaRef = useRef<HTMLDivElement>(null);
+  const { tenant } = useAuthStore();
+
+  const resolvedTenantId = tenant?.id || (table as any)?.tenant_id || (settings as any)?.tenant_id || '';
+  const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
 
   const orderUrl =
     table && typeof window !== 'undefined'
-      ? `${window.location.origin}/t/${encodeURIComponent(table.table_number)}`
+      ? `${window.location.origin}/t/${encodeURIComponent(table.table_number)}${tenantSuffix}`
       : '';
 
   useEffect(() => {
     if (table && isOpen) {
-      const url = `${window.location.origin}/t/${encodeURIComponent(table.table_number)}`;
+      const url = `${window.location.origin}/t/${encodeURIComponent(table.table_number)}${tenantSuffix}`;
       QRCode.toDataURL(url, {
         width: 360,
         margin: 2,

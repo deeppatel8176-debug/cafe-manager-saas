@@ -12,13 +12,21 @@ export default function TableSelectionRedirectPage() {
   const [settings, setSettings] = useState<CafeSettings | null>(null);
   const [loading, setLoading] = useState(true);
   const [customTable, setCustomTable] = useState('');
+  const [tenantParam, setTenantParam] = useState('');
 
   useEffect(() => {
     async function fetchTables() {
       try {
+        const urlTenant =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('tenant') || ''
+            : '';
+        if (urlTenant) setTenantParam(urlTenant);
+        const qs = urlTenant ? `?tenant_id=${encodeURIComponent(urlTenant)}` : '';
+
         const [tblRes, setRes] = await Promise.all([
-          fetch('/api/tables').then((r) => r.json()).catch(() => ({ tables: [] })),
-          fetch('/api/settings').then((r) => r.json()).catch(() => ({ settings: null })),
+          fetch(`/api/tables${qs}`).then((r) => r.json()).catch(() => ({ tables: [] })),
+          fetch(`/api/settings${qs}`).then((r) => r.json()).catch(() => ({ settings: null })),
         ]);
         setTables(tblRes.tables || []);
         if (setRes.settings) setSettings(setRes.settings);
@@ -32,7 +40,8 @@ export default function TableSelectionRedirectPage() {
   }, []);
 
   const handleSelectTable = (tblNum: string) => {
-    router.push(`/t/${encodeURIComponent(tblNum)}`);
+    const qs = tenantParam ? `?tenant=${encodeURIComponent(tenantParam)}` : '';
+    router.push(`/t/${encodeURIComponent(tblNum)}${qs}`);
   };
 
   if (loading) {

@@ -1,19 +1,13 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/auth/session';
+import { getSession, resolveTenantId } from '@/lib/auth/session';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
-    const session = await getSession();
-    let tenantId = session?.tenant_id;
-
-    if (!tenantId) {
-      // Fallback to first active tenant
-      const t = await query(`SELECT id FROM tenants ORDER BY created_at DESC LIMIT 1`);
-      tenantId = t.rows[0]?.id;
-    }
+    const { searchParams } = new URL(req.url);
+    const tenantId = await resolveTenantId(searchParams.get('tenant_id'));
 
     if (!tenantId) {
       return NextResponse.json({ settings: null });

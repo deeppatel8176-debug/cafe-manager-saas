@@ -88,6 +88,7 @@ export default function CustomerTableMenuPage() {
   const [placedOrder, setPlacedOrder] = useState<Order | null>(null);
   const [waiterCalled, setWaiterCalled] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
+  const [tenantParam, setTenantParam] = useState<string>('');
 
   const toggleDesc = (id: string) => {
     setExpandedDescIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -97,11 +98,18 @@ export default function CustomerTableMenuPage() {
   useEffect(() => {
     async function initData() {
       try {
+        const urlTenant =
+          typeof window !== 'undefined'
+            ? new URLSearchParams(window.location.search).get('tenant') || ''
+            : '';
+        if (urlTenant) setTenantParam(urlTenant);
+        const qs = urlTenant ? `?tenant_id=${encodeURIComponent(urlTenant)}` : '';
+
         const [catRes, menuRes, tblRes, setRes] = await Promise.all([
-          fetch('/api/categories').then((r) => r.json()).catch(() => ({ categories: [] })),
-          fetch('/api/menu').then((r) => r.json()).catch(() => ({ menuItems: [], menu_items: [] })),
-          fetch('/api/tables').then((r) => r.json()).catch(() => ({ tables: [] })),
-          fetch('/api/settings').then((r) => r.json()).catch(() => ({ settings: null })),
+          fetch(`/api/categories${qs}`).then((r) => r.json()).catch(() => ({ categories: [] })),
+          fetch(`/api/menu${qs}`).then((r) => r.json()).catch(() => ({ menuItems: [], menu_items: [] })),
+          fetch(`/api/tables${qs}`).then((r) => r.json()).catch(() => ({ tables: [] })),
+          fetch(`/api/settings${qs}`).then((r) => r.json()).catch(() => ({ settings: null })),
         ]);
 
         const loadedCats: Category[] = catRes.categories || [];
@@ -302,6 +310,7 @@ export default function CustomerTableMenuPage() {
 
     try {
       const orderPayload = {
+        tenant_id: tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id,
         order_type: 'dine_in',
         table_id: table?.id,
         table: table,
