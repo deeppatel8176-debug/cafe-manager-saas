@@ -82,7 +82,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="w-full max-w-md">
+    <div className="w-full max-w-xl">
       <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-amber-100/60 overflow-hidden">
         {/* Header */}
         <div className="bg-gradient-to-br from-amber-600 to-orange-600 px-8 py-7 text-white text-center">
@@ -111,63 +111,65 @@ export default function RegisterPage() {
             </div>
           )}
 
-          {/* Cafe Name */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 tracking-wide">Cafe / Restaurant Name *</label>
-            <div className="relative">
-              <Store className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="cafe_name"
-                type="text"
-                required
-                placeholder="The Artisan Roastery"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-              />
+          {/* Row 1: Cafe Name & Full Name */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-700 tracking-wide">Cafe / Restaurant Name *</label>
+              <div className="relative">
+                <Store className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="cafe_name"
+                  type="text"
+                  required
+                  placeholder="The Artisan Roastery"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-700 tracking-wide">Your Full Name *</label>
+              <div className="relative">
+                <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="full_name"
+                  type="text"
+                  required
+                  placeholder="Ravi Sharma"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                />
+              </div>
             </div>
           </div>
 
-          {/* Full Name */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 tracking-wide">Your Full Name *</label>
-            <div className="relative">
-              <User className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="full_name"
-                type="text"
-                required
-                placeholder="Ravi Sharma"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-              />
+          {/* Row 2: Phone & Username or Email */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-700 tracking-wide">Phone Number *</label>
+              <div className="relative">
+                <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="phone"
+                  type="tel"
+                  required
+                  placeholder="+91 98765 43210"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                />
+              </div>
             </div>
-          </div>
 
-          {/* Phone */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 tracking-wide">Phone Number *</label>
-            <div className="relative">
-              <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="phone"
-                type="tel"
-                required
-                placeholder="+91 98765 43210"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-              />
-            </div>
-          </div>
-
-          {/* Username or Email */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 tracking-wide">Username or Email *</label>
-            <div className="relative">
-              <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="email"
-                type="text"
-                required
-                placeholder="vansh or owner@mycafe.in"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
-              />
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-zinc-700 tracking-wide">Username or Email *</label>
+              <div className="relative">
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="email"
+                  type="text"
+                  required
+                  placeholder="vansh or owner@mycafe.in"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                />
+              </div>
             </div>
           </div>
 

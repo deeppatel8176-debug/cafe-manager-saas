@@ -9,12 +9,16 @@ export async function GET() {
     const session = await getSession();
 
     if (!session?.id) {
-      // Return default/fallback if not logged in
-      const latestProfile = await query(
-        `SELECT id, full_name, email, phone, role, is_active, tenant_id FROM profiles ORDER BY created_at DESC LIMIT 1`
+      // Return demo tenant/profile if not logged in (never leak random recent customer tenant)
+      const demoProfile = await query(
+        `SELECT p.id, p.full_name, p.email, p.phone, p.role, p.is_active, p.tenant_id
+         FROM profiles p
+         JOIN tenants t ON t.id = p.tenant_id
+         WHERE t.slug = 'demo-cafe'
+         ORDER BY p.created_at ASC LIMIT 1`
       );
-      if (latestProfile.rows.length > 0) {
-        const p = latestProfile.rows[0];
+      if (demoProfile.rows.length > 0) {
+        const p = demoProfile.rows[0];
         const tenant = await query(`SELECT * FROM tenants WHERE id = $1 LIMIT 1`, [p.tenant_id]);
         const settings = await query(`SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`, [p.tenant_id]);
         return NextResponse.json({

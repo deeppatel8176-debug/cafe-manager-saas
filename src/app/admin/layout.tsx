@@ -10,7 +10,7 @@ import {
   Coffee,
   ExternalLink,
 } from 'lucide-react';
-import { adminLogoutAction } from '@/app/(auth)/actions';
+import { adminLogoutAction, openDemoPosAction } from '@/app/(auth)/actions';
 
 export default function SuperAdminLayout({
   children,
@@ -61,14 +61,16 @@ export default function SuperAdminLayout({
               <span>Pricing & Plans</span>
             </Link>
 
-            <Link
-              href="/dashboard"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-500 hover:bg-zinc-100 hover:text-zinc-900 transition-all"
-            >
-              <Coffee className="w-4 h-4 text-emerald-600" />
-              <span>Go to POS App</span>
-              <ExternalLink className="w-3 h-3 ml-auto opacity-70" />
-            </Link>
+            <form action={openDemoPosAction}>
+              <button
+                type="submit"
+                className="w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-600 hover:bg-emerald-50 hover:text-emerald-900 transition-all cursor-pointer"
+              >
+                <Coffee className="w-4 h-4 text-emerald-600" />
+                <span>Go to POS App (Demo)</span>
+                <ExternalLink className="w-3 h-3 ml-auto opacity-70" />
+              </button>
+            </form>
           </nav>
         </div>
 

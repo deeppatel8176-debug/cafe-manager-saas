@@ -104,6 +104,9 @@ export async function resolveTenantId(explicitTenantId?: unknown): Promise<strin
   if (validExplicit) return validExplicit;
 
   const { query } = await import('@/lib/db');
+  const demoRes = await query(`SELECT id FROM tenants WHERE slug = 'demo-cafe' AND is_active = true LIMIT 1`);
+  if (demoRes.rows[0]?.id) return demoRes.rows[0].id;
+
   const res = await query(`SELECT id FROM tenants WHERE is_active = true ORDER BY created_at DESC LIMIT 1`);
   return res.rows[0]?.id || null;
 }

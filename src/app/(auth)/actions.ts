@@ -205,6 +205,54 @@ export async function adminLogoutAction() {
   redirect('/admin/login');
 }
 
+// ─── OPEN DEMO POS ACCOUNT (for Super Admin "Go to POS App") ─────────────────
+export async function openDemoPosAction() {
+  try {
+    let demoTenantRes = await query(
+      `SELECT id FROM tenants WHERE slug = 'demo-cafe' LIMIT 1`
+    );
+    let demoTenantId: string | null = demoTenantRes.rows[0]?.id || null;
+
+    if (!demoTenantId) {
+      const ins = await query(
+        `INSERT INTO tenants (name, slug, plan, subscription_status, trial_ends_at, is_active, max_outlets, max_staff, contact_email)
+         VALUES ('Pie Cafe (Demo)', 'demo-cafe', 'pro'::subscription_plan, 'active', now() + INTERVAL '365 days', true, 1, 10, 'demo@cafemanager.io')
+         RETURNING id`
+      );
+      demoTenantId = ins.rows[0].id;
+    }
+
+    let demoProfileRes = await query(
+      `SELECT id, full_name, email, role, tenant_id FROM profiles WHERE tenant_id = $1 ORDER BY created_at ASC LIMIT 1`,
+      [demoTenantId]
+    );
+    let demoUser = demoProfileRes.rows[0];
+
+    if (!demoUser) {
+      const pIns = await query(
+        `INSERT INTO profiles (full_name, email, phone, role, is_active, tenant_id, password_hash)
+         VALUES ('Demo Manager', 'demo@cafemanager.io', '9999999999', 'super_admin', true, $1, crypt('demo1234', gen_salt('bf', 10)))
+         RETURNING id, full_name, email, role, tenant_id`,
+        [demoTenantId]
+      );
+      demoUser = pIns.rows[0];
+    }
+
+    await createSession({
+      id: demoUser.id,
+      email: demoUser.email,
+      role: demoUser.role || 'super_admin',
+      tenant_id: demoTenantId!,
+      full_name: demoUser.full_name || 'Demo Manager',
+    });
+  } catch (err) {
+    console.error('openDemoPosAction error:', err);
+  }
+
+  revalidatePath('/', 'layout');
+  redirect('/dashboard');
+}
+
 // ─── ADMIN LOGIN (platform admin only) ────────────────────────────────────────
 export async function adminLoginAction(formData: FormData) {
   const identifier = (formData.get('email') as string || '').trim().toLowerCase();
