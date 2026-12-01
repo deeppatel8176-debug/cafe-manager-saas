@@ -21,6 +21,7 @@ import { useCafeStore } from '@/lib/store/cafe-store';
 import { usePosCartStore } from '@/lib/store/pos-cart-store';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { useUiStore } from '@/lib/store/ui-store';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export function Header() {
   const router = useRouter();
@@ -37,6 +38,8 @@ export function Header() {
   const [showOutletMenu, setShowOutletMenu] = useState(false);
   const [waiterCalls, setWaiterCalls] = useState<{ id: string; table_number: string; created_at: string }[]>([]);
   const knownCallIdsRef = useRef<Set<string> | null>(null);
+  const lastRtRingRef = useRef<number>(0);
+  const bellAudioRef = useRef<HTMLAudioElement | null>(null);
 
   // Global F2 shortcut to jump directly to POS terminal from any page in the app
   useEffect(() => {
@@ -140,8 +143,51 @@ export function Header() {
       pathname === '/forgot-password' ||
       pathname === '/reset-password';
 
-    if (!isPro || isPublicOrAuthRoute) return;
+    if (!isPro || isPublicOrAuthRoute || !tenant?.id) return;
 
+    // Preload boxing-bell.mp3 for 0ms audio playback latency
+    if (typeof window !== 'undefined' && !bellAudioRef.current) {
+      const a = new Audio('/boxing-bell.mp3');
+      a.preload = 'auto';
+      a.volume = 1.0;
+      bellAudioRef.current = a;
+    }
+
+    const playBell = () => {
+      try {
+        const audio = bellAudioRef.current || new Audio('/boxing-bell.mp3');
+        audio.currentTime = 0;
+        audio.volume = 1.0;
+        audio.play().catch(() => {});
+      } catch {}
+    };
+
+    // 1. Instant Supabase Realtime Broadcast listener (<100ms)
+    let rtChannel: ReturnType<typeof supabase.channel> | null = null;
+    if (isSupabaseConfigured() && supabase) {
+      rtChannel = supabase
+        .channel(`waiter-bell-${tenant.id}`)
+        .on('broadcast', { event: 'ring' }, ({ payload }) => {
+          if (!payload) return;
+          lastRtRingRef.current = Date.now();
+          playBell();
+          setWaiterCalls((prev) => {
+            const exists = prev.some((c) => c.id === payload.id);
+            if (exists) return prev;
+            return [
+              {
+                id: payload.id || `rt-${Date.now()}`,
+                table_number: payload.table_number || 'Dine-In',
+                created_at: payload.created_at || new Date().toISOString(),
+              },
+              ...prev,
+            ];
+          });
+        })
+        .subscribe();
+    }
+
+    // 2. Backup DB poll for persistence & multi-tab acknowledgment sync
     const pollWaiterCalls = async () => {
       try {
         const res = await fetch('/api/waiter-call', { cache: 'no-store' });
@@ -163,23 +209,33 @@ export function Header() {
           }
         }
 
-        if (hasNew) {
-          try {
-            const audio = new Audio('/boxing-bell.mp3');
-            audio.volume = 1.0;
-            audio.play().catch(() => {});
-          } catch {}
+        // Only ring from poll if Realtime didn't already ring within the last 8s
+        if (hasNew && Date.now() - lastRtRingRef.current > 8000) {
+          playBell();
         }
       } catch {}
     };
 
     pollWaiterCalls();
-    const t = setInterval(pollWaiterCalls, 4000);
-    return () => clearInterval(t);
+    const t = setInterval(pollWaiterCalls, 6000);
+    return () => {
+      clearInterval(t);
+      if (rtChannel && supabase) {
+        supabase.removeChannel(rtChannel);
+      }
+    };
   }, [tenant?.plan, tenant?.id, pathname]);
 
   const acknowledgeWaiterCall = async (callId: string) => {
     setWaiterCalls((prev) => prev.filter((c) => c.id !== callId));
+    if (callId.startsWith('rt-')) {
+      await fetch('/api/waiter-call', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ acknowledgeAll: true }),
+      }).catch(() => {});
+      return;
+    }
     await fetch('/api/waiter-call', {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },

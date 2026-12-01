@@ -37,6 +37,7 @@ import {
 } from '@/types';
 import { formatCurrency } from '@/lib/utils';
 import { toast } from '@/lib/store/toast-store';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 interface CartItem {
   cartId: string;
@@ -90,6 +91,7 @@ export default function CustomerTableMenuPage() {
   const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
   const [tenantParam, setTenantParam] = useState<string>('');
   const [cafePlan, setCafePlan] = useState<string>('starter');
+  const bellChannelRef = React.useRef<ReturnType<typeof supabase.channel> | null>(null);
 
   const toggleDesc = (id: string) => {
     setExpandedDescIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -174,6 +176,22 @@ export default function CustomerTableMenuPage() {
 
     initData();
   }, [decodedTableParam]);
+
+  // Pre-connect Realtime broadcast channel for instant (<100ms) waiter bell
+  useEffect(() => {
+    const tid = tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id;
+    if (!tid || !isSupabaseConfigured() || !supabase) return;
+    if (cafePlan !== 'pro' && cafePlan !== 'enterprise') return;
+
+    const ch = supabase.channel(`waiter-bell-${tid}`);
+    ch.subscribe();
+    bellChannelRef.current = ch;
+
+    return () => {
+      supabase.removeChannel(ch);
+      bellChannelRef.current = null;
+    };
+  }, [tenantParam, table, settings, cafePlan]);
 
   // Filtered menu items
   const filteredItems = useMemo(() => {
@@ -374,13 +392,33 @@ export default function CustomerTableMenuPage() {
   const handleCallWaiter = async () => {
     if (waiterCalled) return;
     setWaiterCalled(true);
+
+    const tid = tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id;
+    const tblNum = table?.table_number || decodedTableParam || 'Dine-In';
+
+    // 1. Instant WebSocket broadcast (<100ms)
+    try {
+      if (bellChannelRef.current) {
+        bellChannelRef.current.send({
+          type: 'broadcast',
+          event: 'ring',
+          payload: {
+            id: `rt-${Date.now()}`,
+            table_number: tblNum,
+            created_at: new Date().toISOString(),
+          },
+        });
+      }
+    } catch {}
+
+    // 2. Persist to DB for reliability & acknowledgment
     try {
       const res = await fetch('/api/waiter-call', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          tenant_id: tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id,
-          table_number: table?.table_number || decodedTableParam || 'Dine-In',
+          tenant_id: tid,
+          table_number: tblNum,
         }),
       });
       if (res.ok) {
