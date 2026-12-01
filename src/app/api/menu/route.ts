@@ -26,7 +26,13 @@ export async function GET(req: Request) {
       [tenantId]
     );
 
-    return NextResponse.json({ menuItems: res.rows || [], menu_items: res.rows || [] });
+    const normalized = (res.rows || []).map((row) => ({
+      ...row,
+      base_price: Number(row.base_price) || 0,
+      gst_rate: Number(row.gst_rate) || 5,
+    }));
+
+    return NextResponse.json({ menuItems: normalized, menu_items: normalized });
   } catch (err: any) {
     console.error('GET /api/menu error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

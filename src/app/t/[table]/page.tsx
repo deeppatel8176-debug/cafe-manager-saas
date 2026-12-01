@@ -106,22 +106,38 @@ export default function CustomerTableMenuPage() {
 
         const loadedCats: Category[] = catRes.categories || [];
         const rawItems: MenuItem[] = menuRes.menuItems || menuRes.menu_items || menuRes.items || [];
-        const loadedItems: MenuItem[] = rawItems.filter(
-          (i: MenuItem) => i && i.is_available !== false
-        );
+        const loadedItems: MenuItem[] = rawItems
+          .filter((i: MenuItem) => i && i.is_available !== false)
+          .map((i: MenuItem) => ({
+            ...i,
+            base_price: Number(i.base_price) || 0,
+            gst_rate: Number(i.gst_rate) || 5,
+            variants: Array.isArray(i.variants)
+              ? i.variants.map((v) => ({ ...v, price: Number(v.price) || 0 }))
+              : i.variants,
+            addons: Array.isArray(i.addons)
+              ? i.addons.map((a) => ({ ...a, price: Number(a.price) || 0 }))
+              : i.addons,
+          }));
         const loadedTables: CafeTable[] = tblRes.tables || [];
 
         setCategories(loadedCats);
         setMenuItems(loadedItems);
-        if (setRes.settings) setSettings(setRes.settings);
+        if (setRes.settings) {
+          setSettings({
+            ...setRes.settings,
+            default_cgst_rate: Number(setRes.settings.default_cgst_rate) || 2.5,
+            default_sgst_rate: Number(setRes.settings.default_sgst_rate) || 2.5,
+          });
+        }
 
         // Match table by table_number or id
         if (decodedTableParam) {
           const matched = loadedTables.find(
             (t) =>
-              t.table_number.toLowerCase() === decodedTableParam.toLowerCase() ||
+              (t.table_number || '').toLowerCase() === decodedTableParam.toLowerCase() ||
               t.id === decodedTableParam ||
-              t.table_number.replace(/\D/g, '') === decodedTableParam.replace(/\D/g, '')
+              (t.table_number || '').replace(/\D/g, '') === decodedTableParam.replace(/\D/g, '')
           );
           if (matched) {
             setTable(matched);
@@ -173,7 +189,7 @@ export default function CustomerTableMenuPage() {
     return cartItems.reduce((sum, item) => sum + item.subtotal, 0);
   }, [cartItems]);
 
-  const taxRates = (settings?.default_cgst_rate || 2.5) + (settings?.default_sgst_rate || 2.5);
+  const taxRates = (Number(settings?.default_cgst_rate) || 2.5) + (Number(settings?.default_sgst_rate) || 2.5);
   const taxAmount = (cartSubtotal * taxRates) / 100;
   const grandTotal = Math.round(cartSubtotal + taxAmount);
   const totalQuantity = cartItems.reduce((sum, i) => sum + i.quantity, 0);
@@ -437,7 +453,7 @@ export default function CustomerTableMenuPage() {
                       )}
                     </div>
                     <span className="font-bold text-zinc-800 font-mono">
-                      ₹{it.subtotal.toFixed(2)}
+                      ₹{Number(it.subtotal || 0).toFixed(2)}
                     </span>
                   </div>
                 ))}
@@ -446,7 +462,7 @@ export default function CustomerTableMenuPage() {
               <div className="border-t border-zinc-200 pt-2 mt-2 flex items-center justify-between text-sm font-black">
                 <span>Total Amount:</span>
                 <span className="text-amber-800 font-mono">
-                  ₹{placedOrder.total_amount.toFixed(2)}
+                  ₹{Number(placedOrder.total_amount || 0).toFixed(2)}
                 </span>
               </div>
             </div>
@@ -653,7 +669,7 @@ export default function CustomerTableMenuPage() {
 
                   <div className="mt-2 flex items-center gap-2">
                     <span className="font-black text-xs text-zinc-900 font-mono">
-                      ₹{item.base_price.toFixed(2)}
+                      ₹{Number(item.base_price || 0).toFixed(2)}
                     </span>
                     {hasOptions && (
                       <span className="text-[10px] text-amber-700 bg-amber-50 px-1.5 py-0.2 rounded border border-amber-200 font-medium">
@@ -745,7 +761,7 @@ export default function CustomerTableMenuPage() {
               <div>
                 <h3 className="font-bold text-sm text-zinc-900">{customizingItem.name}</h3>
                 <p className="text-xs text-zinc-500 font-mono mt-0.5">
-                  Base: ₹{customizingItem.base_price.toFixed(2)}
+                  Base: ₹{Number(customizingItem.base_price || 0).toFixed(2)}
                 </p>
               </div>
               <button
