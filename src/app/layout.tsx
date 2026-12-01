@@ -9,12 +9,9 @@ export const metadata: Metadata = {
   title: 'Cafe OS — Management & POS Suite',
   description: 'Enterprise Indian Cafe Management, GST Invoicing, KDS & Point of Sale System',
   icons: {
-    icon: [
-      { url: '/icon.png', type: 'image/png' },
-      { url: '/logo.png', type: 'image/png' },
-    ],
+    icon: [{ url: '/icon.png', type: 'image/png' }],
     shortcut: '/icon.png',
-    apple: '/logo.png',
+    apple: '/icon.png',
   },
 };
 
