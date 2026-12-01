@@ -41,7 +41,20 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
   const activeTableNumber = activeTable ? activeTable.table_number : customTableNumber;
 
   const { tenant } = useAuthStore();
-  const resolvedTenantId = tenant?.id || (activeTable as any)?.tenant_id || (settings as any)?.tenant_id || '';
+  const [fallbackTenantId, setFallbackTenantId] = useState<string>('');
+
+  useEffect(() => {
+    if (!tenant?.id && !(settings as any)?.tenant_id) {
+      fetch('/api/auth/me')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.tenant?.id) setFallbackTenantId(d.tenant.id);
+        })
+        .catch(() => {});
+    }
+  }, [tenant?.id, settings]);
+
+  const resolvedTenantId = tenant?.id || (activeTable as any)?.tenant_id || (settings as any)?.tenant_id || fallbackTenantId || '';
   const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
 
   const currentHost = typeof window !== 'undefined' ? window.location.origin : 'https://cafe-manager-saas.vercel.app';
@@ -86,7 +99,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
       setBatchQrData(results);
     }
     if (tables.length > 0) genBatch();
-  }, [tables, currentHost]);
+  }, [tables, currentHost, resolvedTenantId]);
 
   const handleCopyLink = () => {
     if (typeof navigator !== 'undefined') {

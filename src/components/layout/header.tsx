@@ -55,12 +55,26 @@ export function Header() {
   }, [router, pathname]);
 
   useEffect(() => {
-    // Initial sync with real-time session and cloud database
-    const initSession = async () => {
-      await useAuthStore.getState().fetchCurrentSession();
-      await syncWithSupabase();
-    };
-    initSession();
+    const isPublicOrAuthRoute =
+      pathname === '/' ||
+      pathname?.startsWith('/invoice') ||
+      pathname?.startsWith('/t/') ||
+      pathname === '/t' ||
+      pathname?.startsWith('/m/') ||
+      pathname?.startsWith('/admin') ||
+      pathname === '/login' ||
+      pathname === '/register' ||
+      pathname === '/forgot-password' ||
+      pathname === '/reset-password';
+
+    if (!isPublicOrAuthRoute) {
+      // Initial sync with real-time session and cloud database
+      const initSession = async () => {
+        await useAuthStore.getState().fetchCurrentSession();
+        await syncWithSupabase();
+      };
+      initSession();
+    }
 
     const update = () => {
       setTime(
@@ -75,7 +89,7 @@ export function Header() {
     update();
     const interval = setInterval(update, 1000);
     return () => clearInterval(interval);
-  }, [syncWithSupabase]);
+  }, [syncWithSupabase, pathname]);
 
   useEffect(() => {
     if (tenant?.plan === 'enterprise') {

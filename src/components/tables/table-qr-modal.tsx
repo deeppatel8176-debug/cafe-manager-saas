@@ -19,8 +19,20 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const printAreaRef = useRef<HTMLDivElement>(null);
   const { tenant } = useAuthStore();
+  const [fallbackTenantId, setFallbackTenantId] = useState<string>('');
 
-  const resolvedTenantId = tenant?.id || (table as any)?.tenant_id || (settings as any)?.tenant_id || '';
+  useEffect(() => {
+    if (isOpen && !tenant?.id && !(table as any)?.tenant_id && !(settings as any)?.tenant_id) {
+      fetch('/api/auth/me')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((d) => {
+          if (d?.tenant?.id) setFallbackTenantId(d.tenant.id);
+        })
+        .catch(() => {});
+    }
+  }, [isOpen, tenant?.id, table, settings]);
+
+  const resolvedTenantId = tenant?.id || (table as any)?.tenant_id || (settings as any)?.tenant_id || fallbackTenantId || '';
   const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
 
   const orderUrl =
@@ -42,7 +54,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
         .then((dataUri) => setQrDataUrl(dataUri))
         .catch(console.error);
     }
-  }, [table, isOpen]);
+  }, [table, isOpen, tenantSuffix]);
 
   if (!isOpen || !table) return null;
 
