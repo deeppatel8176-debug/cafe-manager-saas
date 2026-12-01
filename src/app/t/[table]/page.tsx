@@ -89,6 +89,7 @@ export default function CustomerTableMenuPage() {
   const [waiterCalled, setWaiterCalled] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
   const [tenantParam, setTenantParam] = useState<string>('');
+  const [cafePlan, setCafePlan] = useState<string>('starter');
 
   const toggleDesc = (id: string) => {
     setExpandedDescIds((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -131,6 +132,7 @@ export default function CustomerTableMenuPage() {
 
         setCategories(loadedCats);
         setMenuItems(loadedItems);
+        if (setRes.plan) setCafePlan(setRes.plan);
         if (setRes.settings) {
           setSettings({
             ...setRes.settings,
@@ -369,10 +371,27 @@ export default function CustomerTableMenuPage() {
     }
   };
 
-  const handleCallWaiter = () => {
+  const handleCallWaiter = async () => {
+    if (waiterCalled) return;
     setWaiterCalled(true);
-    toast.info('Captain Notified', `Staff has been notified for Table ${table?.table_number || ''}`);
-    setTimeout(() => setWaiterCalled(false), 5000);
+    try {
+      const res = await fetch('/api/waiter-call', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          tenant_id: tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id,
+          table_number: table?.table_number || decodedTableParam || 'Dine-In',
+        }),
+      });
+      if (res.ok) {
+        toast.info('Waiter Bell Rung!', `Staff has been notified for Table ${table?.table_number || ''}`);
+      } else {
+        toast.info('Captain Notified', `Staff has been notified for Table ${table?.table_number || ''}`);
+      }
+    } catch {
+      toast.info('Captain Notified', `Staff has been notified for Table ${table?.table_number || ''}`);
+    }
+    setTimeout(() => setWaiterCalled(false), 10000);
   };
 
   if (loading) {
@@ -530,14 +549,33 @@ export default function CustomerTableMenuPage() {
             </div>
           </div>
 
-          {/* Table Badge */}
-          <div className="bg-amber-50 border border-amber-300/80 rounded-xl px-2.5 py-1 text-right shadow-xs">
-            <span className="text-[9px] font-bold text-amber-700 uppercase tracking-wider block">
-              Dine-In Table
-            </span>
-            <span className="text-xs font-black text-amber-950 font-mono">
-              {table?.table_number || 'T-01'}
-            </span>
+          {/* Call Waiter Bell (Pro Feature) & Table Badge */}
+          <div className="flex items-center gap-2 shrink-0">
+            {(cafePlan === 'pro' || cafePlan === 'enterprise') && (
+              <button
+                type="button"
+                onClick={handleCallWaiter}
+                disabled={waiterCalled}
+                className={`px-2.5 py-1.5 rounded-xl border text-[11px] font-bold flex items-center gap-1 transition-all shadow-xs active:scale-95 ${
+                  waiterCalled
+                    ? 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800 hover:bg-rose-100'
+                }`}
+                title="Ring Waiter Bell"
+              >
+                <Bell className={`w-3.5 h-3.5 ${waiterCalled ? 'text-emerald-600' : 'text-rose-600 animate-bounce'}`} />
+                <span>{waiterCalled ? 'Called!' : 'Waiter'}</span>
+              </button>
+            )}
+
+            <div className="bg-amber-50 border border-amber-300/80 rounded-xl px-2.5 py-1 text-right shadow-xs">
+              <span className="text-[9px] font-bold text-amber-700 uppercase tracking-wider block">
+                Dine-In Table
+              </span>
+              <span className="text-xs font-black text-amber-950 font-mono">
+                {table?.table_number || 'T-01'}
+              </span>
+            </div>
           </div>
         </div>
 

@@ -13,12 +13,15 @@ export async function GET(req: Request) {
       return NextResponse.json({ settings: null });
     }
 
-    const res = await query(
-      `SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`,
-      [tenantId]
-    );
+    const [res, tenantRes] = await Promise.all([
+      query(`SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`, [tenantId]),
+      query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]),
+    ]);
 
-    return NextResponse.json({ settings: res.rows[0] || null });
+    return NextResponse.json({
+      settings: res.rows[0] || null,
+      plan: tenantRes.rows[0]?.plan || 'starter',
+    });
   } catch (err: any) {
     console.error('GET /api/settings error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

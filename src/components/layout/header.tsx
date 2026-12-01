@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 import {
@@ -35,6 +35,8 @@ export function Header() {
   const [showHeldOrders, setShowHeldOrders] = useState(false);
   const [outlets, setOutlets] = useState<{ id: string; name: string; is_active: boolean }[]>([]);
   const [showOutletMenu, setShowOutletMenu] = useState(false);
+  const [waiterCalls, setWaiterCalls] = useState<{ id: string; table_number: string; created_at: string }[]>([]);
+  const knownCallIdsRef = useRef<Set<string> | null>(null);
 
   // Global F2 shortcut to jump directly to POS terminal from any page in the app
   useEffect(() => {
@@ -124,6 +126,67 @@ export function Header() {
     }
   };
 
+  useEffect(() => {
+    const isPro = tenant?.plan === 'pro' || tenant?.plan === 'enterprise';
+    const isPublicOrAuthRoute =
+      pathname === '/' ||
+      pathname?.startsWith('/invoice') ||
+      pathname?.startsWith('/t/') ||
+      pathname === '/t' ||
+      pathname?.startsWith('/m/') ||
+      pathname?.startsWith('/admin') ||
+      pathname === '/login' ||
+      pathname === '/register' ||
+      pathname === '/forgot-password' ||
+      pathname === '/reset-password';
+
+    if (!isPro || isPublicOrAuthRoute) return;
+
+    const pollWaiterCalls = async () => {
+      try {
+        const res = await fetch('/api/waiter-call', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        const calls: { id: string; table_number: string; created_at: string }[] = data.calls || [];
+        setWaiterCalls(calls);
+
+        if (knownCallIdsRef.current === null) {
+          knownCallIdsRef.current = new Set(calls.map((c) => c.id));
+          return;
+        }
+
+        let hasNew = false;
+        for (const c of calls) {
+          if (!knownCallIdsRef.current.has(c.id)) {
+            knownCallIdsRef.current.add(c.id);
+            hasNew = true;
+          }
+        }
+
+        if (hasNew) {
+          try {
+            const audio = new Audio('/boxing-bell.mp3');
+            audio.volume = 1.0;
+            audio.play().catch(() => {});
+          } catch {}
+        }
+      } catch {}
+    };
+
+    pollWaiterCalls();
+    const t = setInterval(pollWaiterCalls, 4000);
+    return () => clearInterval(t);
+  }, [tenant?.plan, tenant?.id, pathname]);
+
+  const acknowledgeWaiterCall = async (callId: string) => {
+    setWaiterCalls((prev) => prev.filter((c) => c.id !== callId));
+    await fetch('/api/waiter-call', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ callId }),
+    }).catch(() => {});
+  };
+
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
   // Hide staff header on customer-facing pages, landing page and SaaS auth/admin pages
@@ -143,6 +206,35 @@ export function Header() {
   }
 
   return (
+    <>
+    {waiterCalls.length > 0 && (
+      <div className="fixed bottom-20 md:bottom-6 right-4 z-50 flex flex-col gap-2 max-w-xs w-full animate-in slide-in-from-bottom-4">
+        {waiterCalls.map((call) => (
+          <div
+            key={call.id}
+            className="bg-rose-600 text-white rounded-2xl p-3.5 shadow-2xl border-2 border-rose-300 flex items-center justify-between gap-3"
+          >
+            <div className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-xl bg-white/20 flex items-center justify-center shrink-0 animate-bounce">
+                <Bell className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <p className="text-xs font-black tracking-wide uppercase">Waiter Needed!</p>
+                <p className="text-sm font-bold">
+                  Table {call.table_number} is calling
+                </p>
+              </div>
+            </div>
+            <button
+              onClick={() => acknowledgeWaiterCall(call.id)}
+              className="px-2.5 py-1.5 rounded-xl bg-white text-rose-700 font-black text-xs hover:bg-rose-50 transition-colors shrink-0 cursor-pointer"
+            >
+              Got It
+            </button>
+          </div>
+        ))}
+      </div>
+    )}
     <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
       {/* Left: Mobile Menu Toggle & Quick Actions */}
       <div className="flex items-center gap-2 sm:gap-3">
@@ -367,6 +459,7 @@ export function Header() {
         </div>
       </div>
     </header>
+    </>
   );
 }
 
