@@ -291,10 +291,10 @@ export default function LandingPage() {
                 Sign In
               </Link>
               <Link
-                href="/register"
+                href={freeTrialEnabled ? '/register' : '#pricing'}
                 className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
               >
-                <span>Start Free Trial</span>
+                <span>{freeTrialEnabled ? 'Start Free Trial' : 'Get Started'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
