@@ -245,7 +245,7 @@ export default function RegisterPage() {
                   name="full_name"
                   type="text"
                   required
-                  placeholder="Ravi Sharma"
+                  placeholder="Owner Name"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 />
               </div>
@@ -262,7 +262,7 @@ export default function RegisterPage() {
                   name="phone"
                   type="tel"
                   required
-                  placeholder="+91 98765 43210"
+                  placeholder="+91 9999999999"
                   className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
                 />
               </div>
