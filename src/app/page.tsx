@@ -132,18 +132,6 @@ export default function LandingPage() {
     }
   };
 
-  const handleDownloadWindowsLauncher = () => {
-    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://cafe-manager-saas.vercel.app';
-    const batContent = `@echo off\r\ntitle Cafe OS Desktop\r\nwhere msedge >nul 2>&1\r\nif %errorlevel%==0 (\r\n  start "" msedge --app=${origin}/login\r\n  exit\r\n)\r\nstart "" chrome --app=${origin}/login\r\n`;
-    const blob = new Blob([batContent], { type: 'application/bat' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'CafeOS-Desktop.bat';
-    a.click();
-    URL.revokeObjectURL(url);
-  };
-
   // Load Razorpay Checkout JS + platform trial setting + dynamic pricing
   useEffect(() => {
     if (typeof window !== 'undefined' && !document.getElementById('razorpay-checkout-js')) {
@@ -1046,9 +1034,9 @@ export default function LandingPage() {
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
                 <p className="text-xs font-extrabold text-zinc-900">
-                  Option 1: 1-Click Desktop App Install (Windows &amp; Mac)
+                  Install Cafe OS Desktop App (Windows &amp; Mac)
                 </p>
                 <p className="text-[11px] text-zinc-600 leading-relaxed">
                   {deferredPrompt
@@ -1065,23 +1053,6 @@ export default function LandingPage() {
                     Install Desktop App Now
                   </button>
                 )}
-              </div>
-
-              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
-                <p className="text-xs font-extrabold text-zinc-900">
-                  Option 2: Download Windows App Launcher
-                </p>
-                <p className="text-[11px] text-zinc-600 leading-relaxed">
-                  Downloads <code className="bg-zinc-200/70 px-1 rounded">CafeOS-Desktop.bat</code> — double-click to launch Cafe OS in a dedicated desktop app window (no browser tabs).
-                </p>
-                <button
-                  type="button"
-                  onClick={handleDownloadWindowsLauncher}
-                  className="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <MonitorDown className="w-4 h-4" />
-                  Download for Windows (.bat)
-                </button>
               </div>
             </div>
           </div>
