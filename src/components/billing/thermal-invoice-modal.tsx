@@ -240,30 +240,11 @@ export function ThermalInvoiceModal({
         ? `${window.location.origin}/invoice/${order.order_number}`
         : '');
 
-    const itemsSummary = (order.items || [])
-      .map((it) => `  * ${it.quantity}x ${it.item_name} - Rs. ${it.subtotal.toFixed(2)}`)
-      .join('\n');
-
     // Clean, universally supported WhatsApp text format (no corrupted diamond symbols)
     const greetingMessage =
       `*THANK YOU FOR VISITING ${settings.cafe_name.toUpperCase()}!*\n\n` +
       `Dear *${recipientName}*,\n` +
       `We hope you had a wonderful time and loved our food & coffee today! It was an absolute pleasure serving you.\n\n` +
-      `--------------------------------------\n` +
-      `*TAX INVOICE BILL SUMMARY*\n` +
-      `--------------------------------------\n` +
-      `* Invoice No: #${order.order_number}\n` +
-      `* Date: ${new Date(order.created_at).toLocaleDateString('en-IN')} at ${new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}\n` +
-      `* Type: ${order.order_type.toUpperCase()}${order.table ? ` (Table ${order.table.table_number})` : ''}\n` +
-      `* Payment Mode: ${selectedMethod.toUpperCase()} (PAID [OK])\n\n` +
-      `*ITEMS ORDERED:*\n` +
-      `${itemsSummary}\n\n` +
-      `--------------------------------------\n` +
-      `* Subtotal: Rs. ${Number(order.subtotal || 0).toFixed(2)}\n` +
-      (Number(order.discount_amount || 0) > 0 ? `* Discount: -Rs. ${Number(order.discount_amount || 0).toFixed(2)}\n` : '') +
-      (Number(order.tax_amount || 0) > 0 ? `* GST (${(Number(settings.default_cgst_rate) || 2.5) + (Number(settings.default_sgst_rate) || 2.5)}%): Rs. ${Number(order.tax_amount || 0).toFixed(2)}\n` : '') +
-      `*FINAL AMOUNT PAID: Rs. ${Number(order.total_amount || 0).toFixed(2)}*\n` +
-      `--------------------------------------\n\n` +
       (finalPdfUrl
         ? `*DOWNLOAD OFFICIAL GST PDF INVOICE:*\n` +
           `>> ${finalPdfUrl}\n\n`
