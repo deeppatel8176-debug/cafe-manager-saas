@@ -284,3 +284,35 @@ export async function updatePricingPlan(
     return { error: 'Failed to update plan' };
   }
 }
+
+// ─── 8. PLATFORM SETTINGS (14-DAY FREE TRIAL TOGGLE) ─────────────────────────
+export async function getFreeTrialSetting(): Promise<boolean> {
+  try {
+    const res = await query(
+      `SELECT value FROM platform_settings WHERE key = 'free_trial_enabled' LIMIT 1`
+    );
+    const val = res.rows[0]?.value;
+    return val === undefined ? true : Boolean(val);
+  } catch {
+    return true;
+  }
+}
+
+export async function toggleFreeTrialSetting(enabled: boolean) {
+  try {
+    await query(
+      `INSERT INTO platform_settings (key, value, updated_at)
+       VALUES ('free_trial_enabled', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
+      [JSON.stringify(enabled)]
+    );
+    revalidatePath('/admin/pricing');
+    revalidatePath('/admin');
+    revalidatePath('/');
+    revalidatePath('/register');
+    return { success: true, freeTrialEnabled: enabled };
+  } catch (err) {
+    console.error('toggleFreeTrialSetting error:', err);
+    return { error: 'Failed to update trial setting' };
+  }
+}

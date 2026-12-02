@@ -2,6 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
+import crypto from 'crypto';
 import { query } from '@/lib/db';
 import { createSession, deleteSession } from '@/lib/auth/session';
 
@@ -69,6 +70,10 @@ export async function registerAction(formData: FormData) {
   const rawPlan = (formData.get('plan') as string || 'pro').trim().toLowerCase();
   const selectedPlan: 'starter' | 'pro' | 'enterprise' =
     rawPlan === 'starter' || rawPlan === 'enterprise' ? rawPlan : 'pro';
+  const billingCycle = (formData.get('cycle') as string) === 'yearly' ? 'yearly' : 'monthly';
+  const rzpOrderId = (formData.get('rzp_order_id') as string || '').trim();
+  const rzpPaymentId = (formData.get('rzp_payment_id') as string || '').trim();
+  const rzpSignature = (formData.get('rzp_signature') as string || '').trim();
 
   if (!email || !password || !fullName || !cafeName) {
     return { error: 'Please fill in all required fields.' };
@@ -79,6 +84,29 @@ export async function registerAction(formData: FormData) {
   }
 
   try {
+    // 0. Check if 14-day free trial is enabled globally
+    const trialSettingRes = await query(
+      `SELECT value FROM platform_settings WHERE key = 'free_trial_enabled' LIMIT 1`
+    ).catch(() => ({ rows: [] as any[] }));
+    const trialVal = trialSettingRes.rows[0]?.value;
+    const freeTrialEnabled = trialVal === undefined ? true : Boolean(trialVal);
+
+    let durationDays = 14;
+    if (!freeTrialEnabled) {
+      const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
+      if (!rzpOrderId || !rzpPaymentId || !rzpSignature || !keySecret) {
+        return { error: 'Razorpay payment is required before registration.' };
+      }
+      const expectedSig = crypto
+        .createHmac('sha256', keySecret)
+        .update(`${rzpOrderId}|${rzpPaymentId}`)
+        .digest('hex');
+      if (expectedSig !== rzpSignature) {
+        return { error: 'Invalid Razorpay payment signature. Please contact support.' };
+      }
+      durationDays = billingCycle === 'yearly' ? 365 : 30;
+    }
+
     // 1. Check if user already exists
     const existing = await query(
       `SELECT id FROM profiles WHERE lower(email) = lower($1) OR phone = $2 LIMIT 1`,
@@ -127,12 +155,25 @@ export async function registerAction(formData: FormData) {
         max_staff,
         contact_phone,
         contact_email
-      ) VALUES ($1, $2, $3::subscription_plan, 'active', now() + INTERVAL '14 days', true, $4, $5, $6, $7)
+      ) VALUES ($1, $2, $3::subscription_plan, 'active', now() + ($4 || ' days')::INTERVAL, true, $5, $6, $7, $8)
       RETURNING id;
     `,
-      [cafeName, finalSlug, selectedPlan, maxOutlets, maxStaff, phone, email]
+      [cafeName, finalSlug, selectedPlan, durationDays, maxOutlets, maxStaff, phone, email]
     );
     const tenantId = tenantRes.rows[0].id;
+
+    if (!freeTrialEnabled && rzpOrderId) {
+      await query(
+        `UPDATE subscription_payments
+         SET tenant_id = $1,
+             razorpay_payment_id = $2,
+             razorpay_signature = $3,
+             status = 'paid',
+             paid_at = NOW()
+         WHERE razorpay_order_id = $4`,
+        [tenantId, rzpPaymentId, rzpSignature, rzpOrderId]
+      ).catch(() => {});
+    }
 
     // 4. Create Owner Profile with Hashed Password
     const profileRes = await query(

@@ -17,7 +17,7 @@ import {
   Percent,
 } from 'lucide-react';
 import { SaaSPlan } from '@/types/saas';
-import { getPricingPlans, updatePricingPlan } from '../actions';
+import { getPricingPlans, updatePricingPlan, getFreeTrialSetting, toggleFreeTrialSetting } from '../actions';
 
 export default function AdminPricingPage() {
   const [plans, setPlans] = useState<SaaSPlan[]>([]);
@@ -34,17 +34,33 @@ export default function AdminPricingPage() {
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+  const [freeTrialEnabled, setFreeTrialEnabled] = useState<boolean>(true);
+  const [togglingTrial, setTogglingTrial] = useState<boolean>(false);
 
   const fetchPlans = async () => {
     setLoading(true);
     try {
-      const data = await getPricingPlans();
+      const [data, trialState] = await Promise.all([
+        getPricingPlans(),
+        getFreeTrialSetting(),
+      ]);
       setPlans(data || []);
+      setFreeTrialEnabled(trialState);
     } catch (err) {
       console.error('Failed to load plans:', err);
     } finally {
       setLoading(false);
     }
+  };
+
+  const handleToggleFreeTrial = async () => {
+    setTogglingTrial(true);
+    const next = !freeTrialEnabled;
+    const res = await toggleFreeTrialSetting(next);
+    if (res?.success) {
+      setFreeTrialEnabled(next);
+    }
+    setTogglingTrial(false);
   };
 
   useEffect(() => {
@@ -186,6 +202,51 @@ export default function AdminPricingPage() {
             <span className="text-xs text-zinc-500 ml-1.5">/ month</span>
           </div>
         </div>
+      </div>
+
+      {/* 14-Day Free Trial Global Toggle */}
+      <div
+        className={`p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-4 transition-all ${
+          freeTrialEnabled
+            ? 'bg-emerald-50/60 border-emerald-200'
+            : 'bg-rose-50/60 border-rose-200'
+        }`}
+      >
+        <div>
+          <div className="flex items-center gap-2">
+            <Sparkles className={`w-4 h-4 ${freeTrialEnabled ? 'text-emerald-700' : 'text-rose-700'}`} />
+            <h3 className="text-sm font-extrabold text-zinc-900">
+              14-Day Free Trial Mode: {freeTrialEnabled ? 'ON (Active)' : 'OFF (Direct Razorpay)'}
+            </h3>
+          </div>
+          <p className="text-xs text-zinc-600 mt-1">
+            {freeTrialEnabled
+              ? 'Landing Page users can sign up with a 14-day free trial without paying upfront.'
+              : 'Landing Page plan buttons will directly open Razorpay Payment Gateway first, then proceed to registration.'}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={handleToggleFreeTrial}
+          disabled={togglingTrial}
+          className={`px-4 py-2 rounded-xl text-xs font-black transition-all flex items-center gap-2 shrink-0 cursor-pointer shadow-xs ${
+            freeTrialEnabled
+              ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+              : 'bg-[#7A242B] hover:bg-[#631c22] text-white'
+          }`}
+        >
+          <span
+            className={`w-2.5 h-2.5 rounded-full ${
+              freeTrialEnabled ? 'bg-white animate-pulse' : 'bg-rose-200'
+            }`}
+          />
+          {togglingTrial
+            ? 'Updating...'
+            : freeTrialEnabled
+            ? '14-Day Trial: ON (Click to Turn OFF)'
+            : '14-Day Trial: OFF (Click to Turn ON)'}
+        </button>
       </div>
 
       {/* Plans Grid */}

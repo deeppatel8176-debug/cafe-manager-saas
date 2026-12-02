@@ -11,6 +11,11 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
   const [selectedPlan, setSelectedPlan] = useState<'starter' | 'pro' | 'enterprise'>('pro');
+  const [billingCycle, setBillingCycle] = useState<'monthly' | 'yearly'>('monthly');
+  const [rzpOrderId, setRzpOrderId] = useState('');
+  const [rzpPaymentId, setRzpPaymentId] = useState('');
+  const [rzpSignature, setRzpSignature] = useState('');
+  const [freeTrialEnabled, setFreeTrialEnabled] = useState<boolean>(true);
 
   // Clear any leftover tenant data from previous sessions
   React.useEffect(() => {
@@ -20,6 +25,20 @@ export default function RegisterPage() {
       if (planParam === 'starter' || planParam === 'pro' || planParam === 'enterprise') {
         setSelectedPlan(planParam);
       }
+      if (params.get('cycle') === 'yearly') setBillingCycle('yearly');
+      if (params.get('rzp_order_id')) setRzpOrderId(params.get('rzp_order_id') || '');
+      if (params.get('rzp_payment_id')) setRzpPaymentId(params.get('rzp_payment_id') || '');
+      if (params.get('rzp_signature')) setRzpSignature(params.get('rzp_signature') || '');
+
+      fetch('/api/platform-settings', { cache: 'no-store' })
+        .then((r) => r.json())
+        .then((d) => {
+          if (typeof d?.freeTrialEnabled === 'boolean') {
+            setFreeTrialEnabled(d.freeTrialEnabled);
+          }
+        })
+        .catch(() => {});
+
       localStorage.removeItem('saas-cafe-management-store-v2');
       localStorage.removeItem('saas-cafe-auth-session-v2');
       localStorage.removeItem('petpooja-cart-store-v2');
@@ -98,6 +117,27 @@ export default function RegisterPage() {
         {/* Form */}
         <form onSubmit={handleSubmit} className="px-8 py-6 space-y-4">
           <input type="hidden" name="plan" value={selectedPlan} />
+          <input type="hidden" name="cycle" value={billingCycle} />
+          <input type="hidden" name="rzp_order_id" value={rzpOrderId} />
+          <input type="hidden" name="rzp_payment_id" value={rzpPaymentId} />
+          <input type="hidden" name="rzp_signature" value={rzpSignature} />
+
+          {rzpPaymentId ? (
+            <div className="bg-emerald-50 border border-emerald-200 rounded-xl px-4 py-2.5 text-xs text-emerald-900 font-semibold flex items-center justify-between">
+              <span>✅ Razorpay Payment Successful! Complete your cafe details below.</span>
+              <span className="bg-emerald-700 text-white px-2 py-0.5 rounded-full text-[10px] uppercase">
+                {selectedPlan}
+              </span>
+            </div>
+          ) : !freeTrialEnabled ? (
+            <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-xs text-rose-900 flex items-center justify-between gap-2">
+              <span>14-Day Free Trial is OFF. Complete payment on Pricing first.</span>
+              <Link href="/#pricing" className="bg-[#7A242B] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
+                Pay & Select Plan
+              </Link>
+            </div>
+          ) : null}
+
           {selectedPlan === 'enterprise' && (
             <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 font-semibold flex items-center justify-between">
               <span>Selected Plan: Multi-Outlet Chain</span>
@@ -215,7 +255,7 @@ export default function RegisterPage() {
           {/* Submit */}
           <button
             type="submit"
-            disabled={loading}
+            disabled={loading || (!freeTrialEnabled && !rzpPaymentId)}
             className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md shadow-amber-500/30 disabled:opacity-60 flex items-center justify-center gap-2 mt-2"
           >
             {loading ? (
@@ -223,6 +263,8 @@ export default function RegisterPage() {
                 <Loader2 className="w-4 h-4 animate-spin" />
                 Creating account...
               </>
+            ) : rzpPaymentId ? (
+              '✅ Complete Registration & Launch POS'
             ) : (
               '🚀 Start Free Trial'
             )}

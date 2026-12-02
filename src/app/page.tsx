@@ -39,6 +39,7 @@ export default function LandingPage() {
 
   const initialPricingPlans = [
     {
+      id: 'starter',
       name: 'Starter Cafe',
       badge: 'Best for Small Cafes',
       description: 'Everything essential to replace handwritten KOTs and run your counter smoothly.',
@@ -58,6 +59,7 @@ export default function LandingPage() {
       href: '/register?plan=starter',
     },
     {
+      id: 'pro',
       name: 'Pro Cafe & Bistro',
       badge: 'Most Popular',
       description: 'Supercharge busy cafes with dual kitchen & barista routing, QR dining, and analytics.',
@@ -78,6 +80,7 @@ export default function LandingPage() {
       href: '/register?plan=pro',
     },
     {
+      id: 'enterprise',
       name: 'Multi-Outlet Chain',
       badge: 'For Fast-Growing Brands',
       description: 'Multi-store control hub with centralized administration, custom branding & dedicated SLA.',
@@ -99,14 +102,34 @@ export default function LandingPage() {
   ];
 
   const [pricingPlans, setPricingPlans] = useState(initialPricingPlans);
+  const [freeTrialEnabled, setFreeTrialEnabled] = useState<boolean>(true);
+  const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
 
-  // Dynamically load pricing plans from Super Admin configured database
+  // Load Razorpay Checkout JS + platform trial setting + dynamic pricing
   useEffect(() => {
+    if (typeof window !== 'undefined' && !document.getElementById('razorpay-checkout-js')) {
+      const script = document.createElement('script');
+      script.id = 'razorpay-checkout-js';
+      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+      script.async = true;
+      document.body.appendChild(script);
+    }
+
+    fetch('/api/platform-settings', { cache: 'no-store' })
+      .then((res) => res.json())
+      .then((d) => {
+        if (typeof d?.freeTrialEnabled === 'boolean') {
+          setFreeTrialEnabled(d.freeTrialEnabled);
+        }
+      })
+      .catch(() => {});
+
     fetch('/api/pricing')
       .then((res) => res.json())
       .then((data) => {
         if (data.plans && Array.isArray(data.plans) && data.plans.length > 0) {
           const mapped = data.plans.map((p: any) => ({
+            id: p.id,
             name: p.name,
             badge: p.badge || (p.is_popular ? 'Most Popular' : ''),
             description: p.description,
@@ -127,6 +150,63 @@ export default function LandingPage() {
       })
       .catch((err) => console.error('Failed to load dynamic pricing plans:', err));
   }, []);
+
+  const handleDirectRazorpay = async (planId: string) => {
+    setPayingPlanId(planId);
+    try {
+      const res = await fetch('/api/razorpay/public-order', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ planId, billingCycle }),
+      });
+      const orderData = await res.json();
+      if (!res.ok) {
+        alert(orderData.error || 'Could not start Razorpay payment.');
+        setPayingPlanId(null);
+        return;
+      }
+
+      const RazorpayCtor = (window as any).Razorpay;
+      if (!RazorpayCtor) {
+        alert('Razorpay Checkout is still loading. Please try again.');
+        setPayingPlanId(null);
+        return;
+      }
+
+      const rzp = new RazorpayCtor({
+        key: orderData.keyId,
+        amount: orderData.amount,
+        currency: orderData.currency || 'INR',
+        name: 'Cafe OS SaaS',
+        description: `${orderData.planName} (${billingCycle === 'yearly' ? 'Annual' : 'Monthly'})`,
+        order_id: orderData.orderId,
+        theme: { color: '#7A242B' },
+        handler: function (response: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) {
+          const qs = new URLSearchParams({
+            plan: planId,
+            cycle: billingCycle,
+            rzp_order_id: response.razorpay_order_id,
+            rzp_payment_id: response.razorpay_payment_id,
+            rzp_signature: response.razorpay_signature,
+          });
+          window.location.href = `/register?${qs.toString()}`;
+        },
+        modal: {
+          ondismiss: function () {
+            setPayingPlanId(null);
+          },
+        },
+      });
+      rzp.open();
+    } catch {
+      alert('Failed to connect to Razorpay.');
+      setPayingPlanId(null);
+    }
+  };
 
   const faqs = [
     {
@@ -725,17 +805,37 @@ export default function LandingPage() {
                   </div>
 
                   <div className="pt-8">
-                    <Link
-                      href={plan.href}
-                      className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
-                        plan.highlight
-                          ? 'bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
-                          : 'bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-800'
-                      }`}
-                    >
-                      <span>{plan.ctaText}</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
+                    {freeTrialEnabled ? (
+                      <Link
+                        href={plan.href}
+                        className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
+                          plan.highlight
+                            ? 'bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
+                            : 'bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-800'
+                        }`}
+                      >
+                        <span>{plan.ctaText}</span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </Link>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleDirectRazorpay(plan.id)}
+                        disabled={payingPlanId !== null}
+                        className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                          plan.highlight
+                            ? 'bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
+                            : 'bg-zinc-900 hover:bg-zinc-800 text-white'
+                        }`}
+                      >
+                        <span>
+                          {payingPlanId === plan.id
+                            ? 'Opening Razorpay...'
+                            : `Pay ₹${(billingCycle === 'yearly' ? price * 12 : price).toLocaleString('en-IN')} & Register`}
+                        </span>
+                        <ArrowRight className="w-3.5 h-3.5" />
+                      </button>
+                    )}
                   </div>
                 </div>
               );
