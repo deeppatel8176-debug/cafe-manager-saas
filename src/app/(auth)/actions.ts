@@ -15,15 +15,19 @@ export async function loginAction(formData: FormData) {
     return { error: 'Please enter your username/email and password.' };
   }
 
+  let redirectTarget = '/dashboard';
+
   try {
     const res = await query(
       `
-      SELECT id, full_name, email, role, is_active, tenant_id,
-             (password_hash IS NOT NULL AND password_hash = crypt($2, password_hash)) AS is_match
-      FROM profiles
-      WHERE lower(email) = lower($1) 
-         OR lower(COALESCE(username, '')) = lower($1) 
-         OR phone = $1
+      SELECT p.id, p.full_name, p.email, p.role, p.is_active, p.tenant_id,
+             t.is_active AS tenant_active, t.subscription_status, t.trial_ends_at,
+             (p.password_hash IS NOT NULL AND p.password_hash = crypt($2, p.password_hash)) AS is_match
+      FROM profiles p
+      LEFT JOIN tenants t ON t.id = p.tenant_id
+      WHERE lower(p.email) = lower($1) 
+         OR lower(COALESCE(p.username, '')) = lower($1) 
+         OR p.phone = $1
       LIMIT 1;
     `,
       [identifier, password]
@@ -39,6 +43,10 @@ export async function loginAction(formData: FormData) {
       return { error: 'This account has been deactivated. Please contact support.' };
     }
 
+    if (user.tenant_active === false) {
+      return { error: 'This cafe subscription has been suspended. Please contact support.' };
+    }
+
     if (!user.is_match) {
       return { error: 'Invalid password. Please try again.' };
     }
@@ -51,13 +59,22 @@ export async function loginAction(formData: FormData) {
       tenant_id: user.tenant_id,
       full_name: user.full_name,
     });
+
+    const isSubInactive =
+      user.subscription_status === 'paused' ||
+      user.subscription_status === 'canceled' ||
+      (user.trial_ends_at && new Date(user.trial_ends_at).getTime() < Date.now());
+
+    if (isSubInactive) {
+      redirectTarget = '/subscription?onboarding=1';
+    }
   } catch (err: any) {
     console.error('Login error:', err);
     return { error: 'Login failed: ' + (err.message || 'Server error') };
   }
 
   revalidatePath('/', 'layout');
-  redirect('/dashboard');
+  redirect(redirectTarget);
 }
 
 // ─── REGISTER ─────────────────────────────────────────────────────────────────

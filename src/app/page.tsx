@@ -26,6 +26,8 @@ import {
   CreditCard,
   Building2,
   Check,
+  MonitorDown,
+  Download,
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -104,6 +106,43 @@ export default function LandingPage() {
   const [pricingPlans, setPricingPlans] = useState(initialPricingPlans);
   const [freeTrialEnabled, setFreeTrialEnabled] = useState<boolean>(true);
   const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
+  const [showDesktopModal, setShowDesktopModal] = useState(false);
+  const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+
+  // Register Service Worker & listen for Desktop PWA install prompt
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw.js').catch(() => {});
+    }
+    const handleBeforeInstall = (e: Event) => {
+      e.preventDefault();
+      setDeferredPrompt(e);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    return () => window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+  }, []);
+
+  const handleInstallDesktopPwa = async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      setDeferredPrompt(null);
+      setShowDesktopModal(false);
+    }
+  };
+
+  const handleDownloadWindowsLauncher = () => {
+    const origin = typeof window !== 'undefined' ? window.location.origin : 'https://cafe-manager-saas.vercel.app';
+    const batContent = `@echo off\r\ntitle Cafe OS Desktop\r\nwhere msedge >nul 2>&1\r\nif %errorlevel%==0 (\r\n  start "" msedge --app=${origin}/login\r\n  exit\r\n)\r\nstart "" chrome --app=${origin}/login\r\n`;
+    const blob = new Blob([batContent], { type: 'application/bat' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'CafeOS-Desktop.bat';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   // Load Razorpay Checkout JS + platform trial setting + dynamic pricing
   useEffect(() => {
@@ -283,7 +322,15 @@ export default function LandingPage() {
             </div>
 
             {/* CTA Buttons */}
-            <div className="hidden md:flex items-center gap-3">
+            <div className="hidden md:flex items-center gap-2.5">
+              <button
+                type="button"
+                onClick={() => setShowDesktopModal(true)}
+                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 transition-colors flex items-center gap-1.5 cursor-pointer"
+              >
+                <MonitorDown className="w-3.5 h-3.5 text-amber-700" />
+                <span>Desktop App</span>
+              </button>
               <Link
                 href="/login"
                 className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
@@ -409,6 +456,14 @@ export default function LandingPage() {
               <span>Explore POS Terminal</span>
               <Zap className="w-4 h-4 text-amber-600" />
             </a>
+            <button
+              type="button"
+              onClick={() => setShowDesktopModal(true)}
+              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <MonitorDown className="w-4 h-4 text-amber-700" />
+              <span>Download for Desktop</span>
+            </button>
           </div>
 
           {/* Trust Highlights */}
@@ -967,6 +1022,71 @@ export default function LandingPage() {
           </div>
         </div>
       </footer>
+
+      {/* Download for Desktop Modal */}
+      {showDesktopModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-amber-200 relative">
+            <button
+              type="button"
+              onClick={() => setShowDesktopModal(false)}
+              className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer"
+            >
+              <X className="w-5 h-5" />
+            </button>
+
+            <div className="flex items-center gap-3">
+              <img src="/icon.png" alt="Cafe OS" className="h-12 w-12 rounded-full shadow-xs" />
+              <div>
+                <h3 className="text-lg font-extrabold text-zinc-950">Cafe OS Desktop App</h3>
+                <p className="text-xs text-zinc-500">
+                  Runs live over internet • Active subscription required to login
+                </p>
+              </div>
+            </div>
+
+            <div className="space-y-3">
+              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2">
+                <p className="text-xs font-extrabold text-zinc-900">
+                  Option 1: 1-Click Desktop App Install (Windows &amp; Mac)
+                </p>
+                <p className="text-[11px] text-zinc-600 leading-relaxed">
+                  {deferredPrompt
+                    ? 'Install Cafe OS directly as a standalone desktop window with a Desktop & Start Menu icon.'
+                    : 'Click the Install icon (⊕ / 🖥️) in the top-right of your Chrome or Edge address bar to install Cafe OS as a standalone Desktop App.'}
+                </p>
+                {deferredPrompt && (
+                  <button
+                    type="button"
+                    onClick={handleInstallDesktopPwa}
+                    className="w-full py-2.5 rounded-xl bg-[#7A242B] hover:bg-[#631c22] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Download className="w-4 h-4" />
+                    Install Desktop App Now
+                  </button>
+                )}
+              </div>
+
+              <div className="p-4 rounded-2xl bg-zinc-50 border border-zinc-200 space-y-2">
+                <p className="text-xs font-extrabold text-zinc-900">
+                  Option 2: Download Windows App Launcher
+                </p>
+                <p className="text-[11px] text-zinc-600 leading-relaxed">
+                  Downloads <code className="bg-zinc-200/70 px-1 rounded">CafeOS-Desktop.bat</code> — double-click to launch Cafe OS in a dedicated desktop app window (no browser tabs).
+                </p>
+                <button
+                  type="button"
+                  onClick={handleDownloadWindowsLauncher}
+                  className="w-full py-2.5 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <MonitorDown className="w-4 h-4" />
+                  Download for Windows (.bat)
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

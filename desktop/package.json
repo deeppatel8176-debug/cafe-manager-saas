@@ -1,0 +1,27 @@
+{
+  "name": "cafe-os-desktop",
+  "version": "1.0.0",
+  "description": "Cafe OS Cloud POS Desktop Application",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win",
+    "dist:mac": "electron-builder --mac"
+  },
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "com.cafeos.desktop",
+    "productName": "Cafe OS",
+    "win": {
+      "target": "nsis",
+      "icon": "../public/icon.png"
+    },
+    "mac": {
+      "target": "dmg",
+      "icon": "../public/icon.png"
+    }
+  }
+}
