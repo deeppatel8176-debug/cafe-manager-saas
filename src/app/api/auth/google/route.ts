@@ -43,9 +43,11 @@ export async function POST(req: NextRequest) {
 
     // Check if profile already exists
     const existingRes = await query(
-      `SELECT id, full_name, email, role, is_active, tenant_id
-       FROM profiles
-       WHERE lower(email) = lower($1)
+      `SELECT p.id, p.full_name, p.email, p.role, p.is_active, p.tenant_id,
+              t.subscription_status, t.trial_ends_at
+       FROM profiles p
+       JOIN tenants t ON t.id = p.tenant_id
+       WHERE lower(p.email) = lower($1)
        LIMIT 1`,
       [email]
     );
@@ -67,7 +69,15 @@ export async function POST(req: NextRequest) {
         full_name: user.full_name,
       });
 
-      return NextResponse.json({ success: true, redirect: '/dashboard' });
+      const isExpiredOrPaused =
+        user.subscription_status === 'paused' ||
+        user.subscription_status === 'canceled' ||
+        (user.trial_ends_at && new Date(user.trial_ends_at).getTime() < Date.now());
+
+      return NextResponse.json({
+        success: true,
+        redirect: isExpiredOrPaused ? '/subscription?onboarding=1' : '/dashboard',
+      });
     }
 
     // New user: check if 14-day free trial is enabled
@@ -77,17 +87,7 @@ export async function POST(req: NextRequest) {
     const trialVal = trialRes.rows[0]?.value;
     const freeTrialEnabled = trialVal === undefined ? true : Boolean(trialVal);
 
-    if (!freeTrialEnabled) {
-      return NextResponse.json(
-        {
-          needsPayment: true,
-          error: 'No account found for this Google email. Please purchase a plan first.',
-        },
-        { status: 402 }
-      );
-    }
-
-    // Auto-provision cafe tenant with 14-day trial
+    // Auto-provision cafe tenant (active 14-day trial if ON, or paused/pending payment if OFF)
     const cafeName = `${fullName.split(' ')[0]}'s Cafe`;
     let baseSlug = cafeName
       .toLowerCase()
@@ -104,12 +104,16 @@ export async function POST(req: NextRequest) {
       finalSlug = `${baseSlug}-${suffix}`;
     }
 
+    const subStatus = freeTrialEnabled ? 'active' : 'paused';
+    const initialPlan = freeTrialEnabled ? 'pro' : 'starter';
+    const trialInterval = freeTrialEnabled ? '14 days' : '0 days';
+
     const tenantRes = await query(
       `INSERT INTO tenants (
         name, slug, plan, subscription_status, trial_ends_at, is_active, max_outlets, max_staff, contact_email
-      ) VALUES ($1, $2, 'pro'::subscription_plan, 'active', now() + INTERVAL '14 days', true, 1, 5, $3)
+      ) VALUES ($1, $2, $3::subscription_plan, $4, now() + ($5)::INTERVAL, true, 1, 5, $6)
       RETURNING id`,
-      [cafeName, finalSlug, email]
+      [cafeName, finalSlug, initialPlan, subStatus, trialInterval, email]
     );
     const tenantId = tenantRes.rows[0].id;
 
@@ -140,7 +144,10 @@ export async function POST(req: NextRequest) {
       full_name: newUser.full_name,
     });
 
-    return NextResponse.json({ success: true, redirect: '/dashboard' });
+    return NextResponse.json({
+      success: true,
+      redirect: freeTrialEnabled ? '/dashboard' : '/subscription?onboarding=1',
+    });
   } catch (err: any) {
     console.error('POST /api/auth/google error:', err);
     return NextResponse.json({ error: err.message || 'Google login failed' }, { status: 500 });

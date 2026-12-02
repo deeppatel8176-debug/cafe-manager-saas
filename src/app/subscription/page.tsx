@@ -48,15 +48,22 @@ export default function SubscriptionPage() {
   const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+  const [isOnboarding, setIsOnboarding] = useState(false);
 
   // Load Razorpay Checkout JS
   useEffect(() => {
-    if (typeof window !== 'undefined' && !document.getElementById('razorpay-checkout-js')) {
-      const script = document.createElement('script');
-      script.id = 'razorpay-checkout-js';
-      script.src = 'https://checkout.razorpay.com/v1/checkout.js';
-      script.async = true;
-      document.body.appendChild(script);
+    if (typeof window !== 'undefined') {
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('onboarding') === '1') {
+        setIsOnboarding(true);
+      }
+      if (!document.getElementById('razorpay-checkout-js')) {
+        const script = document.createElement('script');
+        script.id = 'razorpay-checkout-js';
+        script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+        script.async = true;
+        document.body.appendChild(script);
+      }
     }
   }, []);
 
@@ -137,10 +144,15 @@ export default function SubscriptionPage() {
               setErrorMsg(verifyData.error || 'Payment verification failed.');
             } else {
               setSuccessMsg(
-                `Payment successful! Your ${orderData.planName} plan is now active.`
+                `Payment successful! Your ${orderData.planName} plan is now active. Redirecting to Dashboard...`
               );
               await fetchCurrentSession();
               await loadData();
+              if (isOnboarding || tenantInfo?.subscription_status === 'paused') {
+                setTimeout(() => {
+                  window.location.href = '/dashboard';
+                }, 1200);
+              }
             }
           } catch {
             setErrorMsg('Error verifying payment. Contact support if amount was deducted.');
@@ -219,6 +231,19 @@ export default function SubscriptionPage() {
           </button>
         </div>
       </div>
+
+      {/* Onboarding Banner for Unsubscribed / Paused Accounts */}
+      {(isOnboarding || tenantInfo?.subscription_status === 'paused') && (
+        <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 flex items-center gap-3 shadow-sm">
+          <Crown className="w-5 h-5 text-amber-700 shrink-0" />
+          <div className="text-xs">
+            <p className="font-extrabold text-sm">Complete Your Subscription to Unlock Dashboard</p>
+            <p className="text-amber-800 mt-0.5">
+              Choose a plan below and complete your payment via Razorpay to start using Cafe OS POS.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Alerts */}
       {errorMsg && (

@@ -96,6 +96,24 @@ export function Header() {
     return () => clearInterval(interval);
   }, [syncWithSupabase, pathname]);
 
+  // Redirect unsubscribed / paused accounts to /subscription before allowing Dashboard/POS access
+  useEffect(() => {
+    const subStatus = (tenant as any)?.subscription_status;
+    if (
+      pathname &&
+      pathname !== '/subscription' &&
+      !pathname.startsWith('/admin') &&
+      !pathname.startsWith('/t') &&
+      !pathname.startsWith('/invoice') &&
+      pathname !== '/' &&
+      pathname !== '/login' &&
+      pathname !== '/register' &&
+      (subStatus === 'paused' || subStatus === 'canceled')
+    ) {
+      router.replace('/subscription?onboarding=1');
+    }
+  }, [tenant, pathname, router]);
+
   useEffect(() => {
     if (tenant?.plan === 'enterprise') {
       fetch('/api/outlets')
