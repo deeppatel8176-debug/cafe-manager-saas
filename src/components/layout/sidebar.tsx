@@ -32,12 +32,18 @@ import { UserRole } from '@/types';
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { currentProfile, switchUser } = useAuthStore();
+  const { currentProfile, tenant, switchUser } = useAuthStore();
   const { settings, orders, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
 
-  // Hide staff sidebar on customer-facing pages, landing page and SaaS auth/admin pages
+  const isOnboardingPaywall =
+    pathname === '/subscription' &&
+    ((tenant as any)?.subscription_status === 'paused' ||
+      (tenant as any)?.subscription_status === 'canceled');
+
+  // Hide staff sidebar on customer-facing pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (
+    isOnboardingPaywall ||
     pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||

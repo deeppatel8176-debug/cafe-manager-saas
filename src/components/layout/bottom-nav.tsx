@@ -5,16 +5,24 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Coffee, UtensilsCrossed, ChefHat, Grid, Menu } from 'lucide-react';
 import { useCafeStore } from '@/lib/store/cafe-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 import { useUiStore } from '@/lib/store/ui-store';
 import { cn } from '@/lib/utils';
 
 export function BottomNav() {
   const pathname = usePathname();
   const { orders } = useCafeStore();
+  const { tenant } = useAuthStore();
   const { toggleMobileSidebar } = useUiStore();
 
-  // Hide on customer pages, landing page and SaaS auth/admin pages
+  const isOnboardingPaywall =
+    pathname === '/subscription' &&
+    ((tenant as any)?.subscription_status === 'paused' ||
+      (tenant as any)?.subscription_status === 'canceled');
+
+  // Hide on customer pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (
+    isOnboardingPaywall ||
     pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||

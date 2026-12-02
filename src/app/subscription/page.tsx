@@ -12,12 +12,14 @@ import {
   CheckCircle2,
   Sparkles,
   Receipt,
+  LogOut,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { SaaSPlan } from '@/types/saas';
+import { logoutAction } from '@/app/(auth)/actions';
 
 declare global {
   interface Window {
@@ -70,6 +72,7 @@ export default function SubscriptionPage() {
   const loadData = async () => {
     setLoading(true);
     try {
+      await fetchCurrentSession();
       const [pricingRes, histRes] = await Promise.all([
         fetch('/api/pricing', { cache: 'no-store' }).then((r) => r.json()),
         fetch('/api/razorpay/history', { cache: 'no-store' }).then((r) => r.json()),
@@ -188,10 +191,40 @@ export default function SubscriptionPage() {
   }
 
   const currentPlanId = tenantInfo?.plan || 'trial';
+  const isPaywall =
+    isOnboarding ||
+    tenantInfo?.subscription_status === 'paused' ||
+    tenantInfo?.subscription_status === 'canceled';
   const expiryDate = tenantInfo?.trial_ends_at ? new Date(tenantInfo.trial_ends_at) : null;
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto p-4 sm:p-6">
+      {/* Clean Onboarding Top Bar (when dashboard sidebar is hidden) */}
+      {isPaywall && (
+        <div className="flex items-center justify-between pb-4 border-b border-amber-200/70">
+          <div className="flex items-center gap-3">
+            <img src="/icon.png" alt="Cafe OS" className="h-10 w-10 rounded-full shadow-xs" />
+            <div>
+              <span className="font-extrabold text-base text-zinc-950 block leading-tight">
+                Cafe OS — Activate Your Plan
+              </span>
+              <span className="text-xs text-zinc-500">
+                Signed in as {currentProfile?.email || tenantInfo?.name}
+              </span>
+            </div>
+          </div>
+          <form action={logoutAction}>
+            <button
+              type="submit"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-colors cursor-pointer"
+            >
+              <LogOut className="w-3.5 h-3.5" />
+              <span>Sign Out</span>
+            </button>
+          </form>
+        </div>
+      )}
+
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -260,7 +293,8 @@ export default function SubscriptionPage() {
         </div>
       )}
 
-      {/* Current Plan Summary */}
+      {/* Current Plan Summary (only when already active, not during unpaid onboarding) */}
+      {!isPaywall && (
       <Card className="border-amber-200 bg-gradient-to-r from-amber-50/70 to-white">
         <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
@@ -310,11 +344,12 @@ export default function SubscriptionPage() {
           </div>
         </CardContent>
       </Card>
+      )}
 
       {/* Plans Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
         {plans.map((plan) => {
-          const isCurrent = currentPlanId === plan.id;
+          const isCurrent = !isPaywall && currentPlanId === plan.id;
           const monthly = Number(plan.monthly_price) || 0;
           const yearlyRate = Number(plan.yearly_price) || monthly;
           const payableAmount = billingCycle === 'yearly' ? Math.round(yearlyRate * 12) : monthly;

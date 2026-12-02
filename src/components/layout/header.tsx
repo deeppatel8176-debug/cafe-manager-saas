@@ -263,8 +263,14 @@ export function Header() {
 
   const unreadCount = notifications.filter((n) => !n.is_read).length;
 
-  // Hide staff header on customer-facing pages, landing page and SaaS auth/admin pages
+  const isOnboardingPaywall =
+    pathname === '/subscription' &&
+    ((tenant as any)?.subscription_status === 'paused' ||
+      (tenant as any)?.subscription_status === 'canceled');
+
+  // Hide staff header on customer-facing pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (
+    isOnboardingPaywall ||
     pathname === '/' ||
     pathname?.startsWith('/invoice') ||
     pathname?.startsWith('/t/') ||
