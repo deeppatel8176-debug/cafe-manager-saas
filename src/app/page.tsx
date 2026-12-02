@@ -743,9 +743,6 @@ export default function LandingPage() {
                 }`}
               >
                 <span>Yearly Billing</span>
-                <span className="text-[10px] bg-emerald-500 text-white px-1.5 py-0.2 rounded-full uppercase">
-                  Save 20%
-                </span>
               </button>
             </div>
           </div>
@@ -754,6 +751,10 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
             {pricingPlans.map((plan) => {
               const price = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
+              const discountPct =
+                plan.monthlyPrice > 0 && plan.yearlyPrice < plan.monthlyPrice
+                  ? Math.round(((plan.monthlyPrice - plan.yearlyPrice) / plan.monthlyPrice) * 100)
+                  : 0;
 
               return (
                 <div
@@ -781,14 +782,26 @@ export default function LandingPage() {
                       <p className="text-xs text-zinc-500 mt-1">{plan.description}</p>
                     </div>
 
-                    <div className="flex items-baseline gap-1">
+                    <div className="flex items-baseline gap-2">
                       <span className="text-3xl sm:text-4xl font-black text-zinc-950">₹{price}</span>
+                      {billingCycle === 'yearly' && discountPct > 0 && (
+                        <span className="text-sm font-bold text-zinc-400 line-through">
+                          ₹{plan.monthlyPrice}
+                        </span>
+                      )}
                       <span className="text-xs text-zinc-500 font-semibold">/ month</span>
                     </div>
                     {billingCycle === 'yearly' && (
-                      <p className="text-[11px] text-emerald-600 font-semibold -mt-4">
-                        Billed annually (₹{price * 12}/year)
-                      </p>
+                      <div className="flex items-center gap-2 -mt-4">
+                        <p className="text-[11px] text-emerald-600 font-semibold">
+                          Billed annually (₹{price * 12}/year)
+                        </p>
+                        {discountPct > 0 && (
+                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full uppercase">
+                            Save {discountPct}%
+                          </span>
+                        )}
+                      </div>
                     )}
 
                     <div className="border-t border-zinc-200/80 pt-6 space-y-3">
