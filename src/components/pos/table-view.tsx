@@ -544,7 +544,7 @@ export function PosTableView({
                     <p className="font-semibold">{addTableError}</p>
                     {tableLimitReached && (
                       <a
-                        href="/#pricing"
+                        href="/subscription"
                         className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
                       >
                         <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
@@ -563,7 +563,7 @@ export function PosTableView({
                       Starter plan is limited to 10 tables maximum.
                     </p>
                     <a
-                      href="/#pricing"
+                      href="/subscription"
                       className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
                     >
                       <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →

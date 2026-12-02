@@ -191,7 +191,7 @@ export default function TablesPage() {
           </div>
           {tableLimitReached && (
             <a
-              href="/#pricing"
+              href="/subscription"
               className="inline-flex items-center gap-1.5 bg-[#7A242B] hover:bg-[#621d23] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0"
             >
               <Crown className="w-3.5 h-3.5 text-amber-300" />
@@ -543,7 +543,7 @@ export default function TablesPage() {
                     <p className="font-semibold">{addError}</p>
                     {tableLimitReached && (
                       <a
-                        href="/#pricing"
+                        href="/subscription"
                         className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
                       >
                         <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
@@ -562,7 +562,7 @@ export default function TablesPage() {
                       You have reached the maximum limit of 10 tables on the Starter plan.
                     </p>
                     <a
-                      href="/#pricing"
+                      href="/subscription"
                       className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
                     >
                       <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →

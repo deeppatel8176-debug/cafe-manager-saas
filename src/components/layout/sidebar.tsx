@@ -21,6 +21,7 @@ import {
   Gift,
   Crown,
   Building2,
+  CreditCard,
 } from 'lucide-react';
 import { logoutAction } from '@/app/(auth)/actions';
 import { cn } from '@/lib/utils';
@@ -129,6 +130,12 @@ export function Sidebar() {
       title: 'Reports & GST',
       href: '/reports',
       icon: BarChart3,
+      roles: ['super_admin', 'manager'],
+    },
+    {
+      title: 'Subscription',
+      href: '/subscription',
+      icon: CreditCard,
       roles: ['super_admin', 'manager'],
     },
     {

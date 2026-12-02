@@ -331,7 +331,7 @@ export default function KitchenPage() {
                 Close
               </Button>
               <a
-                href="/#pricing"
+                href="/subscription"
                 className="flex-1 inline-flex items-center justify-center bg-[#7A242B] hover:bg-[#631c22] text-white text-xs font-bold rounded-xl px-3 py-2"
               >
                 Upgrade to Pro

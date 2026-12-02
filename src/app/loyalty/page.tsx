@@ -84,7 +84,7 @@ function UpgradeLocked() {
           ))}
         </div>
         <a
-          href="/#pricing"
+          href="/subscription"
           className="inline-flex items-center gap-2 bg-[#7A242B] hover:bg-[#6a1f26] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-md"
         >
           <Crown className="w-4 h-4" />
