@@ -2,13 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Coffee, Mail, Lock, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, Loader2, ArrowRight } from 'lucide-react';
 import { loginAction } from '../actions';
+import { supabase, isSupabaseConfigured } from '@/lib/supabase/client';
 
 export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
 
   // Clear any leftover tenant data from previous sessions
@@ -20,6 +21,30 @@ export default function LoginPage() {
       localStorage.removeItem('tenant_plan');
     } catch {}
   }, []);
+
+  async function handleGoogleLogin() {
+    setError('');
+    if (!isSupabaseConfigured() || !supabase) {
+      setError('Google Login is not configured.');
+      return;
+    }
+    setGoogleLoading(true);
+    try {
+      const { error: oauthError } = await supabase.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+        },
+      });
+      if (oauthError) {
+        setError(oauthError.message || 'Could not start Google sign-in.');
+        setGoogleLoading(false);
+      }
+    } catch {
+      setError('Failed to connect to Google sign-in.');
+      setGoogleLoading(false);
+    }
+  }
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -40,36 +65,84 @@ export default function LoginPage() {
       setError(result.error);
       setLoading(false);
     }
-    // On success, server redirects to /dashboard
   }
 
   return (
-    <div className="w-full max-w-md">
-      {/* Card */}
-      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-amber-100/60 overflow-hidden">
-        {/* Header */}
-        <div className="bg-gradient-to-br from-amber-600 to-orange-600 px-8 py-8 text-white text-center">
-          <div className="flex items-center justify-center gap-3 mb-2">
-            <div className="h-12 w-12 rounded-2xl bg-white/20 backdrop-blur-sm flex items-center justify-center border border-white/30">
-              <Coffee className="w-7 h-7 text-white" />
-            </div>
+    <div className="w-full max-w-[420px]">
+      <div className="bg-white rounded-3xl shadow-xl shadow-amber-950/5 border border-amber-200/70 p-7 sm:p-8 space-y-6">
+        {/* Brand Header */}
+        <div className="text-center space-y-2">
+          <Link href="/" className="inline-flex items-center justify-center">
+            <img
+              src="/icon.png"
+              alt="Cafe OS"
+              className="h-14 w-14 rounded-full shadow-sm"
+            />
+          </Link>
+          <div>
+            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+              Welcome back
+            </h1>
+            <p className="text-xs text-zinc-500 mt-1">
+              Sign in to your <span className="font-semibold text-zinc-700">Cafe OS</span> dashboard
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Welcome back</h1>
-          <p className="text-amber-100 text-sm mt-1">Sign in to your cafe dashboard</p>
         </div>
 
-        {/* Form */}
-        <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700 flex items-center gap-2">
-              <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
-              {error}
-            </div>
-          )}
+        {error && (
+          <div className="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 text-xs text-red-700 font-medium flex items-center gap-2">
+            <span className="w-2 h-2 rounded-full bg-red-500 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-          {/* Username or Email */}
+        {/* Google Login Button */}
+        <button
+          type="button"
+          onClick={handleGoogleLogin}
+          disabled={googleLoading || loading}
+          className="w-full py-2.5 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+        >
+          {googleLoading ? (
+            <Loader2 className="w-4 h-4 animate-spin text-zinc-600" />
+          ) : (
+            <svg className="w-4 h-4" viewBox="0 0 24 24">
+              <path
+                fill="#4285F4"
+                d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+              />
+              <path
+                fill="#34A853"
+                d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+              />
+              <path
+                fill="#FBBC05"
+                d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+              />
+              <path
+                fill="#EA4335"
+                d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+              />
+            </svg>
+          )}
+          <span>{googleLoading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+        </button>
+
+        {/* Divider */}
+        <div className="relative flex items-center">
+          <div className="flex-grow border-t border-zinc-200" />
+          <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+            or sign in with email
+          </span>
+          <div className="flex-grow border-t border-zinc-200" />
+        </div>
+
+        {/* Email / Password Form */}
+        <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700 tracking-wide">Username or Email</label>
+            <label className="text-xs font-semibold text-zinc-700 block">
+              Username or Email
+            </label>
             <div className="relative">
               <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
               <input
@@ -77,16 +150,18 @@ export default function LoginPage() {
                 type="text"
                 required
                 placeholder="vansh or owner@mycafe.in"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#7A242B] transition-all"
               />
             </div>
           </div>
 
-          {/* Password */}
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-semibold text-zinc-700 tracking-wide">Password</label>
-              <Link href="/forgot-password" className="text-xs text-amber-600 hover:text-amber-800 font-medium">
+              <label className="text-xs font-semibold text-zinc-700">Password</label>
+              <Link
+                href="/forgot-password"
+                className="text-xs text-[#7A242B] hover:underline font-semibold"
+              >
                 Forgot password?
               </Link>
             </div>
@@ -97,7 +172,7 @@ export default function LoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="••••••••"
-                className="w-full pl-10 pr-11 py-3 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent transition-all"
+                className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#7A242B] transition-all"
               />
               <button
                 type="button"
@@ -109,11 +184,10 @@ export default function LoginPage() {
             </div>
           </div>
 
-          {/* Submit */}
           <button
             type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md shadow-amber-500/30 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+            disabled={loading || googleLoading}
+            className="w-full bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-amber-950/15 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
           >
             {loading ? (
               <>
@@ -121,21 +195,23 @@ export default function LoginPage() {
                 Signing in...
               </>
             ) : (
-              'Sign In to Dashboard'
+              <>
+                <span>Sign In to Dashboard</span>
+                <ArrowRight className="w-4 h-4" />
+              </>
             )}
           </button>
-
-          {/* Register Link */}
-          <p className="text-center text-sm text-zinc-500">
-            New cafe?{' '}
-            <Link href="/register" className="text-amber-700 font-semibold hover:text-amber-900">
-              Create your account
-            </Link>
-          </p>
         </form>
+
+        <p className="text-center text-xs text-zinc-500 pt-1">
+          New cafe?{' '}
+          <Link href="/register" className="text-[#7A242B] font-bold hover:underline">
+            Create your account
+          </Link>
+        </p>
       </div>
 
-      <p className="text-center text-xs text-zinc-400 mt-5">
+      <p className="text-center text-[11px] text-zinc-400 mt-5">
         © {new Date().getFullYear()} Cafe OS SaaS. All rights reserved.
       </p>
     </div>
