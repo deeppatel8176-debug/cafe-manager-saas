@@ -309,7 +309,7 @@ export function ThermalInvoiceModal({
         </button>
 
         {/* Left Side: Payment Settlement Controls */}
-        <div className="p-4 sm:p-6 bg-zinc-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 overflow-y-auto max-h-[480px] md:max-h-none">
+        <div className="p-4 sm:p-6 bg-zinc-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
               <h2 className="text-base font-bold text-zinc-900">Order Payment Settlement</h2>
@@ -566,7 +566,7 @@ export function ThermalInvoiceModal({
         </div>
 
         {/* Right Side: Authentic 80mm Thermal Receipt Preview */}
-        <div className="p-6 bg-white overflow-y-auto max-h-[600px] flex justify-center">
+        <div className="p-6 bg-white overflow-y-auto max-h-[50vh] md:max-h-[90vh] flex justify-center">
           <div
             id="thermal-receipt-print-area"
             className="w-[80mm] max-w-full font-mono text-[11px] leading-tight text-black border border-dashed border-zinc-300 p-4 rounded-lg bg-white shadow-sm"
