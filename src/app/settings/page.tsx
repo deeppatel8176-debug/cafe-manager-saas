@@ -47,6 +47,9 @@ export default function SettingsPage() {
       setFormData((prev) => ({
         ...prev,
         ...settings,
+        default_cgst_rate: Number(settings.default_cgst_rate ?? 2.5),
+        default_sgst_rate: Number(settings.default_sgst_rate ?? 2.5),
+        thermal_printer_paper_width: Number(settings.thermal_printer_paper_width ?? 80),
       }));
     }
   }, [settings]);
@@ -325,7 +328,7 @@ export default function SettingsPage() {
                       Total Default GST Rate
                     </label>
                     <div className="h-10 px-3 bg-zinc-100 rounded-lg border border-zinc-200 flex items-center text-xs font-bold text-zinc-800">
-                      {(formData.default_cgst_rate + formData.default_sgst_rate).toFixed(2)}%
+                      {(Number(formData.default_cgst_rate || 0) + Number(formData.default_sgst_rate || 0)).toFixed(2)}%
                     </div>
                   </div>
                 </div>
@@ -336,7 +339,7 @@ export default function SettingsPage() {
                       Invoice Prefix
                     </label>
                     <Input
-                      value={formData.invoice_prefix}
+                      value={formData.invoice_prefix || ''}
                       onChange={(e) => setFormData({ ...formData, invoice_prefix: e.target.value })}
                       placeholder="e.g. ART-"
                     />
@@ -346,7 +349,7 @@ export default function SettingsPage() {
                       KOT Prefix
                     </label>
                     <Input
-                      value={formData.kot_prefix}
+                      value={formData.kot_prefix || ''}
                       onChange={(e) => setFormData({ ...formData, kot_prefix: e.target.value })}
                       placeholder="e.g. KOT-"
                     />
@@ -360,7 +363,7 @@ export default function SettingsPage() {
                   <textarea
                     rows={2}
                     className="w-full text-xs rounded-lg border border-zinc-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    value={formData.invoice_footer_message}
+                    value={formData.invoice_footer_message || ''}
                     onChange={(e) => setFormData({ ...formData, invoice_footer_message: e.target.value })}
                   />
                 </div>
@@ -369,7 +372,7 @@ export default function SettingsPage() {
                   <input
                     type="checkbox"
                     id="roundoff"
-                    checked={formData.enable_round_off}
+                    checked={Boolean(formData.enable_round_off)}
                     onChange={(e) => setFormData({ ...formData, enable_round_off: e.target.checked })}
                     className="w-4 h-4 text-amber-600 rounded border-zinc-300"
                   />

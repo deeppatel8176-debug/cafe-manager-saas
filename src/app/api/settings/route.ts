@@ -18,8 +18,18 @@ export async function GET(req: Request) {
       query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]),
     ]);
 
+    const rawSettings = res.rows[0] || null;
+    const normalizedSettings = rawSettings
+      ? {
+          ...rawSettings,
+          default_cgst_rate: Number(rawSettings.default_cgst_rate ?? 2.5),
+          default_sgst_rate: Number(rawSettings.default_sgst_rate ?? 2.5),
+          thermal_printer_paper_width: Number(rawSettings.thermal_printer_paper_width ?? 80),
+        }
+      : null;
+
     return NextResponse.json({
-      settings: res.rows[0] || null,
+      settings: normalizedSettings,
       plan: tenantRes.rows[0]?.plan || 'starter',
     });
   } catch (err: any) {
