@@ -59,6 +59,8 @@ export async function PATCH(req: Request) {
       [tenantId]
     );
 
+    const logoVal = body.logo_url === undefined ? undefined : (body.logo_url || '');
+
     let res;
     if (existing.rows.length > 0) {
       res = await query(
@@ -73,8 +75,9 @@ export async function PATCH(req: Request) {
           email = COALESCE($6, email),
           gstin = COALESCE($7, gstin),
           fssai_lic_no = COALESCE($8, fssai_lic_no),
+          logo_url = CASE WHEN $9::text IS NOT NULL THEN NULLIF($9, '') ELSE logo_url END,
           updated_at = now()
-        WHERE tenant_id = $9
+        WHERE tenant_id = $10
         RETURNING *;
       `,
         [
@@ -86,6 +89,7 @@ export async function PATCH(req: Request) {
           body.email,
           body.gstin,
           body.fssai_lic_no,
+          logoVal ?? null,
           tenantId,
         ]
       );
@@ -101,8 +105,9 @@ export async function PATCH(req: Request) {
           phone,
           email,
           gstin,
-          fssai_lic_no
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+          fssai_lic_no,
+          logo_url
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
         RETURNING *;
       `,
         [
@@ -115,6 +120,7 @@ export async function PATCH(req: Request) {
           body.email || '',
           body.gstin || '',
           body.fssai_lic_no || '',
+          body.logo_url || null,
         ]
       );
     }

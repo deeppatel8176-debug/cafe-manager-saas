@@ -61,7 +61,7 @@ export default function TableSelectionRedirectPage() {
     <div className="min-h-screen bg-[#FDFBF7] flex flex-col max-w-md mx-auto p-4 select-none">
       <div className="text-center py-6">
         <div className="h-16 w-16 rounded-full bg-[#f6ecd9] border border-amber-300 mx-auto flex items-center justify-center overflow-hidden mb-3 shadow-sm">
-          <img src="/logo.png" alt="Logo" className="h-full w-full object-cover" />
+          <img src={settings?.logo_url || '/logo.png'} alt="Logo" className="h-full w-full object-cover" />
         </div>
         <h1 className="text-xl font-black text-zinc-900 tracking-tight">
           Welcome to {settings?.cafe_name || 'Pie Cafe'}

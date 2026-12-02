@@ -329,7 +329,7 @@ export function Header() {
         {/* Cafe Logo & Brand in Header for Mobile */}
         <div className="md:hidden flex items-center gap-2 mr-1">
           <div className="h-8 w-8 rounded-full bg-[#f6ecd9] border border-amber-200 overflow-hidden shrink-0">
-            <img src="/logo.png" alt="Pie Cafe" className="h-full w-full object-cover" />
+            <img src={settings.logo_url || '/logo.png'} alt={settings.cafe_name || 'Cafe Logo'} className="h-full w-full object-cover" />
           </div>
           <span className="font-bold text-xs text-zinc-900 sm:hidden truncate max-w-[80px]">
             {settings.cafe_name || 'Pie Cafe'}

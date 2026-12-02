@@ -216,7 +216,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
             <div ref={printAreaRef} className="w-full">
               {/* Logo & Cafe Brand */}
               <img
-                src="/logo.png"
+                src={settings.logo_url || '/logo.png'}
                 alt="Cafe Logo"
                 className="logo-img w-12 h-12 rounded-full object-cover mx-auto mb-1.5 border border-amber-200"
               />

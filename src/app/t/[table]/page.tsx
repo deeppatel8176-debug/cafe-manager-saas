@@ -436,7 +436,7 @@ export default function CustomerTableMenuPage() {
     return (
       <div className="min-h-screen bg-[#FDFBF7] flex flex-col items-center justify-center p-6 text-center">
         <div className="h-16 w-16 rounded-full bg-[#f6ecd9] border border-amber-300 flex items-center justify-center animate-pulse mb-4 shadow-sm">
-          <img src="/logo.png" alt="Logo" className="h-12 w-12 object-cover rounded-full" />
+          <img src={settings?.logo_url || '/logo.png'} alt="Logo" className="h-12 w-12 object-cover rounded-full" />
         </div>
         <h2 className="text-base font-bold text-zinc-800">Opening Digital Menu...</h2>
         <p className="text-xs text-zinc-500 mt-1">Connecting to Pie Cafe live kitchen</p>
@@ -575,7 +575,7 @@ export default function CustomerTableMenuPage() {
         <div className="flex items-center justify-between mb-3">
           <div className="flex items-center gap-2.5">
             <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200 overflow-hidden flex items-center justify-center shrink-0 shadow-xs">
-              <img src="/logo.png" alt="Logo" className="h-full w-full object-cover" />
+              <img src={settings?.logo_url || '/logo.png'} alt="Logo" className="h-full w-full object-cover" />
             </div>
             <div>
               <h1 className="text-sm font-black text-zinc-900 leading-tight">

@@ -428,7 +428,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
             <div ref={previewRef} className="w-full">
               {/* Brand Logo & Name */}
               <img
-                src="/logo.png"
+                src={settings.logo_url || '/logo.png'}
                 alt="Pie Cafe Logo"
                 className="w-14 h-14 rounded-full object-cover mx-auto mb-2 border border-amber-200 shadow-xs"
               />
@@ -509,7 +509,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
           {batchQrData.map((item) => (
             <div key={item.table.id} className="standee-card">
               <img
-                src="/logo.png"
+                src={settings.logo_url || '/logo.png'}
                 alt="Logo"
                 style={{
                   width: '44px',

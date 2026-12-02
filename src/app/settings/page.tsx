@@ -16,6 +16,8 @@ import {
   Building2,
   ChefHat,
   Zap,
+  Upload,
+  RotateCcw,
 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -123,6 +125,40 @@ export default function SettingsPage() {
     });
   };
 
+  const handleLogoUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    const reader = new FileReader();
+    reader.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const maxDim = 256;
+        const scale = Math.min(maxDim / img.width, maxDim / img.height, 1);
+        canvas.width = Math.round(img.width * scale);
+        canvas.height = Math.round(img.height * scale);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        const dataUrl = canvas.toDataURL('image/png', 0.9);
+        setFormData((prev) => ({ ...prev, logo_url: dataUrl }));
+        updateSettings({ logo_url: dataUrl });
+        setSaved(true);
+        setTimeout(() => setSaved(false), 3000);
+      };
+      img.src = reader.result as string;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleResetLogo = () => {
+    setFormData((prev) => ({ ...prev, logo_url: '' }));
+    updateSettings({ logo_url: '' });
+    setSaved(true);
+    setTimeout(() => setSaved(false), 3000);
+  };
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     updateSettings(formData);
@@ -185,6 +221,48 @@ export default function SettingsPage() {
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
+                {/* Custom Cafe Logo Upload */}
+                <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                  <div className="flex items-center gap-4">
+                    <div className="h-16 w-16 rounded-full bg-white border-2 border-amber-300 overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
+                      <img
+                        src={formData.logo_url || '/logo.png'}
+                        alt="Cafe Logo"
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                    <div>
+                      <p className="text-xs font-bold text-zinc-900">Your Cafe Brand Logo</p>
+                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                        Shown on Sidebar, QR Digital Menu, Standees &amp; Printed GST Bills.
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7A242B] hover:bg-[#631c22] text-white text-xs font-bold shadow-xs transition-colors">
+                      <Upload className="w-3.5 h-3.5" />
+                      <span>Upload Logo</span>
+                      <input
+                        type="file"
+                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                        onChange={handleLogoUpload}
+                        className="hidden"
+                      />
+                    </label>
+                    {formData.logo_url && (
+                      <button
+                        type="button"
+                        onClick={handleResetLogo}
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold cursor-pointer"
+                        title="Reset to default logo"
+                      >
+                        <RotateCcw className="w-3.5 h-3.5" />
+                        <span>Reset</span>
+                      </button>
+                    )}
+                  </div>
+                </div>
+
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="text-xs font-semibold text-zinc-700 block mb-1">

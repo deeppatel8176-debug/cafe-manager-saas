@@ -188,8 +188,8 @@ export function Sidebar() {
           <div className="flex items-center gap-3">
             <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
               <img
-                src="/logo.png"
-                alt="Pie Cafe Logo"
+                src={settings.logo_url || '/logo.png'}
+                alt={settings.cafe_name || 'Cafe Logo'}
                 className="h-full w-full object-cover"
               />
             </div>
