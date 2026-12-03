@@ -19,7 +19,8 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCafeStore } from '@/lib/store/cafe-store';
 import { useAuthStore } from '@/lib/store/auth-store';
-import { OrderStatus } from '@/types';
+import { printCategoryWiseKot } from '@/lib/thermal-printer';
+import { Order, OrderStatus } from '@/types';
 
 // Play custom kitchen bell sound effect
 let kitchenBellAudio: HTMLAudioElement | null = null;
@@ -40,7 +41,7 @@ function playKitchenChime() {
 }
 
 export default function KitchenPage() {
-  const { orders, updateOrderStatus, syncWithSupabase } = useCafeStore();
+  const { orders, settings, menuItems, categories, updateOrderStatus, syncWithSupabase } = useCafeStore();
   const { tenant } = useAuthStore();
   const [statusFilter, setStatusFilter] = useState<'all' | 'preparing' | 'ready'>('preparing');
   const [soundEnabled, setSoundEnabled] = useState(true);
@@ -181,8 +182,13 @@ export default function KitchenPage() {
     }
   };
 
-  const printKotTicket = () => {
-    window.print();
+  const printKotTicket = (order: Order) => {
+    printCategoryWiseKot({
+      order,
+      settings,
+      menuItems,
+      categories,
+    });
   };
 
   return (
@@ -481,7 +487,7 @@ export default function KitchenPage() {
                     <Button
                       variant="outline"
                       size="sm"
-                      onClick={printKotTicket}
+                      onClick={() => printKotTicket(order)}
                       className="flex-1 text-xs h-7"
                     >
                       <Printer className="w-3.5 h-3.5 mr-1" />
