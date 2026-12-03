@@ -70,7 +70,7 @@ export default function LandingPage() {
       highlight: true,
       features: [
         'Unlimited Cafe Tables & Custom Floor Sections',
-        'Dual Station Routing: Kitchen KDS + Barista BOT',
+        'Full Screen Kitchen KDS & Chime Sound Alerts',
         'Table QR Standee Generator for Digital Menus',
         'Fast Multi-User Shift Switching (Cashier / Chef / Manager)',
         'Live Orders Stream & Table Bill Settlement Dock',

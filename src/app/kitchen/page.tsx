@@ -21,39 +21,21 @@ import { useCafeStore } from '@/lib/store/cafe-store';
 import { useAuthStore } from '@/lib/store/auth-store';
 import { OrderStatus } from '@/types';
 
-// Crisp 2-tone restaurant kitchen service bell using Web Audio API
+// Play custom kitchen bell sound effect
+let kitchenBellAudio: HTMLAudioElement | null = null;
 function playKitchenChime() {
   if (typeof window === 'undefined') return;
   try {
-    const AudioCtx = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
-    if (!AudioCtx) return;
-    const ctx = new AudioCtx();
-
-    const playTone = (freq: number, startTime: number, duration: number) => {
-      const osc = ctx.createOscillator();
-      const gain = ctx.createGain();
-      osc.type = 'triangle';
-      osc.frequency.setValueAtTime(freq, startTime);
-
-      gain.gain.setValueAtTime(0.001, startTime);
-      gain.gain.exponentialRampToValueAtTime(0.35, startTime + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.001, startTime + duration);
-
-      osc.connect(gain);
-      gain.connect(ctx.destination);
-      osc.start(startTime);
-      osc.stop(startTime + duration);
-    };
-
-    const now = ctx.currentTime;
-    playTone(880, now, 0.35); // A5
-    playTone(1174.66, now + 0.18, 0.55); // D6
-
-    setTimeout(() => {
-      ctx.close().catch(() => {});
-    }, 1000);
+    if (!kitchenBellAudio) {
+      kitchenBellAudio = new Audio('/school-bell-ringing-sound-effect.mp3');
+      kitchenBellAudio.volume = 0.85;
+    }
+    kitchenBellAudio.currentTime = 0;
+    kitchenBellAudio.play().catch(() => {
+      // Ignore audio autoplay block until user interacts
+    });
   } catch {
-    // Ignore audio autoplay block until user interacts
+    // Ignore audio errors
   }
 }
 
