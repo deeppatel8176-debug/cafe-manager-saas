@@ -54,6 +54,17 @@ export async function PATCH(req: Request) {
     );
 
     const logoVal = body.logo_url === undefined ? undefined : (body.logo_url || '');
+    if (typeof logoVal === 'string' && logoVal.length > 0) {
+      const isAllowedLogo =
+        logoVal.startsWith('/') ||
+        logoVal.startsWith('https://') ||
+        logoVal.startsWith('data:image/png;base64,') ||
+        logoVal.startsWith('data:image/jpeg;base64,') ||
+        logoVal.startsWith('data:image/webp;base64,');
+      if (!isAllowedLogo || logoVal.length > 600_000) {
+        return NextResponse.json({ error: 'Invalid or oversized logo image' }, { status: 400 });
+      }
+    }
 
     let res;
     if (existing.rows.length > 0) {

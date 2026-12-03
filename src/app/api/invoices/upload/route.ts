@@ -1,17 +1,40 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabase/admin';
+import { getSession } from '@/lib/auth/session';
 
 export const dynamic = 'force-dynamic';
 
+const MAX_PDF_BYTES = 5 * 1024 * 1024; // 5MB
+
 export async function POST(req: NextRequest) {
   try {
+    const session = await getSession();
+    if (!session?.tenant_id) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const formData = await req.formData();
     const file = formData.get('file') as File | null;
-    const orderNumber = formData.get('order_number') as string | null;
+    const rawOrderNumber = (formData.get('order_number') as string | null) || '';
+    const orderNumber = rawOrderNumber.replace(/[^a-zA-Z0-9_-]/g, '');
 
     if (!file || !orderNumber) {
       return NextResponse.json(
-        { error: 'Missing file or order_number' },
+        { error: 'Missing file or valid order_number' },
+        { status: 400 }
+      );
+    }
+
+    if (file.type !== 'application/pdf') {
+      return NextResponse.json(
+        { error: 'Only PDF files are allowed' },
+        { status: 400 }
+      );
+    }
+
+    if (file.size > MAX_PDF_BYTES) {
+      return NextResponse.json(
+        { error: 'File size exceeds 5MB limit' },
         { status: 400 }
       );
     }

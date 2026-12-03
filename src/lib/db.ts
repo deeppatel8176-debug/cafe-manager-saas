@@ -8,14 +8,9 @@ try {
   // Ignore if unsupported in current runtime
 }
 
-const POOLER_URL =
-  'postgresql://postgres.ljpyhufcvvxgkmszohpw:Saas_DB_123@aws-0-ap-northeast-2.pooler.supabase.com:6543/postgres';
-
-let rawConnectionString = process.env.DATABASE_URL || POOLER_URL;
-
-// Auto-upgrade IPv6-only Supabase direct host to IPv4-compatible Supavisor pooler (fixes ENOTFOUND on Vercel)
-if (rawConnectionString.includes('db.ljpyhufcvvxgkmszohpw.supabase.co')) {
-  rawConnectionString = POOLER_URL;
+const rawConnectionString = process.env.DATABASE_URL;
+if (!rawConnectionString) {
+  throw new Error('DATABASE_URL environment variable is required');
 }
 
 const poolConfig = {

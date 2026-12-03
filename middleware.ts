@@ -25,9 +25,9 @@ export async function middleware(request: NextRequest) {
   const sessionCookie = request.cookies.get(COOKIE_NAME)?.value;
   const sessionUser = sessionCookie ? await verifySessionToken(sessionCookie) : null;
 
-  // 4. /admin/* routes — require super_admin role; redirect to /admin/login if not
+  // 4. /admin/* routes — require platform super_admin; redirect to /admin/login if not
   if (pathname.startsWith('/admin')) {
-    if (!sessionUser || sessionUser.role !== 'super_admin') {
+    if (!sessionUser || sessionUser.role !== 'super_admin' || !sessionUser.is_platform_admin) {
       const redirectUrl = request.nextUrl.clone();
       redirectUrl.pathname = '/admin/login';
       return NextResponse.redirect(redirectUrl);

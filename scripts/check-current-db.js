@@ -1,7 +1,20 @@
+const fs = require('fs');
+const path = require('path');
 const { Client } = require('pg');
 
+function getDatabaseUrl() {
+  if (process.env.DATABASE_URL) return process.env.DATABASE_URL;
+  const envPath = path.join(__dirname, '..', '.env.local');
+  if (fs.existsSync(envPath)) {
+    const env = fs.readFileSync(envPath, 'utf8');
+    const match = env.match(/^DATABASE_URL=(.+)$/m);
+    if (match) return match[1].trim().replace(/^['"]|['"]$/g, '');
+  }
+  throw new Error('DATABASE_URL not found in environment or .env.local');
+}
+
 const client = new Client({
-  connectionString: 'postgresql://postgres:Saas_DB_123@db.ljpyhufcvvxgkmszohpw.supabase.co:5432/postgres',
+  connectionString: getDatabaseUrl(),
   ssl: { rejectUnauthorized: false },
 });
 

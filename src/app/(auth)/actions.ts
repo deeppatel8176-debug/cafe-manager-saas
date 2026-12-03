@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import crypto from 'crypto';
 import { query } from '@/lib/db';
 import { createSession, deleteSession } from '@/lib/auth/session';
+import { checkRateLimit } from '@/lib/auth/rate-limit';
 
 // ─── LOGIN ────────────────────────────────────────────────────────────────────
 export async function loginAction(formData: FormData) {
@@ -13,6 +14,11 @@ export async function loginAction(formData: FormData) {
 
   if (!identifier || !password) {
     return { error: 'Please enter your username/email and password.' };
+  }
+
+  const rl = checkRateLimit(`login:${identifier}`, 5, 60_000);
+  if (!rl.allowed) {
+    return { error: `Too many login attempts. Please wait ${rl.retryAfterSeconds}s and try again.` };
   }
 
   let redirectTarget = '/dashboard';
@@ -320,6 +326,11 @@ export async function adminLoginAction(formData: FormData) {
     return { error: 'Please enter your email and password.' };
   }
 
+  const rl = checkRateLimit(`admin-login:${identifier}`, 5, 60_000);
+  if (!rl.allowed) {
+    return { error: `Too many admin login attempts. Please wait ${rl.retryAfterSeconds}s and try again.` };
+  }
+
   try {
     const res = await query(
       `
@@ -353,6 +364,7 @@ export async function adminLoginAction(formData: FormData) {
       role: user.role,
       tenant_id: user.tenant_id,
       full_name: user.full_name,
+      is_platform_admin: true,
     });
   } catch (err: any) {
     console.error('Admin login error:', err);

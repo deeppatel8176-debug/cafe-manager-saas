@@ -9,6 +9,7 @@ export interface SessionUser {
   role: string;
   tenant_id: string;
   full_name: string;
+  is_platform_admin?: boolean;
 }
 
 // Simple base64url encode/decode
