@@ -161,16 +161,24 @@ export const useCafeStore = create<CafeStoreState>()(
         }
       },
 
-      updateSettings: (newSettings) => {
+      updateSettings: async (newSettings) => {
         set((state) => ({
           settings: { ...state.settings, ...newSettings },
         }));
 
-        fetch('/api/settings', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(newSettings),
-        }).catch((err) => console.error('Failed to sync settings to Supabase:', err));
+        try {
+          const res = await fetch('/api/settings', {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(newSettings),
+          });
+          if (!res.ok) {
+            const errData = await res.json().catch(() => ({}));
+            console.error('Failed to sync settings to DB:', res.status, errData);
+          }
+        } catch (err) {
+          console.error('Failed to sync settings to Supabase:', err);
+        }
       },
 
       addCategory: async (cat) => {

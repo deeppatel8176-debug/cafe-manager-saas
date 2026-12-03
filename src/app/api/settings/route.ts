@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession, resolveTenantId } from '@/lib/auth/session';
+import { resolveTenantId } from '@/lib/auth/session';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -41,13 +41,7 @@ export async function GET(req: Request) {
 export async function PATCH(req: Request) {
   try {
     const body = await req.json();
-    const session = await getSession();
-    let tenantId = session?.tenant_id;
-
-    if (!tenantId) {
-      const t = await query(`SELECT id FROM tenants ORDER BY created_at DESC LIMIT 1`);
-      tenantId = t.rows[0]?.id;
-    }
+    const tenantId = await resolveTenantId(body.tenant_id);
 
     if (!tenantId) {
       return NextResponse.json({ error: 'No tenant found' }, { status: 400 });

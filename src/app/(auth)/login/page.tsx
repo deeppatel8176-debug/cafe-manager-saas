@@ -209,6 +209,15 @@ export default function LoginPage() {
             Create your account
           </Link>
         </p>
+
+        <div className="pt-2 border-t border-zinc-100 text-center">
+          <Link
+            href="/admin/login"
+            className="text-[11px] font-semibold text-zinc-500 hover:text-[#7A242B] transition-colors"
+          >
+            Platform Super Admin Login →
+          </Link>
+        </div>
       </div>
 
       <p className="text-center text-[11px] text-zinc-400 mt-5">
