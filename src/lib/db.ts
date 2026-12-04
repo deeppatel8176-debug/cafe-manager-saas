@@ -8,38 +8,37 @@ try {
   // Ignore if unsupported in current runtime
 }
 
-const rawConnectionString = process.env.DATABASE_URL;
-if (!rawConnectionString) {
-  throw new Error('DATABASE_URL environment variable is required');
-}
-
-const poolConfig = {
-  connectionString: rawConnectionString,
-  ssl: { rejectUnauthorized: false },
-  max: 10,
-  connectionTimeoutMillis: 10000,
-  idleTimeoutMillis: 30000,
-  keepAlive: true,
-};
-
-let pool: Pool;
-
 declare global {
   var _pgPool: Pool | undefined;
 }
 
-if (process.env.NODE_ENV === 'production') {
-  pool = new Pool(poolConfig);
-} else {
-  if (!global._pgPool) {
-    global._pgPool = new Pool(poolConfig);
+function getPool(): Pool {
+  if (global._pgPool) {
+    return global._pgPool;
   }
-  pool = global._pgPool;
+
+  const rawConnectionString = process.env.DATABASE_URL;
+  if (!rawConnectionString) {
+    throw new Error('DATABASE_URL environment variable is required');
+  }
+
+  const pool = new Pool({
+    connectionString: rawConnectionString,
+    ssl: { rejectUnauthorized: false },
+    max: 10,
+    connectionTimeoutMillis: 10000,
+    idleTimeoutMillis: 30000,
+    keepAlive: true,
+  });
+
+  global._pgPool = pool;
+  return pool;
 }
 
 const TRANSIENT_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'ECONNRESET', 'ETIMEDOUT', 'EPIPE']);
 
 export async function query(text: string, params?: any[]) {
+  const pool = getPool();
   let lastError: any;
   for (let attempt = 0; attempt < 3; attempt++) {
     try {
@@ -56,4 +55,4 @@ export async function query(text: string, params?: any[]) {
   throw lastError;
 }
 
-export { pool };
+export { getPool };
