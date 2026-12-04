@@ -302,9 +302,9 @@ export default function LandingPage() {
         'Yes! With one click in Table Management, you can print high-resolution branded QR standees for each table. Customers scan the QR code to view your live cafe menu directly on their smartphones.',
     },
     {
-      question: 'Can I test it before paying?',
+      question: 'Can I test it before paying? What happens after the 14-day trial?',
       answer:
-        'Absolutely. Every cafe gets a 14-day full-access free trial. No credit card or upfront payment is required. You can set up your tables and menu in less than 2 minutes.',
+        'Absolutely. Every cafe gets a 14-day full-access free trial with no credit card required upfront. When the 14 days end, you are never charged automatically—your account simply pauses new POS billing while keeping all your menu items, tables, and history safely stored until you choose a paid plan.',
     },
   ];
 
@@ -945,6 +945,45 @@ export default function LandingPage() {
               );
             })}
           </div>
+
+          {/* What happens after the 14-day trial */}
+          <div className="rounded-3xl border border-amber-200/80 bg-[#FDFBF7] p-6 sm:p-8 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-1.5 max-w-xl">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  <Clock className="w-3.5 h-3.5" />
+                  14-Day Free Trial Policy
+                </span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950">
+                  What happens after your 14-day free trial?
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  No surprises and no automatic deductions. Once your 14-day trial ends, you stay in complete control.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">1. Zero Auto-Charge</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    No card is required to start, so you will never be billed automatically when the trial ends.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">2. Data Stays Safe</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    Your menu, tables, GST invoices, and customer records remain securely saved in the cloud.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">3. Upgrade Anytime</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    New POS billing pauses until you pick Starter, Pro, or Enterprise via Razorpay to resume instantly.
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -988,6 +1027,45 @@ export default function LandingPage() {
                 </div>
               );
             })}
+          </div>
+
+          {/* What happens after the 14-day trial */}
+          <div className="rounded-3xl border border-amber-200/80 bg-[#FDFBF7] p-6 sm:p-8 shadow-xs">
+            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-1.5 max-w-xl">
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+                  <Clock className="w-3.5 h-3.5" />
+                  14-Day Free Trial Policy
+                </span>
+                <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950">
+                  What happens after your 14-day free trial?
+                </h3>
+                <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+                  No surprises and no automatic deductions. Once your 14-day trial ends, you stay in complete control.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 flex-1">
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">1. Zero Auto-Charge</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    No card is required to start, so you will never be billed automatically when the trial ends.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">2. Data Stays Safe</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    Your menu, tables, GST invoices, and customer records remain securely saved in the cloud.
+                  </p>
+                </div>
+                <div className="rounded-2xl bg-white border border-amber-100 p-4 space-y-1">
+                  <p className="text-xs font-extrabold text-zinc-900">3. Upgrade Anytime</p>
+                  <p className="text-[11px] text-zinc-600 leading-relaxed">
+                    New POS billing pauses until you pick Starter, Pro, or Enterprise via Razorpay to resume instantly.
+                  </p>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </section>
@@ -1199,6 +1277,8 @@ export default function LandingPage() {
               <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
               <a href="#contact" className="hover:text-white transition-colors">Contact &amp; Support</a>
+              <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
               <Link href="/login" className="hover:text-white transition-colors">Staff Login</Link>
               <Link href="/admin/login" className="text-amber-500 hover:text-amber-400 font-medium">Platform Admin</Link>
             </div>

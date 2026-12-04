@@ -36,7 +36,16 @@ export async function middleware(request: NextRequest) {
   }
 
   // 5. Public auth routes for cafe users
-  const publicRoutes = ['/login', '/register', '/forgot-password', '/reset-password', '/verify-email', '/'];
+  const publicRoutes = [
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/reset-password',
+    '/verify-email',
+    '/privacy-policy',
+    '/terms',
+    '/',
+  ];
   const isPublic = publicRoutes.some((r) => pathname === r || pathname.startsWith(r + '?'));
 
   // If unauthenticated and trying to access protected route -> Redirect to /login

@@ -75,7 +75,9 @@ export function Header() {
       pathname === '/login' ||
       pathname === '/register' ||
       pathname === '/forgot-password' ||
-      pathname === '/reset-password';
+      pathname === '/reset-password' ||
+      pathname === '/privacy-policy' ||
+      pathname === '/terms';
 
     if (!isPublicOrAuthRoute) {
       // Initial sync with real-time session and cloud database
@@ -178,7 +180,9 @@ export function Header() {
       pathname === '/login' ||
       pathname === '/register' ||
       pathname === '/forgot-password' ||
-      pathname === '/reset-password';
+      pathname === '/reset-password' ||
+      pathname === '/privacy-policy' ||
+      pathname === '/terms';
 
     if (!isPro || isPublicOrAuthRoute || !tenant?.id) return;
 
@@ -310,7 +314,9 @@ export function Header() {
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/forgot-password' ||
-    pathname === '/reset-password'
+    pathname === '/reset-password' ||
+    pathname === '/privacy-policy' ||
+    pathname === '/terms'
   ) {
     return null;
   }
