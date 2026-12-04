@@ -15,6 +15,7 @@ import {
   Menu,
   Building2,
   ChevronDown,
+  Megaphone,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useCafeStore } from '@/lib/store/cafe-store';
@@ -37,6 +38,10 @@ export function Header() {
   const [outlets, setOutlets] = useState<{ id: string; name: string; is_active: boolean }[]>([]);
   const [showOutletMenu, setShowOutletMenu] = useState(false);
   const [waiterCalls, setWaiterCalls] = useState<{ id: string; table_number: string; created_at: string }[]>([]);
+  const [announcements, setAnnouncements] = useState<
+    { id: string; title: string; message: string; type: string; created_at: string }[]
+  >([]);
+  const [dismissedAnnouncementIds, setDismissedAnnouncementIds] = useState<string[]>([]);
   const knownCallIdsRef = useRef<Set<string> | null>(null);
   const lastRtRingRef = useRef<number>(0);
   const bellAudioRef = useRef<HTMLAudioElement | null>(null);
@@ -79,6 +84,20 @@ export function Header() {
         await syncWithSupabase();
       };
       initSession();
+
+      try {
+        const stored = JSON.parse(localStorage.getItem('dismissed_platform_announcements') || '[]');
+        if (Array.isArray(stored)) setDismissedAnnouncementIds(stored);
+      } catch {}
+
+      fetch('/api/announcements')
+        .then((r) => (r.ok ? r.json() : null))
+        .then((data) => {
+          if (Array.isArray(data?.announcements)) {
+            setAnnouncements(data.announcements);
+          }
+        })
+        .catch(() => {});
     }
 
     const update = () => {
@@ -261,7 +280,18 @@ export function Header() {
     }).catch(() => {});
   };
 
-  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const dismissAnnouncement = (id: string) => {
+    setDismissedAnnouncementIds((prev) => {
+      const next = prev.includes(id) ? prev : [...prev, id];
+      try {
+        localStorage.setItem('dismissed_platform_announcements', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const unreadAnnouncements = announcements.filter((a) => !dismissedAnnouncementIds.includes(a.id));
+  const unreadCount = notifications.filter((n) => !n.is_read).length + unreadAnnouncements.length;
 
   const isOnboardingPaywall =
     pathname === '/subscription' &&
@@ -503,7 +533,37 @@ export function Header() {
               </div>
 
               <div className="space-y-2 max-h-72 overflow-y-auto">
-                {notifications.length === 0 ? (
+                {announcements.map((a) => {
+                  const isDismissed = dismissedAnnouncementIds.includes(a.id);
+                  return (
+                    <div
+                      key={`ann-${a.id}`}
+                      onClick={() => dismissAnnouncement(a.id)}
+                      className={`p-2.5 rounded-lg text-xs transition-colors cursor-pointer border ${
+                        isDismissed
+                          ? 'bg-zinc-50 border-zinc-100 text-zinc-500'
+                          : 'bg-purple-50/70 border-purple-200 text-zinc-900'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2">
+                        <Megaphone className="w-4 h-4 text-[#7A242B] flex-shrink-0 mt-0.5" />
+                        <div className="flex-1">
+                          <div className="flex items-center justify-between gap-1">
+                            <p className="font-bold text-xs leading-tight">{a.title}</p>
+                            <span className="text-[9px] font-bold uppercase px-1.5 py-0.2 rounded bg-amber-100 text-amber-900">
+                              Update
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-zinc-600 mt-0.5">{a.message}</p>
+                          <span className="text-[9px] text-zinc-400 block mt-1">
+                            {new Date(a.created_at).toLocaleDateString('en-IN', { day: '2-digit', month: 'short' })}
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+                {notifications.length === 0 && announcements.length === 0 ? (
                   <p className="text-xs text-zinc-400 text-center py-4">No recent notifications</p>
                 ) : (
                   notifications.map((n) => (
@@ -539,6 +599,24 @@ export function Header() {
         </div>
       </div>
     </header>
+    {unreadAnnouncements.length > 0 && (
+      <div className="bg-gradient-to-r from-[#7A242B] to-[#9E2E37] text-white px-4 py-2 text-xs flex items-center justify-between gap-3 shadow-xs">
+        <div className="flex items-center gap-2 min-w-0">
+          <Megaphone className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+          <p className="truncate">
+            <span className="font-extrabold mr-1.5">{unreadAnnouncements[0].title}:</span>
+            <span className="text-white/90">{unreadAnnouncements[0].message}</span>
+          </p>
+        </div>
+        <button
+          onClick={() => dismissAnnouncement(unreadAnnouncements[0].id)}
+          className="text-white/80 hover:text-white shrink-0 p-0.5 rounded cursor-pointer"
+          title="Dismiss announcement"
+        >
+          <X className="w-3.5 h-3.5" />
+        </button>
+      </div>
+    )}
     </>
   );
 }

@@ -316,3 +316,283 @@ export async function toggleFreeTrialSetting(enabled: boolean) {
     return { error: 'Failed to update trial setting' };
   }
 }
+
+// ─── 9. BILLING & REVENUE OVERVIEW ──────────────────────────────────────────
+export interface SubscriptionPaymentRecord {
+  id: string;
+  tenant_id: string;
+  tenant_name: string;
+  tenant_slug: string;
+  contact_email: string;
+  plan_id: string;
+  billing_cycle: string;
+  amount: number;
+  currency: string;
+  razorpay_order_id: string;
+  razorpay_payment_id: string | null;
+  status: string;
+  created_at: string;
+  paid_at: string | null;
+}
+
+export interface PlanRevenueBreakdown {
+  planId: string;
+  planName: string;
+  monthlyPrice: number;
+  activeCount: number;
+  mrrContribution: number;
+}
+
+export async function getBillingAndRevenue(): Promise<{
+  summary: {
+    totalCollected: number;
+    thisMonthCollected: number;
+    mrr: number;
+    arr: number;
+    paidCount: number;
+    pendingCount: number;
+    failedCount: number;
+  };
+  planBreakdown: PlanRevenueBreakdown[];
+  payments: SubscriptionPaymentRecord[];
+}> {
+  try {
+    const [paymentsRes, tenantsRes, plansRes] = await Promise.all([
+      query(`
+        SELECT 
+          sp.id,
+          sp.tenant_id,
+          COALESCE(t.name, 'Unknown Cafe') as tenant_name,
+          COALESCE(t.slug, '') as tenant_slug,
+          COALESCE(t.contact_email, '') as contact_email,
+          sp.plan_id,
+          COALESCE(sp.billing_cycle, 'monthly') as billing_cycle,
+          COALESCE(sp.amount, 0)::numeric as amount,
+          COALESCE(sp.currency, 'INR') as currency,
+          COALESCE(sp.razorpay_order_id, '') as razorpay_order_id,
+          sp.razorpay_payment_id,
+          COALESCE(sp.status, 'created') as status,
+          sp.created_at,
+          sp.paid_at
+        FROM subscription_payments sp
+        LEFT JOIN tenants t ON t.id = sp.tenant_id
+        ORDER BY COALESCE(sp.paid_at, sp.created_at) DESC
+        LIMIT 200
+      `).catch(() => ({ rows: [] as any[] })),
+      query(`
+        SELECT plan::text as plan, subscription_status, is_active
+        FROM tenants
+      `).catch(() => ({ rows: [] as any[] })),
+      query(`
+        SELECT id, name, monthly_price::numeric as monthly_price
+        FROM saas_pricing_plans
+        ORDER BY monthly_price ASC
+      `).catch(() => ({ rows: [] as any[] })),
+    ]);
+
+    const payments: SubscriptionPaymentRecord[] = (paymentsRes.rows || []).map((r) => ({
+      id: r.id,
+      tenant_id: r.tenant_id,
+      tenant_name: r.tenant_name,
+      tenant_slug: r.tenant_slug,
+      contact_email: r.contact_email,
+      plan_id: r.plan_id || 'starter',
+      billing_cycle: r.billing_cycle || 'monthly',
+      amount: Number(r.amount) || 0,
+      currency: r.currency || 'INR',
+      razorpay_order_id: r.razorpay_order_id || '',
+      razorpay_payment_id: r.razorpay_payment_id || null,
+      status: r.status || 'created',
+      created_at: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+      paid_at: r.paid_at ? new Date(r.paid_at).toISOString() : null,
+    }));
+
+    const now = new Date();
+    const monthStart = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    let totalCollected = 0;
+    let thisMonthCollected = 0;
+    let paidCount = 0;
+    let pendingCount = 0;
+    let failedCount = 0;
+
+    for (const p of payments) {
+      if (p.status === 'paid') {
+        paidCount++;
+        totalCollected += p.amount;
+        const ts = new Date(p.paid_at || p.created_at).getTime();
+        if (ts >= monthStart) {
+          thisMonthCollected += p.amount;
+        }
+      } else if (p.status === 'failed') {
+        failedCount++;
+      } else {
+        pendingCount++;
+      }
+    }
+
+    const planPriceMap: Record<string, { name: string; price: number }> = {
+      starter: { name: 'Starter', price: 999 },
+      pro: { name: 'Pro', price: 1999 },
+      enterprise: { name: 'Enterprise', price: 3999 },
+    };
+    for (const pl of plansRes.rows || []) {
+      planPriceMap[pl.id] = {
+        name: pl.name || pl.id,
+        price: Number(pl.monthly_price) || 0,
+      };
+    }
+
+    const activeCounts: Record<string, number> = {};
+    let mrr = 0;
+    for (const t of tenantsRes.rows || []) {
+      if (t.is_active && t.plan && t.plan !== 'trial' && t.subscription_status !== 'paused' && t.subscription_status !== 'canceled') {
+        activeCounts[t.plan] = (activeCounts[t.plan] || 0) + 1;
+        mrr += planPriceMap[t.plan]?.price || 0;
+      }
+    }
+
+    const planBreakdown: PlanRevenueBreakdown[] = Object.entries(planPriceMap).map(([planId, info]) => {
+      const count = activeCounts[planId] || 0;
+      return {
+        planId,
+        planName: info.name,
+        monthlyPrice: info.price,
+        activeCount: count,
+        mrrContribution: count * info.price,
+      };
+    });
+
+    return {
+      summary: {
+        totalCollected,
+        thisMonthCollected,
+        mrr,
+        arr: mrr * 12,
+        paidCount,
+        pendingCount,
+        failedCount,
+      },
+      planBreakdown,
+      payments,
+    };
+  } catch (err) {
+    console.error('getBillingAndRevenue error:', err);
+    return {
+      summary: {
+        totalCollected: 0,
+        thisMonthCollected: 0,
+        mrr: 0,
+        arr: 0,
+        paidCount: 0,
+        pendingCount: 0,
+        failedCount: 0,
+      },
+      planBreakdown: [],
+      payments: [],
+    };
+  }
+}
+
+// ─── 10. PLATFORM ANNOUNCEMENTS / NOTIFICATIONS ─────────────────────────────
+export interface PlatformAnnouncement {
+  id: string;
+  title: string;
+  message: string;
+  type: 'info' | 'feature' | 'warning' | 'offer';
+  target_audience: 'all' | 'active' | 'trial' | 'starter' | 'pro' | 'enterprise';
+  is_active: boolean;
+  created_at: string;
+  expires_at: string | null;
+}
+
+async function ensureAnnouncementsTable() {
+  await query(`
+    CREATE TABLE IF NOT EXISTS platform_announcements (
+      id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+      title TEXT NOT NULL,
+      message TEXT NOT NULL,
+      type TEXT NOT NULL DEFAULT 'info',
+      target_audience TEXT NOT NULL DEFAULT 'all',
+      is_active BOOLEAN NOT NULL DEFAULT true,
+      created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+      expires_at TIMESTAMPTZ
+    )
+  `);
+}
+
+export async function getAnnouncements(): Promise<PlatformAnnouncement[]> {
+  try {
+    await ensureAnnouncementsTable();
+    const res = await query(`
+      SELECT id, title, message, type, target_audience, is_active, created_at, expires_at
+      FROM platform_announcements
+      ORDER BY created_at DESC
+    `);
+    return (res.rows || []).map((r) => ({
+      id: r.id,
+      title: r.title,
+      message: r.message,
+      type: (r.type || 'info') as PlatformAnnouncement['type'],
+      target_audience: (r.target_audience || 'all') as PlatformAnnouncement['target_audience'],
+      is_active: Boolean(r.is_active),
+      created_at: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+      expires_at: r.expires_at ? new Date(r.expires_at).toISOString() : null,
+    }));
+  } catch (err) {
+    console.error('getAnnouncements error:', err);
+    return [];
+  }
+}
+
+export async function createAnnouncement(data: {
+  title: string;
+  message: string;
+  type: string;
+  target_audience: string;
+  expires_at?: string | null;
+}) {
+  try {
+    await ensureAnnouncementsTable();
+    await query(
+      `INSERT INTO platform_announcements (title, message, type, target_audience, expires_at)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        data.title.trim(),
+        data.message.trim(),
+        data.type || 'info',
+        data.target_audience || 'all',
+        data.expires_at ? new Date(data.expires_at).toISOString() : null,
+      ]
+    );
+    revalidatePath('/admin/notifications');
+    return { success: true };
+  } catch (err) {
+    console.error('createAnnouncement error:', err);
+    return { error: 'Failed to send announcement' };
+  }
+}
+
+export async function toggleAnnouncementStatus(id: string, currentActive: boolean) {
+  try {
+    await ensureAnnouncementsTable();
+    await query(`UPDATE platform_announcements SET is_active = $1 WHERE id = $2`, [!currentActive, id]);
+    revalidatePath('/admin/notifications');
+    return { success: true };
+  } catch (err) {
+    console.error('toggleAnnouncementStatus error:', err);
+    return { error: 'Failed to update announcement' };
+  }
+}
+
+export async function deleteAnnouncement(id: string) {
+  try {
+    await ensureAnnouncementsTable();
+    await query(`DELETE FROM platform_announcements WHERE id = $1`, [id]);
+    revalidatePath('/admin/notifications');
+    return { success: true };
+  } catch (err) {
+    console.error('deleteAnnouncement error:', err);
+    return { error: 'Failed to delete announcement' };
+  }
+}

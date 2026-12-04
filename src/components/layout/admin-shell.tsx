@@ -11,6 +11,8 @@ import {
   LogOut,
   Coffee,
   ExternalLink,
+  IndianRupee,
+  Megaphone,
 } from 'lucide-react';
 import { adminLogoutAction, openDemoPosAction } from '@/app/(auth)/actions';
 
@@ -44,7 +46,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
           <nav className="space-y-1">
             <Link
               href="/admin"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950 transition-all shadow-2xs"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
             >
               <BarChart3 className="w-4 h-4 text-amber-700" />
               <span>Platform Overview</span>
@@ -52,7 +58,11 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/admin/tenants"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950 transition-all shadow-2xs"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin/tenants'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
             >
               <Building2 className="w-4 h-4 text-amber-700" />
               <span>Tenant Management</span>
@@ -60,10 +70,38 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
             <Link
               href="/admin/pricing"
-              className="flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950 transition-all shadow-2xs"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin/pricing'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
             >
               <CreditCard className="w-4 h-4 text-amber-700" />
               <span>Pricing & Plans</span>
+            </Link>
+
+            <Link
+              href="/admin/billing"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin/billing'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
+            >
+              <IndianRupee className="w-4 h-4 text-amber-700" />
+              <span>Billing & Revenue</span>
+            </Link>
+
+            <Link
+              href="/admin/notifications"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin/notifications'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
+            >
+              <Megaphone className="w-4 h-4 text-amber-700" />
+              <span>Notifications</span>
             </Link>
 
             <form action={openDemoPosAction}>
