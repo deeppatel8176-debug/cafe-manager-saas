@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from 'next/server';
-import { COOKIE_NAME, verifySessionToken } from '@/lib/auth/session';
+import { COOKIE_NAME, verifySessionToken } from '@/lib/auth/token';
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;

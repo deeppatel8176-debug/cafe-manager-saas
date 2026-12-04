@@ -1,0 +1,53 @@
+const SESSION_SECRET = process.env.SESSION_SECRET || 'cafe-manager-saas-super-secret-key-32chars';
+export const COOKIE_NAME = 'saas_auth_session';
+
+export interface SessionUser {
+  id: string;
+  email: string;
+  role: string;
+  tenant_id: string;
+  full_name: string;
+  is_platform_admin?: boolean;
+}
+
+export function base64UrlEncode(str: string): string {
+  return Buffer.from(str).toString('base64url');
+}
+
+export function base64UrlDecode(str: string): string {
+  return Buffer.from(str, 'base64url').toString('utf-8');
+}
+
+// Sign payload using HMAC-SHA256
+export async function sign(payload: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(SESSION_SECRET),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign']
+  );
+  const signature = await crypto.subtle.sign('HMAC', key, enc.encode(payload));
+  return Buffer.from(signature).toString('base64url');
+}
+
+// Verify token
+export async function verifySessionToken(token: string): Promise<SessionUser | null> {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+
+    const [encodedPayload, receivedSignature] = parts;
+    const expectedSignature = await sign(encodedPayload);
+
+    if (receivedSignature !== expectedSignature) {
+      return null;
+    }
+
+    const json = base64UrlDecode(encodedPayload);
+    return JSON.parse(json) as SessionUser;
+  } catch {
+    return null;
+  }
+}
