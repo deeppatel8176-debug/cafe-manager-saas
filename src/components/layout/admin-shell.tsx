@@ -13,6 +13,7 @@ import {
   ExternalLink,
   IndianRupee,
   Megaphone,
+  Settings,
 } from 'lucide-react';
 import { adminLogoutAction, openDemoPosAction } from '@/app/(auth)/actions';
 
@@ -102,6 +103,18 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             >
               <Megaphone className="w-4 h-4 text-amber-700" />
               <span>Notifications</span>
+            </Link>
+
+            <Link
+              href="/admin/settings"
+              className={`flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all shadow-2xs ${
+                pathname === '/admin/settings'
+                  ? 'bg-amber-50 text-amber-950 border border-amber-200/80'
+                  : 'text-zinc-700 hover:bg-amber-50/80 hover:text-amber-950'
+              }`}
+            >
+              <Settings className="w-4 h-4 text-amber-700" />
+              <span>Support &amp; Settings</span>
             </Link>
 
             <form action={openDemoPosAction}>

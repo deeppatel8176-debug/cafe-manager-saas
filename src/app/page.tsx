@@ -116,6 +116,13 @@ export default function LandingPage() {
   const [supportForm, setSupportForm] = useState({ name: '', cafeName: '', contact: '', message: '' });
   const [supportSubmitting, setSupportSubmitting] = useState(false);
   const [supportStatus, setSupportStatus] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+  const [supportContact, setSupportContact] = useState({
+    support_email: 'support@cafemanager.io',
+    support_phone: '+91 98765 43210',
+    support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
+    company_name: 'Cafe OS Hospitality Technologies',
+    office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
+  });
 
   const handleSupportSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -182,6 +189,9 @@ export default function LandingPage() {
       .then((d) => {
         if (typeof d?.freeTrialEnabled === 'boolean') {
           setFreeTrialEnabled(d.freeTrialEnabled);
+        }
+        if (d?.supportContact) {
+          setSupportContact(d.supportContact);
         }
       })
       .catch(() => {});
@@ -1007,10 +1017,10 @@ export default function LandingPage() {
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Email Support</p>
                   <a
-                    href="mailto:support@cafemanager.io"
+                    href={`mailto:${supportContact.support_email}`}
                     className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
                   >
-                    support@cafemanager.io
+                    {supportContact.support_email}
                   </a>
                   <p className="text-xs text-zinc-500 mt-1">
                     Replies within 2–4 business hours for billing &amp; technical queries.
@@ -1025,13 +1035,13 @@ export default function LandingPage() {
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Phone &amp; WhatsApp</p>
                   <a
-                    href="tel:+919876543210"
+                    href={`tel:${supportContact.support_phone.replace(/\s+/g, '')}`}
                     className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
                   >
-                    +91 98765 43210
+                    {supportContact.support_phone}
                   </a>
                   <p className="text-xs text-zinc-500 mt-1">
-                    Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).
+                    {supportContact.support_hours}
                   </p>
                 </div>
               </div>
@@ -1043,10 +1053,10 @@ export default function LandingPage() {
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Registered Office</p>
                   <p className="text-sm font-extrabold text-zinc-950 mt-0.5">
-                    Cafe OS Hospitality Technologies
+                    {supportContact.company_name}
                   </p>
                   <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
-                    SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India
+                    {supportContact.office_address}
                   </p>
                 </div>
               </div>

@@ -596,3 +596,108 @@ export async function deleteAnnouncement(id: string) {
     return { error: 'Failed to delete announcement' };
   }
 }
+
+// ─── 11. PLATFORM SUPPORT / CONTACT SETTINGS & INQUIRIES ────────────────────
+export interface PlatformContactInfo {
+  support_email: string;
+  support_phone: string;
+  support_hours: string;
+  company_name: string;
+  office_address: string;
+}
+
+const DEFAULT_CONTACT_INFO: PlatformContactInfo = {
+  support_email: 'support@cafemanager.io',
+  support_phone: '+91 98765 43210',
+  support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
+  company_name: 'Cafe OS Hospitality Technologies',
+  office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
+};
+
+export async function getPlatformContactInfo(): Promise<PlatformContactInfo> {
+  try {
+    const res = await query(
+      `SELECT value FROM platform_settings WHERE key = 'support_contact' LIMIT 1`
+    );
+    const val = res.rows[0]?.value;
+    if (val && typeof val === 'object') {
+      return {
+        support_email: val.support_email || DEFAULT_CONTACT_INFO.support_email,
+        support_phone: val.support_phone || DEFAULT_CONTACT_INFO.support_phone,
+        support_hours: val.support_hours || DEFAULT_CONTACT_INFO.support_hours,
+        company_name: val.company_name || DEFAULT_CONTACT_INFO.company_name,
+        office_address: val.office_address || DEFAULT_CONTACT_INFO.office_address,
+      };
+    }
+    return DEFAULT_CONTACT_INFO;
+  } catch {
+    return DEFAULT_CONTACT_INFO;
+  }
+}
+
+export async function updatePlatformContactInfo(data: PlatformContactInfo) {
+  try {
+    const payload: PlatformContactInfo = {
+      support_email: (data.support_email || '').trim() || DEFAULT_CONTACT_INFO.support_email,
+      support_phone: (data.support_phone || '').trim() || DEFAULT_CONTACT_INFO.support_phone,
+      support_hours: (data.support_hours || '').trim() || DEFAULT_CONTACT_INFO.support_hours,
+      company_name: (data.company_name || '').trim() || DEFAULT_CONTACT_INFO.company_name,
+      office_address: (data.office_address || '').trim() || DEFAULT_CONTACT_INFO.office_address,
+    };
+
+    await query(
+      `INSERT INTO platform_settings (key, value, updated_at)
+       VALUES ('support_contact', $1::jsonb, NOW())
+       ON CONFLICT (key) DO UPDATE SET value = $1::jsonb, updated_at = NOW()`,
+      [JSON.stringify(payload)]
+    );
+
+    revalidatePath('/');
+    revalidatePath('/admin/settings');
+    return { success: true, contact: payload };
+  } catch (err) {
+    console.error('updatePlatformContactInfo error:', err);
+    return { error: 'Failed to save contact settings' };
+  }
+}
+
+export interface SupportInquiryRecord {
+  id: string;
+  name: string;
+  cafe_name: string | null;
+  contact: string;
+  message: string;
+  created_at: string;
+}
+
+export async function getSupportInquiries(): Promise<SupportInquiryRecord[]> {
+  try {
+    await query(`
+      CREATE TABLE IF NOT EXISTS support_inquiries (
+        id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+        name TEXT NOT NULL,
+        cafe_name TEXT,
+        contact TEXT NOT NULL,
+        message TEXT NOT NULL,
+        created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+      )
+    `);
+    const res = await query(`
+      SELECT id, name, cafe_name, contact, message, created_at
+      FROM support_inquiries
+      ORDER BY created_at DESC
+      LIMIT 50
+    `);
+    return (res.rows || []).map((r) => ({
+      id: r.id,
+      name: r.name,
+      cafe_name: r.cafe_name || null,
+      contact: r.contact,
+      message: r.message,
+      created_at: r.created_at ? new Date(r.created_at).toISOString() : new Date().toISOString(),
+    }));
+  } catch (err) {
+    console.error('getSupportInquiries error:', err);
+    return [];
+  }
+}
