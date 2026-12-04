@@ -28,6 +28,11 @@ import {
   Check,
   MonitorDown,
   Download,
+  Mail,
+  Phone,
+  MapPin,
+  Send,
+  Headphones,
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -108,6 +113,36 @@ export default function LandingPage() {
   const [payingPlanId, setPayingPlanId] = useState<string | null>(null);
   const [showDesktopModal, setShowDesktopModal] = useState(false);
   const [deferredPrompt, setDeferredPrompt] = useState<any>(null);
+  const [supportForm, setSupportForm] = useState({ name: '', cafeName: '', contact: '', message: '' });
+  const [supportSubmitting, setSupportSubmitting] = useState(false);
+  const [supportStatus, setSupportStatus] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
+
+  const handleSupportSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSupportSubmitting(true);
+    setSupportStatus(null);
+    try {
+      const res = await fetch('/api/support', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(supportForm),
+      });
+      const data = await res.json();
+      if (res.ok && data.success) {
+        setSupportForm({ name: '', cafeName: '', contact: '', message: '' });
+        setSupportStatus({
+          kind: 'success',
+          text: 'Thank you! Our support team has received your message and will reach out shortly.',
+        });
+      } else {
+        setSupportStatus({ kind: 'error', text: data.error || 'Failed to send message.' });
+      }
+    } catch {
+      setSupportStatus({ kind: 'error', text: 'Network error. Please email support@cafemanager.io.' });
+    } finally {
+      setSupportSubmitting(false);
+    }
+  };
 
   // Register Service Worker & listen for Desktop PWA install prompt
   useEffect(() => {
@@ -306,6 +341,9 @@ export default function LandingPage() {
               </a>
               <a href="#faq" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
                 FAQ
+              </a>
+              <a href="#contact" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+                Contact
               </a>
             </div>
 
@@ -945,6 +983,163 @@ export default function LandingPage() {
       </section>
 
       {/* =========================================================================
+          CONTACT & SUPPORT SECTION
+      ========================================================================= */}
+      <section id="contact" className="py-20 bg-white border-t border-amber-100/80">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+              Dedicated Support
+            </span>
+            <h2 className="text-3xl font-extrabold text-zinc-950">Contact &amp; Business Support</h2>
+            <p className="text-sm text-zinc-600">
+              Need help with POS setup, thermal printer configuration, or enterprise onboarding? Reach out to our team directly.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
+            {/* Business Contact Details */}
+            <div className="lg:col-span-2 space-y-4">
+              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-[#7A242B] text-white flex items-center justify-center shrink-0">
+                  <Mail className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Email Support</p>
+                  <a
+                    href="mailto:support@cafemanager.io"
+                    className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
+                  >
+                    support@cafemanager.io
+                  </a>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Replies within 2–4 business hours for billing &amp; technical queries.
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
+                  <Phone className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Phone &amp; WhatsApp</p>
+                  <a
+                    href="tel:+919876543210"
+                    className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
+                  >
+                    +91 98765 43210
+                  </a>
+                  <p className="text-xs text-zinc-500 mt-1">
+                    Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).
+                  </p>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
+                  <MapPin className="w-5 h-5" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Registered Office</p>
+                  <p className="text-sm font-extrabold text-zinc-950 mt-0.5">
+                    Cafe OS Hospitality Technologies
+                  </p>
+                  <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                    SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Support Inquiry Form */}
+            <div className="lg:col-span-3 rounded-3xl border border-amber-200/80 bg-[#FDFBF7] p-6 sm:p-8 shadow-xs">
+              <div className="flex items-center gap-2.5 mb-5">
+                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center">
+                  <Headphones className="w-5 h-5" />
+                </div>
+                <div>
+                  <h3 className="text-base font-extrabold text-zinc-950">Send a Support or Sales Inquiry</h3>
+                  <p className="text-xs text-zinc-500">We&apos;ll get back to you on your email or WhatsApp.</p>
+                </div>
+              </div>
+
+              {supportStatus && (
+                <div
+                  className={`mb-4 p-3.5 rounded-xl text-xs font-semibold border ${
+                    supportStatus.kind === 'success'
+                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      : 'bg-rose-50 text-rose-800 border-rose-200'
+                  }`}
+                >
+                  {supportStatus.text}
+                </div>
+              )}
+
+              <form onSubmit={handleSupportSubmit} className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Your Name *</label>
+                    <input
+                      type="text"
+                      required
+                      value={supportForm.name}
+                      onChange={(e) => setSupportForm({ ...supportForm, name: e.target.value })}
+                      placeholder="e.g., Rahul Sharma"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs font-bold text-zinc-700 mb-1">Cafe / Brand Name</label>
+                    <input
+                      type="text"
+                      value={supportForm.cafeName}
+                      onChange={(e) => setSupportForm({ ...supportForm, cafeName: e.target.value })}
+                      placeholder="e.g., Roast &amp; Brew Cafe"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                    />
+                  </div>
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-zinc-700 mb-1">Email or Phone Number *</label>
+                  <input
+                    type="text"
+                    required
+                    value={supportForm.contact}
+                    onChange={(e) => setSupportForm({ ...supportForm, contact: e.target.value })}
+                    placeholder="e.g., owner@yourcafe.com or +91 98XXXXXXXX"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                  />
+                </div>
+
+                <div>
+                  <label className="block text-xs font-bold text-zinc-700 mb-1">How can we help? *</label>
+                  <textarea
+                    rows={3}
+                    required
+                    value={supportForm.message}
+                    onChange={(e) => setSupportForm({ ...supportForm, message: e.target.value })}
+                    placeholder="Tell us about your cafe setup, billing question, or support request..."
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400 resize-none"
+                  />
+                </div>
+
+                <button
+                  type="submit"
+                  disabled={supportSubmitting}
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#7A242B] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-amber-950/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Send className="w-3.5 h-3.5" />
+                  <span>{supportSubmitting ? 'Sending...' : 'Send Message'}</span>
+                </button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* =========================================================================
           BOTTOM CTA BANNER
       ========================================================================= */}
       <section className="py-16 bg-gradient-to-tr from-[#7A242B] via-[#8B2931] to-[#5C1A20] text-white">
@@ -993,6 +1188,7 @@ export default function LandingPage() {
               <a href="#preview" className="hover:text-white transition-colors">Live POS</a>
               <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
+              <a href="#contact" className="hover:text-white transition-colors">Contact &amp; Support</a>
               <Link href="/login" className="hover:text-white transition-colors">Staff Login</Link>
               <Link href="/admin/login" className="text-amber-500 hover:text-amber-400 font-medium">Platform Admin</Link>
             </div>
