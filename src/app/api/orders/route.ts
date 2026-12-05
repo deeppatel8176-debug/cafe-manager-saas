@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
+import { getSession, resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
+import { verifyTableQrToken } from '@/lib/auth/token';
 
 export const dynamic = 'force-dynamic';
 
@@ -86,6 +87,31 @@ export async function POST(req: Request) {
     const resolvedTenantId = await resolveTenantId(tenant_id);
     if (!resolvedTenantId) {
       return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
+    }
+
+    // For unauthenticated QR dine-in orders, require a valid HMAC-signed table QR token
+    const session = await getSession();
+    if (!session?.id && (order_type === 'dine_in' || !order_type)) {
+      let tableNumForSig = String(body.table?.table_number || '').trim();
+      const validTblUuid = toValidUuidOrNull(table_id);
+      if (!tableNumForSig && validTblUuid) {
+        const tRes = await query(
+          `SELECT table_number FROM cafe_tables WHERE id = $1 AND tenant_id = $2 LIMIT 1`,
+          [validTblUuid, resolvedTenantId]
+        );
+        tableNumForSig = tRes.rows[0]?.table_number || '';
+      }
+      const isValidQr = await verifyTableQrToken(
+        resolvedTenantId,
+        tableNumForSig,
+        String(body.qr_token || '')
+      );
+      if (!isValidQr) {
+        return NextResponse.json(
+          { error: 'Invalid or tampered table QR code. Please scan the physical QR on your table.' },
+          { status: 403 }
+        );
+      }
     }
 
     // Resolve or upsert customer

@@ -33,7 +33,11 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
   }, [isOpen, tenant?.id, table, settings]);
 
   const resolvedTenantId = tenant?.id || (table as any)?.tenant_id || (settings as any)?.tenant_id || fallbackTenantId || '';
-  const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
+  const qrToken = (table as any)?.qr_token || '';
+  const queryParts: string[] = [];
+  if (resolvedTenantId) queryParts.push(`tenant=${encodeURIComponent(resolvedTenantId)}`);
+  if (qrToken) queryParts.push(`token=${encodeURIComponent(qrToken)}`);
+  const tenantSuffix = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
 
   const orderUrl =
     table && typeof window !== 'undefined'

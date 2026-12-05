@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { query } from '@/lib/db';
-import { resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
+import { getSession, resolveTenantId, toValidUuidOrNull } from '@/lib/auth/session';
+import { signTableQrToken, verifyTableQrToken } from '@/lib/auth/token';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,12 +13,48 @@ export async function GET(req: Request) {
       return NextResponse.json({ tables: [] });
     }
 
+    const tableParam = searchParams.get('table')?.trim() || '';
+    const tokenParam = searchParams.get('token')?.trim() || '';
+    const session = await getSession();
+
+    // Public QR scan verification: require valid HMAC token for the exact table
+    if (tableParam) {
+      const isValid = await verifyTableQrToken(tenantId, tableParam, tokenParam);
+      if (!isValid) {
+        return NextResponse.json(
+          { tables: [], verified: false, error: 'Invalid or tampered table QR code.' },
+          { status: 403 }
+        );
+      }
+
+      const res = await query(
+        `SELECT * FROM cafe_tables WHERE tenant_id = $1 AND lower(table_number) = lower($2) LIMIT 1`,
+        [tenantId, tableParam]
+      );
+      return NextResponse.json({ tables: res.rows || [], verified: true });
+    }
+
+    // Authenticated staff/owner: return all tables with their signed QR tokens
+    if (!session?.id) {
+      return NextResponse.json(
+        { tables: [], verified: false, error: 'Please scan the QR code on your table.' },
+        { status: 403 }
+      );
+    }
+
     const res = await query(
       `SELECT * FROM cafe_tables WHERE tenant_id = $1 ORDER BY sort_order ASC, table_number ASC`,
       [tenantId]
     );
 
-    return NextResponse.json({ tables: res.rows || [] });
+    const tablesWithTokens = await Promise.all(
+      (res.rows || []).map(async (row: any) => ({
+        ...row,
+        qr_token: await signTableQrToken(tenantId, String(row.table_number)),
+      }))
+    );
+
+    return NextResponse.json({ tables: tablesWithTokens });
   } catch (err: any) {
     console.error('GET /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

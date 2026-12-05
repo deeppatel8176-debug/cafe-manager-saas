@@ -90,6 +90,8 @@ export default function CustomerTableMenuPage() {
   const [waiterCalled, setWaiterCalled] = useState(false);
   const [expandedDescIds, setExpandedDescIds] = useState<Record<string, boolean>>({});
   const [tenantParam, setTenantParam] = useState<string>('');
+  const [qrToken, setQrToken] = useState<string>('');
+  const [qrError, setQrError] = useState<string | null>(null);
   const [cafePlan, setCafePlan] = useState<string>('starter');
   const bellChannelRef = React.useRef<ReturnType<typeof supabase.channel> | null>(null);
 
@@ -101,19 +103,31 @@ export default function CustomerTableMenuPage() {
   useEffect(() => {
     async function initData() {
       try {
-        const urlTenant =
-          typeof window !== 'undefined'
-            ? new URLSearchParams(window.location.search).get('tenant') || ''
-            : '';
+        const search = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+        const urlTenant = search?.get('tenant') || '';
+        const urlToken = search?.get('token') || '';
         if (urlTenant) setTenantParam(urlTenant);
+        if (urlToken) setQrToken(urlToken);
+
         const qs = urlTenant ? `?tenant_id=${encodeURIComponent(urlTenant)}` : '';
+        const tblQsParams = new URLSearchParams();
+        if (urlTenant) tblQsParams.set('tenant_id', urlTenant);
+        if (decodedTableParam) tblQsParams.set('table', decodedTableParam);
+        if (urlToken) tblQsParams.set('token', urlToken);
+        const tblQs = `?${tblQsParams.toString()}`;
 
         const [catRes, menuRes, tblRes, setRes] = await Promise.all([
           fetch(`/api/categories${qs}`).then((r) => r.json()).catch(() => ({ categories: [] })),
           fetch(`/api/menu${qs}`).then((r) => r.json()).catch(() => ({ menuItems: [], menu_items: [] })),
-          fetch(`/api/tables${qs}`).then((r) => r.json()).catch(() => ({ tables: [] })),
+          fetch(`/api/tables${tblQs}`).then((r) => r.json()).catch(() => ({ tables: [], verified: false })),
           fetch(`/api/settings${qs}`).then((r) => r.json()).catch(() => ({ settings: null })),
         ]);
+
+        if (!tblRes?.verified || !Array.isArray(tblRes.tables) || tblRes.tables.length === 0) {
+          setQrError(tblRes?.error || 'Invalid or tampered table QR code. Please scan the physical QR code on your table.');
+          setLoading(false);
+          return;
+        }
 
         const loadedCats: Category[] = catRes.categories || [];
         const rawItems: MenuItem[] = menuRes.menuItems || menuRes.menu_items || menuRes.items || [];
@@ -331,6 +345,7 @@ export default function CustomerTableMenuPage() {
     try {
       const orderPayload = {
         tenant_id: tenantParam || (table as any)?.tenant_id || (settings as any)?.tenant_id,
+        qr_token: qrToken,
         order_type: 'dine_in',
         table_id: table?.id,
         table: table,
@@ -419,6 +434,7 @@ export default function CustomerTableMenuPage() {
         body: JSON.stringify({
           tenant_id: tid,
           table_number: tblNum,
+          qr_token: qrToken,
         }),
       });
       if (res.ok) {
@@ -440,6 +456,22 @@ export default function CustomerTableMenuPage() {
         </div>
         <h2 className="text-base font-bold text-zinc-800">Opening Digital Menu...</h2>
         <p className="text-xs text-[#656D5E] mt-1">Connecting to Pie Cafe live kitchen</p>
+      </div>
+    );
+  }
+
+  if (qrError) {
+    return (
+      <div className="min-h-screen bg-[#F7F8F5] flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+        <div className="bg-white border border-[#E3E7DF] rounded-2xl p-6 space-y-3 shadow-sm">
+          <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto">
+            <AlertCircle className="w-6 h-6 text-rose-600" />
+          </div>
+          <h2 className="text-base font-bold text-[#1A2E05]">Invalid Table QR Code</h2>
+          <p className="text-xs text-[#656D5E] leading-relaxed">
+            {qrError}
+          </p>
+        </div>
       </div>
     );
   }

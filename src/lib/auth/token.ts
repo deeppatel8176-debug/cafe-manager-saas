@@ -51,3 +51,20 @@ export async function verifySessionToken(token: string): Promise<SessionUser | n
     return null;
   }
 }
+
+// Sign Table QR URL payload so customers cannot tamper with table numbers (e.g. T2 -> T3)
+export async function signTableQrToken(tenantId: string, tableNumber: string): Promise<string> {
+  const normalized = `qr:${tenantId.trim().toLowerCase()}:${tableNumber.trim().toUpperCase()}`;
+  const sig = await sign(normalized);
+  return sig.slice(0, 22);
+}
+
+export async function verifyTableQrToken(
+  tenantId: string,
+  tableNumber: string,
+  token: string
+): Promise<boolean> {
+  if (!tenantId || !tableNumber || !token) return false;
+  const expected = await signTableQrToken(tenantId, tableNumber);
+  return token.trim() === expected;
+}

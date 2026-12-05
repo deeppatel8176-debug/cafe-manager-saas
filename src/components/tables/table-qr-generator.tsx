@@ -55,7 +55,11 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
   }, [tenant?.id, settings]);
 
   const resolvedTenantId = tenant?.id || (activeTable as any)?.tenant_id || (settings as any)?.tenant_id || fallbackTenantId || '';
-  const tenantSuffix = resolvedTenantId ? `?tenant=${encodeURIComponent(resolvedTenantId)}` : '';
+  const activeQrToken = (activeTable as any)?.qr_token || '';
+  const queryParts: string[] = [];
+  if (resolvedTenantId) queryParts.push(`tenant=${encodeURIComponent(resolvedTenantId)}`);
+  if (activeQrToken) queryParts.push(`token=${encodeURIComponent(activeQrToken)}`);
+  const tenantSuffix = queryParts.length > 0 ? `?${queryParts.join('&')}` : '';
 
   const currentHost = typeof window !== 'undefined' ? window.location.origin : 'https://cafe-manager-saas.vercel.app';
   const targetUrl = `${currentHost}/t/${encodeURIComponent(activeTableNumber)}${tenantSuffix}`;
@@ -81,9 +85,11 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
     async function genBatch() {
       const results: { table: CafeTable; qrUrl: string }[] = [];
       for (const tbl of tables) {
-        const tblTenantSuffix = ((tbl as any).tenant_id || resolvedTenantId)
-          ? `?tenant=${encodeURIComponent((tbl as any).tenant_id || resolvedTenantId)}`
-          : '';
+        const tblParts: string[] = [];
+        const tblTenant = (tbl as any).tenant_id || resolvedTenantId;
+        if (tblTenant) tblParts.push(`tenant=${encodeURIComponent(tblTenant)}`);
+        if ((tbl as any).qr_token) tblParts.push(`token=${encodeURIComponent((tbl as any).qr_token)}`);
+        const tblTenantSuffix = tblParts.length > 0 ? `?${tblParts.join('&')}` : '';
         const u = `${currentHost}/t/${encodeURIComponent(tbl.table_number)}${tblTenantSuffix}`;
         try {
           const qr = await QRCode.toDataURL(u, {

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSession, resolveTenantId } from '@/lib/auth/session';
+import { verifyTableQrToken } from '@/lib/auth/token';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -37,6 +38,14 @@ export async function POST(req: NextRequest) {
 
     if (!tenantId) {
       return NextResponse.json({ error: 'Cafe not found' }, { status: 400 });
+    }
+
+    const session = await getSession();
+    if (!session?.id) {
+      const isValidQr = await verifyTableQrToken(tenantId, tableNumber, String(body.qr_token || ''));
+      if (!isValidQr) {
+        return NextResponse.json({ error: 'Invalid or tampered table QR code.' }, { status: 403 });
+      }
     }
 
     // Verify cafe is on Pro or Enterprise plan
