@@ -526,17 +526,17 @@ export default function LandingPage() {
               HERO VISUAL / POS TERMINAL PREVIEW
           ===================================================================== */}
           <div id="preview" className="pt-10 scroll-mt-24">
-            <div className="relative mx-auto max-w-5xl rounded-3xl p-3 bg-gradient-to-b from-amber-200/60 to-zinc-200/40 border border-[#E3E7DF] shadow-2xl">
-              <div className="rounded-2xl overflow-hidden bg-white border border-[#E3E7DF] shadow-inner">
-                {/* Simulated Top Window Bar */}
-                <div className="bg-[#3F6212] text-white px-5 py-3 flex items-center justify-between">
+            <div className="relative mx-auto max-w-5xl rounded-3xl p-2.5 bg-[#ECFCCB]/60 border border-[#E3E7DF] shadow-xl">
+              <div className="rounded-2xl overflow-hidden bg-white border border-[#E3E7DF]">
+                {/* Window Bar */}
+                <div className="bg-[#3F6212] text-white px-5 py-2.5 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="flex gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
                       <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                       <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                     </div>
-                    <span className="font-bold text-xs tracking-wide">Cafe OS — POS Terminal [Indoor AC & Garden]</span>
+                    <span className="font-semibold text-xs tracking-wide">Cafe OS — Live POS Terminal</span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] bg-black/20 px-3 py-1 rounded-full font-mono">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -544,114 +544,13 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Simulated POS Interface */}
-                <div className="p-4 sm:p-6 bg-[#F8F9FA] grid grid-cols-1 lg:grid-cols-3 gap-5 text-left">
-                  {/* Left 2 Cols: Table Floor Plan */}
-                  <div className="lg:col-span-2 space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
-                      <div>
-                        <h4 className="font-bold text-sm text-[#1A2E05]">Indoor AC Hall</h4>
-                        <p className="text-[11px] text-[#656D5E]">Live table occupancy & running KOTs</p>
-                      </div>
-                      <span className="text-[11px] bg-[#ECFCCB] text-[#1A2E05] px-2 py-0.5 rounded-md font-semibold">
-                        4 Tables Active
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                      <div className="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-zinc-800 shadow-xs">
-                        <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Available</span>
-                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 01</h5>
-                        <p className="text-[11px] text-[#656D5E]">4 Seats • Free</p>
-                      </div>
-                      <div className="p-3 rounded-xl border-2 border-[#3F6212] bg-[#F7F8F5]/80 text-zinc-800 shadow-xs relative overflow-hidden">
-                        <span className="text-[10px] font-bold text-[#3F6212] uppercase tracking-wider">Running KOT</span>
-                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 02</h5>
-                        <p className="text-[11px] font-semibold text-[#1A2E05]">₹450.00 • 3 Items</p>
-                      </div>
-                      <div className="p-3 rounded-xl border-2 border-blue-500 bg-blue-50/70 text-zinc-800 shadow-xs">
-                        <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">Bill Printed</span>
-                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 03</h5>
-                        <p className="text-[11px] font-semibold text-blue-900">₹720.00 • Settle</p>
-                      </div>
-                      <div className="p-3 rounded-xl border border-[#E3E7DF] bg-white text-zinc-800 shadow-xs">
-                        <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Available</span>
-                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 04</h5>
-                        <p className="text-[11px] text-[#656D5E]">6 Seats • Free</p>
-                      </div>
-                    </div>
-
-                    {/* Quick Menu Selection Bar */}
-                    <div className="pt-2">
-                      <div className="text-xs font-bold text-zinc-800 mb-2">Popular Cafe Brews & Bites</div>
-                      <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-[#1A2E05]">Espresso Cappuccino</span>
-                          <span className="text-[11px] text-[#3F6212] font-semibold">₹180.00</span>
-                        </div>
-                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-[#1A2E05]">Hazelnut Cold Brew</span>
-                          <span className="text-[11px] text-[#3F6212] font-semibold">₹220.00</span>
-                        </div>
-                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-[#1A2E05]">Truffle Cheese Croissant</span>
-                          <span className="text-[11px] text-[#3F6212] font-semibold">₹260.00</span>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Right Col: Active Bill & Settlement Dock */}
-                  <div className="bg-white border border-[#E3E7DF] rounded-2xl p-4 flex flex-col justify-between shadow-xs">
-                    <div className="space-y-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
-                        <div>
-                          <span className="font-bold text-xs text-[#1A2E05]">Order #INV-1042</span>
-                          <p className="text-[10px] text-zinc-400">Table 02 • Dine-In</p>
-                        </div>
-                        <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
-                          GST 5% Included
-                        </span>
-                      </div>
-
-                      <div className="space-y-2 text-xs">
-                        <div className="flex justify-between text-zinc-700">
-                          <span>1x Cappuccino (Bar)</span>
-                          <span className="font-medium">₹180.00</span>
-                        </div>
-                        <div className="flex justify-between text-zinc-700">
-                          <span>1x Hazelnut Cold Brew (Bar)</span>
-                          <span className="font-medium">₹220.00</span>
-                        </div>
-                        <div className="flex justify-between text-zinc-700">
-                          <span>1x Croissant (Kitchen)</span>
-                          <span className="font-medium">₹260.00</span>
-                        </div>
-                      </div>
-
-                      <div className="border-t border-dashed border-[#E3E7DF] pt-2 space-y-1 text-xs">
-                        <div className="flex justify-between text-[#656D5E] text-[11px]">
-                          <span>Subtotal</span>
-                          <span>₹628.57</span>
-                        </div>
-                        <div className="flex justify-between text-[#656D5E] text-[11px]">
-                          <span>CGST (2.5%) + SGST (2.5%)</span>
-                          <span>₹31.43</span>
-                        </div>
-                        <div className="flex justify-between text-[#1A2E05] font-bold text-sm pt-1 border-t border-[#E3E7DF]">
-                          <span>Total Payable</span>
-                          <span>₹660.00</span>
-                        </div>
-                      </div>
-                    </div>
-
-                    <div className="pt-4 space-y-2">
-                      <button className="w-full py-2.5 rounded-xl bg-[#3F6212] text-white font-bold text-xs shadow-xs hover:bg-[#631D23] transition-colors flex items-center justify-center gap-1.5">
-                        <Printer className="w-3.5 h-3.5" />
-                        <span>Settle & Print Thermal Bill</span>
-                      </button>
-                    </div>
-                  </div>
+                {/* Actual POS Terminal Screenshot */}
+                <div className="bg-[#F7F8F5]">
+                  <img
+                    src="/pos-terminal.png"
+                    alt="Cafe OS — Live POS Terminal"
+                    className="w-full h-auto block"
+                  />
                 </div>
               </div>
             </div>
