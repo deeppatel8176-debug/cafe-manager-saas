@@ -73,8 +73,9 @@ export function PosTableView({
   const [addTableError, setAddTableError] = useState<string | null>(null);
   const [isSeeding, setIsSeeding] = useState(false);
 
-  // Plan limit check
-  const { tenant } = useAuthStore();
+  // Plan limit & role check
+  const { tenant, currentProfile } = useAuthStore();
+  const isWaiter = currentProfile?.role === 'waiter';
   const isStarter = tenant?.plan === 'starter';
   const tableLimitReached = isStarter && tables.length >= 10;
 
@@ -231,29 +232,33 @@ export function PosTableView({
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
             <h2 className="text-base font-bold text-[#1A2E05] tracking-tight">Table View</h2>
 
-            {/* Bill No Search */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
-              <input
-                type="text"
-                value={billSearch}
-                onChange={(e) => setBillSearch(e.target.value)}
-                placeholder="Bill No"
-                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
-              />
-            </div>
+            {!isWaiter && (
+              <>
+                {/* Bill No Search */}
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
+                  <input
+                    type="text"
+                    value={billSearch}
+                    onChange={(e) => setBillSearch(e.target.value)}
+                    placeholder="Bill No"
+                    className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
+                  />
+                </div>
 
-            {/* KOT No Search */}
-            <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
-              <input
-                type="text"
-                value={kotSearch}
-                onChange={(e) => setKotSearch(e.target.value)}
-                placeholder="KOT No"
-                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
-              />
-            </div>
+                {/* KOT No Search */}
+                <div className="relative">
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
+                  <input
+                    type="text"
+                    value={kotSearch}
+                    onChange={(e) => setKotSearch(e.target.value)}
+                    placeholder="KOT No"
+                    className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
+                  />
+                </div>
+              </>
+            )}
           </div>
 
           {/* Right: Actions (Refresh, Add Table, Delivery, Pick Up) */}
@@ -268,29 +273,33 @@ export function PosTableView({
               </button>
             )}
 
-            <button
-              onClick={() => setShowAddTableModal(true)}
-              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1"
-            >
-              <Plus className="w-3.5 h-3.5" />
-              Add Table
-            </button>
+            {!isWaiter && (
+              <>
+                <button
+                  onClick={() => setShowAddTableModal(true)}
+                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1"
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Add Table
+                </button>
 
-            <button
-              onClick={onDelivery}
-              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
-            >
-              <Bike className="w-3.5 h-3.5" />
-              Delivery
-            </button>
+                <button
+                  onClick={onDelivery}
+                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+                >
+                  <Bike className="w-3.5 h-3.5" />
+                  Delivery
+                </button>
 
-            <button
-              onClick={onPickUp}
-              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
-            >
-              <Package className="w-3.5 h-3.5" />
-              Pick Up
-            </button>
+                <button
+                  onClick={onPickUp}
+                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+                >
+                  <Package className="w-3.5 h-3.5" />
+                  Pick Up
+                </button>
+              </>
+            )}
           </div>
         </div>
 

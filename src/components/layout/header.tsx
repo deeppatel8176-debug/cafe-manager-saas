@@ -372,13 +372,15 @@ export function Header() {
           </span>
         </div>
 
-        <Link href="/pos">
-          <Button variant="primary" size="sm" className="px-2.5 sm:px-3 text-xs">
-            <ShoppingBag className="w-4 h-4 sm:mr-1.5" />
-            <span className="hidden sm:inline">Quick POS (F2)</span>
-            <span className="sm:hidden font-bold">POS</span>
-          </Button>
-        </Link>
+        {currentProfile?.role !== 'waiter' && (
+          <Link href="/pos">
+            <Button variant="primary" size="sm" className="px-2.5 sm:px-3 text-xs">
+              <ShoppingBag className="w-4 h-4 sm:mr-1.5" />
+              <span className="hidden sm:inline">Quick POS (F2)</span>
+              <span className="sm:hidden font-bold">POS</span>
+            </Button>
+          </Link>
+        )}
 
         {/* Held Orders quick badge */}
         {heldOrders.length > 0 && (
