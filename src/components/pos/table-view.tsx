@@ -452,17 +452,19 @@ export function PosTableView({
 
                           {/* Bottom Action Buttons (Print & View) */}
                           <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-[#D9F99D]/80 mt-0.5">
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                onPrintBill(activeOrder);
-                              }}
-                              title="Print / Settle Bill"
-                              className="p-1 rounded bg-white hover:bg-[#ECFCCB] text-[#1A2E05] border border-[#BEF264] shadow-2xs transition-colors"
-                            >
-                              <Printer className="w-3 h-3" />
-                            </button>
+                            {!isWaiter && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  onPrintBill(activeOrder);
+                                }}
+                                title="Print / Settle Bill"
+                                className="p-1 rounded bg-white hover:bg-[#ECFCCB] text-[#1A2E05] border border-[#BEF264] shadow-2xs transition-colors"
+                              >
+                                <Printer className="w-3 h-3" />
+                              </button>
+                            )}
 
                             <button
                               type="button"

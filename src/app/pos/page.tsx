@@ -603,7 +603,7 @@ export default function PosPage() {
       )}
 
       {/* ===== THERMAL INVOICE & GST PAYMENT MODAL ===== */}
-      {showInvoiceModal && activeCreatedOrder && (
+      {!isWaiter && showInvoiceModal && activeCreatedOrder && (
         <ThermalInvoiceModal
           order={activeCreatedOrder}
           isOpen={showInvoiceModal}
