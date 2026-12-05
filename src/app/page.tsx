@@ -327,8 +327,8 @@ export default function LandingPage() {
                 />
               </div>
               <div>
-                <span className="font-extrabold text-xl tracking-tight text-[#1A2E05] flex items-center gap-1.5">
-                  Cafe <span className="text-[#3F6212]">OS</span>
+                <span className="font-extrabold text-xl tracking-tight text-[#1A2E05] flex items-center">
+                  Cafe<span className="text-[#3F6212]">Sync</span>
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">
                   Cloud SaaS POS Suite

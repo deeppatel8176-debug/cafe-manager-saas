@@ -20,7 +20,7 @@ export default async function TermsOfServicePage() {
             <span>Back to Home</span>
           </Link>
           <span className="text-xs font-extrabold text-[#1A2E05]">
-            Cafe <span className="text-[#3F6212]">OS</span> Legal
+            Cafe<span className="text-[#3F6212]">Sync</span> Legal
           </span>
         </div>
       </header>
