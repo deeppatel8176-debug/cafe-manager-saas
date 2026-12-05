@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { HeroPosPreview } from '@/components/landing/hero-pos-preview';
 import {
   Coffee,
   CheckCircle2,
@@ -544,14 +545,8 @@ export default function LandingPage() {
                   </div>
                 </div>
 
-                {/* Actual POS Terminal Screenshot */}
-                <div className="bg-[#F7F8F5]">
-                  <img
-                    src="/pos-terminal.png"
-                    alt="Cafe OS — Live POS Terminal"
-                    className="w-full h-auto block"
-                  />
-                </div>
+                {/* Interactive Live POS Terminal Preview */}
+                <HeroPosPreview />
               </div>
             </div>
           </div>
