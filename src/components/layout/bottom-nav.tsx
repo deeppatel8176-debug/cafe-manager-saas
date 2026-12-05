@@ -57,7 +57,7 @@ export function BottomNav() {
       href: '/orders',
       icon: UtensilsCrossed,
       badge: unpaidCount > 0 ? unpaidCount : undefined,
-      badgeColor: 'bg-amber-600',
+      badgeColor: 'bg-[#3F6212]',
     },
     {
       title: 'Kitchen',
@@ -74,7 +74,7 @@ export function BottomNav() {
   ];
 
   return (
-    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-amber-100 shadow-[0_-2px_10px_rgba(0,0,0,0.05)] px-2 py-1 flex items-center justify-around select-none">
+    <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E3E7DF] px-2 py-1 flex items-center justify-around select-none">
       {navItems.map((item) => {
         const isActive = pathname === item.href;
         const Icon = item.icon;
@@ -86,15 +86,15 @@ export function BottomNav() {
             className={cn(
               'flex flex-col items-center justify-center py-1 px-3 rounded-xl transition-all relative',
               isActive
-                ? 'text-amber-700 font-bold'
-                : 'text-zinc-500 hover:text-zinc-900'
+                ? 'text-[#3F6212] font-semibold'
+                : 'text-[#656D5E] hover:text-[#1A2E05]'
             )}
           >
             <div className="relative">
               <Icon
                 className={cn(
                   'w-5 h-5 transition-transform',
-                  isActive ? 'scale-110 text-amber-700' : 'text-zinc-500'
+                  isActive ? 'scale-105 text-[#3F6212]' : 'text-[#656D5E]'
                 )}
               />
               {item.badge && (
@@ -110,7 +110,7 @@ export function BottomNav() {
             </div>
             <span className="text-[10px] mt-0.5 tracking-tight">{item.title}</span>
             {isActive && (
-              <span className="w-1 h-1 rounded-full bg-amber-600 mt-0.5" />
+              <span className="w-1 h-1 rounded-full bg-[#3F6212] mt-0.5" />
             )}
           </Link>
         );

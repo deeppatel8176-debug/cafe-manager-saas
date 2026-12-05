@@ -277,12 +277,12 @@ export function ThermalInvoiceModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-2 sm:p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-zinc-200 animate-in fade-in zoom-in-95 max-h-[94vh] relative">
+      <div className="bg-white rounded-2xl shadow-2xl max-w-4xl w-full grid grid-cols-1 md:grid-cols-2 overflow-hidden border border-[#E3E7DF] animate-in fade-in zoom-in-95 max-h-[94vh] relative">
         {/* Top-Right Close Window Button */}
         <button
           onClick={onClose}
           type="button"
-          className="absolute top-3 right-3 z-30 p-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-zinc-600 hover:text-zinc-900 transition-colors shadow-sm cursor-pointer"
+          className="absolute top-3 right-3 z-30 p-2 rounded-full bg-zinc-100 hover:bg-zinc-200 text-[#656D5E] hover:text-[#1A2E05] transition-colors shadow-sm cursor-pointer"
           title="Close Window (Esc)"
           aria-label="Close bill settlement"
         >
@@ -290,33 +290,33 @@ export function ThermalInvoiceModal({
         </button>
 
         {/* Left Side: Payment Settlement Controls */}
-        <div className="p-4 sm:p-6 bg-zinc-50 flex flex-col justify-between border-b md:border-b-0 md:border-r border-zinc-200 overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
+        <div className="p-4 sm:p-6 bg-[#F7F8F5] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E3E7DF] overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
           <div>
-            <div className="flex items-center justify-between pb-3 border-b border-zinc-200">
-              <h2 className="text-base font-bold text-zinc-900">Order Payment Settlement</h2>
-              <span className="text-xs font-mono font-bold bg-amber-100 text-amber-900 px-2 py-0.5 rounded">
+            <div className="flex items-center justify-between pb-3 border-b border-[#E3E7DF]">
+              <h2 className="text-base font-bold text-[#1A2E05]">Order Payment Settlement</h2>
+              <span className="text-xs font-mono font-bold bg-[#ECFCCB] text-[#1A2E05] px-2 py-0.5 rounded">
                 {order.order_number}
               </span>
             </div>
 
             {/* Total Payable Display */}
-            <div className="my-4 p-4 rounded-xl bg-amber-600 text-white shadow-md shadow-amber-600/20 text-center">
-              <p className="text-xs text-amber-100 uppercase tracking-wider font-medium">
+            <div className="my-4 p-4 rounded-xl bg-[#3F6212] text-white shadow-md shadow-amber-600/20 text-center">
+              <p className="text-xs text-[#ECFCCB] uppercase tracking-wider font-medium">
                 Total Payable Amount
               </p>
               <div className="text-3xl font-black mt-1">{formatCurrency(order.total_amount)}</div>
-              <p className="text-[11px] text-amber-200 mt-1">
+              <p className="text-[11px] text-[#ECFCCB] mt-1">
                 Incl. CGST {settings.default_cgst_rate}% + SGST {settings.default_sgst_rate}%
               </p>
             </div>
 
             {/* Customer Details for WhatsApp Bill */}
             <div className={`p-3 bg-white rounded-xl border mb-3 space-y-2 transition-all ${
-              phoneError ? 'border-rose-400 ring-2 ring-rose-200' : 'border-zinc-200'
+              phoneError ? 'border-rose-400 ring-2 ring-rose-200' : 'border-[#E3E7DF]'
             }`}>
               <div className="flex items-center justify-between">
                 <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1.5">
-                  <User className="w-3.5 h-3.5 text-amber-700" />
+                  <User className="w-3.5 h-3.5 text-[#3F6212]" />
                   Customer Mobile for WhatsApp Bill
                 </label>
                 {customerPhone && customerPhone.length >= 10 && (
@@ -357,9 +357,9 @@ export function ThermalInvoiceModal({
 
             {/* ── Loyalty Points Block (Pro feature) ── */}
             {loyaltyEnabled && !isSettled && (
-              <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-2 mb-3">
+              <div className="p-3 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF] space-y-2 mb-3">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 text-xs font-bold text-amber-900">
+                  <div className="flex items-center gap-1.5 text-xs font-bold text-[#1A2E05]">
                     <Gift className="w-3.5 h-3.5" />
                     Loyalty Points
                   </div>
@@ -370,7 +370,7 @@ export function ThermalInvoiceModal({
                         if (!redeemPoints) setPointsToRedeem(maxRedeemablePoints);
                         else setPointsToRedeem(0);
                       }}
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${redeemPoints ? 'bg-amber-600 text-white border-amber-700' : 'bg-white text-amber-700 border-amber-300 hover:bg-amber-100'}`}
+                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${redeemPoints ? 'bg-[#3F6212] text-white border-amber-700' : 'bg-white text-[#3F6212] border-[#D9F99D] hover:bg-[#ECFCCB]'}`}
                     >
                       {redeemPoints ? '✓ Redeeming' : 'Redeem Points'}
                     </button>
@@ -378,7 +378,7 @@ export function ThermalInvoiceModal({
                 </div>
 
                 {existingCustomer ? (
-                  <div className="text-xs text-amber-800 space-y-1">
+                  <div className="text-xs text-[#3F6212] space-y-1">
                     <div className="flex justify-between">
                       <span>Available balance</span>
                       <span className="font-bold">{availablePoints.toLocaleString()} pts</span>
@@ -392,21 +392,21 @@ export function ThermalInvoiceModal({
                           max={maxRedeemablePoints}
                           value={pointsToRedeem}
                           onChange={(e) => setPointsToRedeem(Math.min(maxRedeemablePoints, Math.max(0, Number(e.target.value))))}
-                          className="w-20 h-7 text-xs text-center border border-amber-300 rounded-lg bg-white font-mono font-bold"
+                          className="w-20 h-7 text-xs text-center border border-[#D9F99D] rounded-lg bg-white font-mono font-bold"
                         />
-                        <span className="text-amber-700">pts = <strong>−{formatCurrency(pointsDiscount)}</strong></span>
+                        <span className="text-[#3F6212]">pts = <strong>−{formatCurrency(pointsDiscount)}</strong></span>
                       </div>
                     )}
                     {availablePoints < minRedemption && (
-                      <p className="text-[11px] text-amber-600">{minRedemption - availablePoints} more pts needed to redeem</p>
+                      <p className="text-[11px] text-[#3F6212]">{minRedemption - availablePoints} more pts needed to redeem</p>
                     )}
-                    <div className="flex justify-between pt-1 border-t border-amber-200">
+                    <div className="flex justify-between pt-1 border-t border-[#E3E7DF]">
                       <span>Will earn this order</span>
                       <span className="font-bold text-emerald-700">+{pointsEarned} pts</span>
                     </div>
                   </div>
                 ) : (
-                  <p className="text-[11px] text-amber-700">
+                  <p className="text-[11px] text-[#3F6212]">
                     <Sparkles className="w-3 h-3 inline mr-0.5" />
                     Enter customer mobile to earn <strong>{pointsEarned} pts</strong> on this order
                   </p>
@@ -432,11 +432,11 @@ export function ThermalInvoiceModal({
                       onClick={() => setSelectedMethod(m.id as any)}
                       className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-semibold transition-all ${
                         active
-                          ? 'border-amber-600 bg-amber-50 text-amber-900 ring-2 ring-amber-500/30'
-                          : 'border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-100'
+                          ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
+                          : 'border-[#E3E7DF] bg-white text-zinc-700 hover:bg-zinc-100'
                       }`}
                     >
-                      <Icon className="w-4 h-4 text-amber-700" />
+                      <Icon className="w-4 h-4 text-[#3F6212]" />
                       <span>{m.label}</span>
                     </button>
                   );
@@ -446,7 +446,7 @@ export function ThermalInvoiceModal({
 
             {/* Cash Calculator when Cash is selected */}
             {selectedMethod === 'cash' && (
-              <div className="p-3 bg-white rounded-xl border border-zinc-200 space-y-2 mb-3">
+              <div className="p-3 bg-white rounded-xl border border-[#E3E7DF] space-y-2 mb-3">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-zinc-700">Cash Received from Guest:</span>
                   <div className="w-28">
@@ -458,9 +458,9 @@ export function ThermalInvoiceModal({
                     />
                   </div>
                 </div>
-                <div className="flex items-center justify-between pt-2 border-t border-zinc-100 text-xs">
-                  <span className="font-semibold text-zinc-600">Change Due to Return:</span>
-                  <span className={`font-mono font-bold text-sm ${changeDue > 0 ? 'text-amber-700' : 'text-zinc-700'}`}>
+                <div className="flex items-center justify-between pt-2 border-t border-[#E3E7DF] text-xs">
+                  <span className="font-semibold text-[#656D5E]">Change Due to Return:</span>
+                  <span className={`font-mono font-bold text-sm ${changeDue > 0 ? 'text-[#3F6212]' : 'text-zinc-700'}`}>
                     {formatCurrency(changeDue)}
                   </span>
                 </div>
@@ -469,10 +469,10 @@ export function ThermalInvoiceModal({
           </div>
 
           {/* Action Buttons */}
-          <div className="space-y-2 pt-3 border-t border-zinc-200">
+          <div className="space-y-2 pt-3 border-t border-[#E3E7DF]">
             {/* Loyalty discount summary */}
             {!isSettled && loyaltyEnabled && redeemPoints && pointsDiscount > 0 && (
-              <div className="p-2 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 flex items-center justify-between font-semibold">
+              <div className="p-2 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-xs text-[#1A2E05] flex items-center justify-between font-semibold">
                 <span className="flex items-center gap-1"><Gift className="w-3.5 h-3.5" /> Loyalty Discount</span>
                 <span>−{formatCurrency(pointsDiscount)} → Pay <strong>{formatCurrency(finalAmount)}</strong></span>
               </div>
@@ -492,7 +492,7 @@ export function ThermalInvoiceModal({
                 <CheckCircle className="w-4 h-4 text-emerald-600" />
                 Bill Settled ({selectedMethod.toUpperCase()})
                 {loyaltyEnabled && pointsEarned > 0 && (
-                  <span className="ml-2 bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full text-[10px] border border-amber-200">
+                  <span className="ml-2 bg-[#ECFCCB] text-[#3F6212] px-2 py-0.5 rounded-full text-[10px] border border-[#E3E7DF]">
                     +{pointsEarned} pts earned 🎁
                   </span>
                 )}
@@ -516,10 +516,10 @@ export function ThermalInvoiceModal({
                 size="md"
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
-                className="text-xs px-2 border-amber-300 bg-amber-50/50 text-amber-900 hover:bg-amber-100 font-semibold"
+                className="text-xs px-2 border-[#D9F99D] bg-[#F7F8F5] text-[#1A2E05] hover:bg-[#ECFCCB] font-semibold"
                 title="Download 80mm GST Invoice PDF"
               >
-                <Download className="w-3.5 h-3.5 mr-1 text-amber-700" />
+                <Download className="w-3.5 h-3.5 mr-1 text-[#3F6212]" />
                 {isGeneratingPdf ? 'PDF...' : 'PDF Bill'}
               </Button>
 
@@ -536,11 +536,11 @@ export function ThermalInvoiceModal({
               </Button>
             </div>
 
-            <p className="text-[10px] text-zinc-500 text-center pt-1">
+            <p className="text-[10px] text-[#656D5E] text-center pt-1">
               💬 <b>WhatsApp:</b> Pre-fills warm greeting, invoice summary &amp; auto-downloads official PDF!
             </p>
 
-            <Button variant="ghost" size="sm" onClick={onClose} className="w-full text-xs text-zinc-500">
+            <Button variant="ghost" size="sm" onClick={onClose} className="w-full text-xs text-[#656D5E]">
               Close Window
             </Button>
           </div>
@@ -559,7 +559,7 @@ export function ThermalInvoiceModal({
                   <img
                     src={settings.logo_url}
                     alt={settings.cafe_name}
-                    className="h-14 w-14 rounded-full object-cover border border-zinc-200"
+                    className="h-14 w-14 rounded-full object-cover border border-[#E3E7DF]"
                     crossOrigin="anonymous"
                   />
                 </div>
@@ -568,7 +568,7 @@ export function ThermalInvoiceModal({
                 {settings.cafe_name}
               </h3>
               {settings.legal_entity_name && (
-                <p className="text-[10px] text-zinc-600">{settings.legal_entity_name}</p>
+                <p className="text-[10px] text-[#656D5E]">{settings.legal_entity_name}</p>
               )}
               <p className="text-[10px]">{settings.address}</p>
               <p className="text-[10px]">Ph: {settings.phone}</p>
@@ -623,7 +623,7 @@ export function ThermalInvoiceModal({
                       </span>
                     </div>
                     {item.special_instructions && (
-                      <p className="text-[9px] text-zinc-600 pl-1 mt-0.5">
+                      <p className="text-[9px] text-[#656D5E] pl-1 mt-0.5">
                         * {item.special_instructions}
                       </p>
                     )}
@@ -639,7 +639,7 @@ export function ThermalInvoiceModal({
                 <span>₹{Number(order.subtotal || 0).toFixed(2)}</span>
               </div>
               {Number(order.discount_amount || 0) > 0 && (
-                <div className="flex justify-between text-zinc-600">
+                <div className="flex justify-between text-[#656D5E]">
                   <span>Discount:</span>
                   <span>-₹{Number(order.discount_amount || 0).toFixed(2)}</span>
                 </div>
@@ -669,7 +669,7 @@ export function ThermalInvoiceModal({
             {/* Footer */}
             <div className="text-center pt-3 space-y-1 text-[9px]">
               <p className="font-semibold">{settings.invoice_footer_message}</p>
-              <p className="text-[8px] text-zinc-500">GST Invoice generated concurrency-safe</p>
+              <p className="text-[8px] text-[#656D5E]">GST Invoice generated concurrency-safe</p>
             </div>
           </div>
         </div>

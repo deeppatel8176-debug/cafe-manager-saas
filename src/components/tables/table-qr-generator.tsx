@@ -226,7 +226,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
   };
 
   return (
-    <div className="bg-white rounded-2xl border border-amber-200/80 shadow-xs overflow-hidden">
+    <div className="bg-white rounded-2xl border border-[#E3E7DF] shadow-xs overflow-hidden">
       {/* Top Banner */}
       <div className="bg-gradient-to-r from-amber-600 via-amber-700 to-orange-600 p-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
@@ -238,14 +238,14 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <span className="text-[10px] uppercase font-bold tracking-wider bg-white/25 px-2 py-0.5 rounded-full">
                 Petpooja Smart POS
               </span>
-              <span className="text-xs text-amber-100 flex items-center gap-1">
+              <span className="text-xs text-[#ECFCCB] flex items-center gap-1">
                 <Sparkles className="w-3.5 h-3.5 text-amber-300" /> Instant Phone Ordering
               </span>
             </div>
             <h2 className="text-xl font-bold tracking-tight mt-0.5">
               Table QR Code & Standee Generator
             </h2>
-            <p className="text-xs text-amber-100 mt-0.5">
+            <p className="text-xs text-[#ECFCCB] mt-0.5">
               Generate, customize, and print high-resolution QR standees for all cafe tables
             </p>
           </div>
@@ -257,9 +257,9 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
             variant="secondary"
             size="sm"
             onClick={handlePrintBatchAll}
-            className="bg-white text-amber-900 hover:bg-amber-50 font-bold text-xs shadow-md border-0 flex items-center gap-1.5 py-2.5 px-4"
+            className="bg-white text-[#1A2E05] hover:bg-[#F7F8F5] font-bold text-xs shadow-md border-0 flex items-center gap-1.5 py-2.5 px-4"
           >
-            <Layers className="w-4 h-4 text-amber-700" />
+            <Layers className="w-4 h-4 text-[#3F6212]" />
             Batch Print All Tables ({tables.length})
           </Button>
         </div>
@@ -279,20 +279,20 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                   key={tbl.id}
                   onClick={() => setSelectedTableId(tbl.id)}
                   className={`p-2.5 rounded-xl border text-left transition-all ${selectedTableId === tbl.id
-                      ? 'border-amber-600 bg-amber-50 text-amber-950 ring-2 ring-amber-500/30'
-                      : 'border-zinc-200 hover:bg-zinc-50 text-zinc-700'
+                      ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
+                      : 'border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-700'
                     }`}
                 >
                   <span className="font-mono font-bold text-xs block">{tbl.table_number}</span>
-                  <span className="text-[10px] text-zinc-500 truncate block">{tbl.section_name}</span>
+                  <span className="text-[10px] text-[#656D5E] truncate block">{tbl.section_name}</span>
                 </button>
               ))}
 
               <button
                 onClick={() => setSelectedTableId('custom')}
                 className={`p-2.5 rounded-xl border text-center transition-all ${selectedTableId === 'custom'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 ring-2 ring-amber-500/30 font-bold'
-                    : 'border-dashed border-zinc-300 hover:bg-zinc-50 text-zinc-600'
+                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30 font-bold'
+                    : 'border-dashed border-zinc-300 hover:bg-[#F7F8F5] text-[#656D5E]'
                   }`}
               >
                 <span className="text-xs font-semibold block">+ Custom Table</span>
@@ -306,7 +306,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                   value={customTableNumber}
                   onChange={(e) => setCustomTableNumber(e.target.value.toUpperCase())}
                   placeholder="e.g. T-04, ROOFTOP-1"
-                  className="w-full text-xs font-mono font-bold uppercase p-2.5 rounded-xl border border-zinc-200 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none"
+                  className="w-full text-xs font-mono font-bold uppercase p-2.5 rounded-xl border border-[#E3E7DF] focus:ring-2 focus:ring-[#3F6212]/20 focus:border-[#3F6212] outline-none"
                 />
               </div>
             )}
@@ -321,8 +321,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('standee')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'standee'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
-                    : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                   }`}
               >
                 Acrylic Tent
@@ -332,8 +332,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('sticker')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'sticker'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
-                    : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                   }`}
               >
                 Table Sticker
@@ -343,8 +343,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('thermal')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'thermal'
-                    ? 'border-amber-600 bg-amber-50 text-amber-950 font-bold ring-1 ring-amber-500/30'
-                    : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                   }`}
               >
                 Thermal Roll
@@ -360,7 +360,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
             </label>
 
             <div>
-              <span className="text-[11px] font-semibold text-zinc-600 block mb-1">
+              <span className="text-[11px] font-semibold text-[#656D5E] block mb-1">
                 Scan Callout Tagline
               </span>
               <input
@@ -368,12 +368,12 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                 value={customTagline}
                 onChange={(e) => setCustomTagline(e.target.value)}
                 placeholder="Scan with Phone Camera to Order"
-                className="w-full text-xs p-2 rounded-xl border border-zinc-200 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none"
+                className="w-full text-xs p-2 rounded-xl border border-[#E3E7DF] focus:ring-2 focus:ring-[#3F6212]/20 focus:border-[#3F6212] outline-none"
               />
             </div>
 
             <div>
-              <span className="text-[11px] font-semibold text-zinc-600 block mb-1">
+              <span className="text-[11px] font-semibold text-[#656D5E] block mb-1">
                 Optional Wi-Fi / Footer Note
               </span>
               <input
@@ -381,22 +381,22 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                 value={wifiInfo}
                 onChange={(e) => setWifiInfo(e.target.value)}
                 placeholder="Free Wi-Fi: PieCafeGuest / pass: 1234"
-                className="w-full text-xs p-2 rounded-xl border border-zinc-200 focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 outline-none"
+                className="w-full text-xs p-2 rounded-xl border border-[#E3E7DF] focus:ring-2 focus:ring-[#3F6212]/20 focus:border-[#3F6212] outline-none"
               />
             </div>
           </div>
 
           {/* 4. Live URL Pill */}
-          <div className="p-3 rounded-xl bg-amber-50/70 border border-amber-200/80 space-y-1.5">
-            <span className="text-[10px] font-bold text-amber-900 uppercase tracking-wider block">
+          <div className="p-3 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-1.5">
+            <span className="text-[10px] font-bold text-[#1A2E05] uppercase tracking-wider block">
               QR Target Mobile URL
             </span>
-            <div className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-800 bg-white p-2 rounded-lg border border-amber-200">
+            <div className="flex items-center justify-between gap-2 font-mono text-xs text-zinc-800 bg-white p-2 rounded-lg border border-[#E3E7DF]">
               <span className="truncate text-[11px]">{targetUrl}</span>
               <div className="flex items-center gap-1 shrink-0">
                 <button
                   onClick={handleCopyLink}
-                  className="p-1 text-zinc-500 hover:text-amber-800 rounded hover:bg-zinc-100"
+                  className="p-1 text-[#656D5E] hover:text-[#3F6212] rounded hover:bg-zinc-100"
                   title="Copy URL"
                 >
                   <Copy className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                   href={targetUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="p-1 text-amber-700 hover:text-amber-900 rounded hover:bg-zinc-100"
+                  className="p-1 text-[#3F6212] hover:text-[#1A2E05] rounded hover:bg-zinc-100"
                   title="Test in New Tab"
                 >
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -416,27 +416,27 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
         </div>
 
         {/* Right Column: Live Standee Visual Preview (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-zinc-50 rounded-2xl p-6 border border-zinc-200/80">
+        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-[#F7F8F5] rounded-2xl p-6 border border-[#E3E7DF]/80">
           <div className="text-center mb-4">
-            <span className="text-xs font-bold text-zinc-500 uppercase tracking-wider">
+            <span className="text-xs font-bold text-[#656D5E] uppercase tracking-wider">
               Live Preview: Table {activeTableNumber}
             </span>
           </div>
 
           {/* Standee Container (Printable target) */}
-          <div className="bg-white rounded-2xl p-6 border-2 border-amber-300 shadow-xl max-w-xs w-full text-center flex flex-col items-center">
+          <div className="bg-white rounded-2xl p-6 border-2 border-[#D9F99D] shadow-xl max-w-xs w-full text-center flex flex-col items-center">
             <div ref={previewRef} className="w-full">
               {/* Brand Logo & Name */}
               <img
                 src={settings.logo_url || '/logo.png'}
                 alt="Pie Cafe Logo"
-                className="w-14 h-14 rounded-full object-cover mx-auto mb-2 border border-amber-200 shadow-xs"
+                className="w-14 h-14 rounded-full object-cover mx-auto mb-2 border border-[#E3E7DF] shadow-xs"
               />
-              <h3 className="font-black text-sm uppercase tracking-wider text-zinc-900">
+              <h3 className="font-black text-sm uppercase tracking-wider text-[#1A2E05]">
                 {settings.cafe_name || 'Pie Cafe'}
               </h3>
               {settings.tagline && (
-                <p className="text-[10px] text-zinc-500 mt-0.5">{settings.tagline}</p>
+                <p className="text-[10px] text-[#656D5E] mt-0.5">{settings.tagline}</p>
               )}
 
               {/* Table Pill */}
@@ -445,7 +445,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               </div>
 
               {/* QR Code */}
-              <div className="p-2 bg-white rounded-xl border border-zinc-200 inline-block my-1 shadow-2xs">
+              <div className="p-2 bg-white rounded-xl border border-[#E3E7DF] inline-block my-1 shadow-2xs">
                 {qrCodeDataUrl ? (
                   <img
                     src={qrCodeDataUrl}
@@ -460,14 +460,14 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               </div>
 
               {/* Callouts */}
-              <p className="font-extrabold text-xs text-zinc-900 mt-2">{customTagline}</p>
-              <p className="text-[10px] text-zinc-500 mt-0.5 leading-tight">
+              <p className="font-extrabold text-xs text-[#1A2E05] mt-2">{customTagline}</p>
+              <p className="text-[10px] text-[#656D5E] mt-0.5 leading-tight">
                 Camera / Google Lens • Instant Kitchen Dispatch
               </p>
 
               {wifiInfo && (
-                <div className="mt-3 pt-2 border-t border-dashed border-zinc-200 text-[10px] text-amber-950 font-medium flex items-center justify-center gap-1">
-                  <Wifi className="w-3 h-3 text-amber-600" />
+                <div className="mt-3 pt-2 border-t border-dashed border-[#E3E7DF] text-[10px] text-[#1A2E05] font-medium flex items-center justify-center gap-1">
+                  <Wifi className="w-3 h-3 text-[#3F6212]" />
                   <span>{wifiInfo}</span>
                 </div>
               )}
@@ -486,7 +486,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               onClick={handleDownloadImage}
               className="border-zinc-300 text-zinc-700 hover:bg-white text-xs flex items-center gap-1.5 shadow-xs"
             >
-              <Download className="w-4 h-4 text-zinc-600" />
+              <Download className="w-4 h-4 text-[#656D5E]" />
               Download PNG
             </Button>
 
@@ -494,7 +494,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               variant="primary"
               size="sm"
               onClick={handlePrintSingle}
-              className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm px-4"
+              className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm px-4"
             >
               <Printer className="w-4 h-4" />
               Print Table {activeTableNumber} Standee

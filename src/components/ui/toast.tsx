@@ -25,32 +25,32 @@ function ToastCard({ toast, onClose }: { toast: ToastItem; onClose: () => void }
   const getIcon = () => {
     switch (toast.type) {
       case 'kot':
-        return <ChefHat className="w-5 h-5 text-amber-600 shrink-0" />;
+        return <ChefHat className="w-5 h-5 text-[#3F6212] shrink-0" />;
       case 'success':
-        return <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />;
+        return <CheckCircle2 className="w-5 h-5 text-[#3F6212] shrink-0" />;
       case 'error':
         return <AlertCircle className="w-5 h-5 text-red-600 shrink-0" />;
       case 'warning':
         return <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0" />;
       case 'info':
       default:
-        return <Info className="w-5 h-5 text-blue-600 shrink-0" />;
+        return <Info className="w-5 h-5 text-[#3F6212] shrink-0" />;
     }
   };
 
   const getBorderColor = () => {
     switch (toast.type) {
       case 'kot':
-        return 'border-amber-300 bg-amber-50/95 text-amber-950 shadow-amber-500/10';
+        return 'border-[#D9F99D] bg-[#F7F8F5]/95 text-[#1A2E05]';
       case 'success':
-        return 'border-emerald-300 bg-emerald-50/95 text-emerald-950 shadow-emerald-500/10';
+        return 'border-[#D9F99D] bg-[#ECFCCB]/95 text-[#1A2E05]';
       case 'error':
-        return 'border-red-300 bg-red-50/95 text-red-950 shadow-red-500/10';
+        return 'border-red-200 bg-red-50/95 text-red-950';
       case 'warning':
-        return 'border-amber-300 bg-amber-50/95 text-amber-950 shadow-amber-500/10';
+        return 'border-amber-200 bg-amber-50/95 text-amber-950';
       case 'info':
       default:
-        return 'border-blue-300 bg-blue-50/95 text-blue-950 shadow-blue-500/10';
+        return 'border-[#E3E7DF] bg-white/95 text-[#1A2E05]';
     }
   };
 

@@ -187,7 +187,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in duration-150">
-      <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-zinc-200 animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
+      <div className="bg-white rounded-2xl max-w-md w-full overflow-hidden shadow-2xl border border-[#E3E7DF] animate-in zoom-in-95 duration-150 flex flex-col max-h-[90vh]">
         {/* Modal Header */}
         <div className="p-4 bg-gradient-to-r from-amber-600 to-amber-700 text-white flex items-center justify-between">
           <div className="flex items-center gap-2.5">
@@ -196,7 +196,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
             </div>
             <div>
               <h3 className="font-bold text-sm">Table QR Code Standee</h3>
-              <p className="text-[11px] text-amber-100 font-mono">
+              <p className="text-[11px] text-[#ECFCCB] font-mono">
                 {table.table_number} ({table.section_name})
               </p>
             </div>
@@ -210,22 +210,22 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
         </div>
 
         {/* Modal Content / Preview */}
-        <div className="p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-zinc-50/50">
+        <div className="p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-[#F7F8F5]/50">
           {/* Printable Acrylic Table Tent Card */}
-          <div className="w-64 bg-white rounded-2xl p-5 border-2 border-amber-300 shadow-md text-center flex flex-col items-center">
+          <div className="w-64 bg-white rounded-2xl p-5 border-2 border-[#D9F99D] shadow-md text-center flex flex-col items-center">
             <div ref={printAreaRef} className="w-full">
               {/* Logo & Cafe Brand */}
               <img
                 src={settings.logo_url || '/logo.png'}
                 alt="Cafe Logo"
-                className="logo-img w-12 h-12 rounded-full object-cover mx-auto mb-1.5 border border-amber-200"
+                className="logo-img w-12 h-12 rounded-full object-cover mx-auto mb-1.5 border border-[#E3E7DF]"
               />
-              <h2 className="cafe-name font-black text-xs uppercase tracking-wide text-zinc-900">
+              <h2 className="cafe-name font-black text-xs uppercase tracking-wide text-[#1A2E05]">
                 {settings.cafe_name || 'Pie Cafe'}
               </h2>
 
               {/* Table Number Pill */}
-              <div className="table-badge my-2 inline-block bg-amber-100 text-amber-950 font-black text-sm font-mono px-3 py-1 rounded-full border border-amber-300">
+              <div className="table-badge my-2 inline-block bg-[#ECFCCB] text-[#1A2E05] font-black text-sm font-mono px-3 py-1 rounded-full border border-[#D9F99D]">
                 TABLE {table.table_number}
               </div>
 
@@ -234,7 +234,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
                 <img
                   src={qrDataUrl}
                   alt={`QR for ${table.table_number}`}
-                  className="qr-img w-40 h-40 mx-auto my-1 border border-zinc-100 rounded-lg"
+                  className="qr-img w-40 h-40 mx-auto my-1 border border-[#E3E7DF] rounded-lg"
                 />
               ) : (
                 <div className="w-40 h-40 mx-auto bg-zinc-100 rounded-lg animate-pulse flex items-center justify-center text-xs text-zinc-400">
@@ -246,22 +246,22 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
               <p className="scan-text text-xs font-black text-zinc-800 mt-1">
                 Scan to Order from Phone
               </p>
-              <p className="steps text-[10px] text-zinc-500 mt-0.5 leading-tight">
+              <p className="steps text-[10px] text-[#656D5E] mt-0.5 leading-tight">
                 Camera / Google Lens • Instant Kitchen Dispatch
               </p>
 
-              <div className="footer text-[9px] text-zinc-400 border-t border-dashed border-zinc-200 pt-2 mt-2">
+              <div className="footer text-[9px] text-zinc-400 border-t border-dashed border-[#E3E7DF] pt-2 mt-2">
                 Powered by Cafe OS Smart Engine
               </div>
             </div>
           </div>
 
           {/* Direct URL pill */}
-          <div className="mt-4 w-full flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-zinc-200 text-xs text-zinc-600 font-mono">
+          <div className="mt-4 w-full flex items-center justify-between gap-2 p-2 rounded-xl bg-white border border-[#E3E7DF] text-xs text-[#656D5E] font-mono">
             <span className="truncate flex-1 pl-1 text-[11px]">{orderUrl}</span>
             <button
               onClick={handleCopyLink}
-              className="p-1 rounded hover:bg-zinc-100 text-zinc-500 hover:text-zinc-900"
+              className="p-1 rounded hover:bg-zinc-100 text-[#656D5E] hover:text-[#1A2E05]"
               title="Copy URL"
             >
               <Copy className="w-3.5 h-3.5" />
@@ -270,7 +270,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
               href={orderUrl}
               target="_blank"
               rel="noreferrer"
-              className="p-1 rounded hover:bg-zinc-100 text-amber-700"
+              className="p-1 rounded hover:bg-zinc-100 text-[#3F6212]"
               title="Test Open"
             >
               <ExternalLink className="w-3.5 h-3.5" />
@@ -279,7 +279,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
         </div>
 
         {/* Action Buttons */}
-        <div className="p-4 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-2">
+        <div className="p-4 bg-[#F7F8F5] border-t border-[#E3E7DF] flex items-center justify-between gap-2">
           <Button
             variant="outline"
             size="sm"
@@ -294,7 +294,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
             variant="primary"
             size="sm"
             onClick={handlePrintStandee}
-            className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold flex items-center gap-1.5 px-4"
+            className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold flex items-center gap-1.5 px-4"
           >
             <Printer className="w-3.5 h-3.5" />
             Print Acrylic Standee

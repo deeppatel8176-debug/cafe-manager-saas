@@ -280,12 +280,12 @@ export default function MenuPage() {
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#E3E7DF]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">
             Menu Engineering & Catalog
           </h1>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[#656D5E]">
             Manage food & beverage catalog, categories, pricing, and real-time 86 availability
           </p>
         </div>
@@ -298,9 +298,9 @@ export default function MenuPage() {
             onClick={() => {
               setShowAddCategoryModal(true);
             }}
-            className="border-amber-300 text-amber-900 hover:bg-amber-50"
+            className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5]"
           >
-            <FolderTree className="w-4 h-4 mr-1.5 text-amber-700" />
+            <FolderTree className="w-4 h-4 mr-1.5 text-[#3F6212]" />
             Add Category
           </Button>
 
@@ -327,13 +327,13 @@ export default function MenuPage() {
       </div>
 
       {/* Main Tabs (Menu Items vs Categories Table) */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2">
+      <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-2">
         <button
           onClick={() => setActiveTab('items')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeTab === 'items'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              ? 'bg-[#3F6212] text-white shadow-sm'
+              : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
           <UtensilsCrossed className="w-4 h-4" />
@@ -344,8 +344,8 @@ export default function MenuPage() {
           onClick={() => setActiveTab('categories')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeTab === 'categories'
-              ? 'bg-amber-600 text-white shadow-sm'
-              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              ? 'bg-[#3F6212] text-white shadow-sm'
+              : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
           <FolderTree className="w-4 h-4" />
@@ -359,7 +359,7 @@ export default function MenuPage() {
       {activeTab === 'items' && (
         <div className="space-y-4 animate-in fade-in">
           {/* Filter and Search Bar */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-zinc-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E3E7DF] shadow-sm">
             <div className="relative flex-1 w-full sm:max-w-md">
               <Search className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
               <Input
@@ -376,7 +376,7 @@ export default function MenuPage() {
                 onClick={() => setActiveCategoryFilter('all')}
                 className={`px-3 py-1.5 font-bold rounded-lg transition-all ${
                   activeCategoryFilter === 'all'
-                    ? 'bg-amber-600 text-white shadow-sm'
+                    ? 'bg-[#3F6212] text-white shadow-sm'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                 }`}
               >
@@ -388,7 +388,7 @@ export default function MenuPage() {
                   onClick={() => setActiveCategoryFilter(cat.id)}
                   className={`px-3 py-1.5 font-semibold rounded-lg transition-all ${
                     activeCategoryFilter === cat.id
-                      ? 'bg-amber-600 text-white shadow-sm'
+                      ? 'bg-[#3F6212] text-white shadow-sm'
                       : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                   }`}
                 >
@@ -399,11 +399,11 @@ export default function MenuPage() {
           </div>
 
           {/* Menu Items Table */}
-          <Card className="border-amber-200/60 overflow-hidden">
+          <Card className="border-[#E3E7DF] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50/70 text-zinc-500 font-semibold uppercase tracking-wider">
+                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
                     <th className="py-3 px-4">Item Name & SKU</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Type</th>
@@ -455,7 +455,7 @@ export default function MenuPage() {
                     </tr>
                   ) : (
                     filteredItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-zinc-50/70 transition-colors">
+                      <tr key={item.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
                         <td className="py-3 px-4">
                           <div className="flex items-start gap-2">
                             <span
@@ -470,10 +470,10 @@ export default function MenuPage() {
                               />
                             </span>
                             <div>
-                              <span className="font-bold text-zinc-900 block">{item.name}</span>
+                              <span className="font-bold text-[#1A2E05] block">{item.name}</span>
                               <span className="text-[10px] text-zinc-400 font-mono block">{item.sku}</span>
                               {item.description && (
-                                <div className="mt-1 text-[11px] text-zinc-500 max-w-sm leading-relaxed">
+                                <div className="mt-1 text-[11px] text-[#656D5E] max-w-sm leading-relaxed">
                                   {expandedDescItemIds[item.id] || item.description.length <= 55 ? (
                                     <span>
                                       {item.description}
@@ -481,7 +481,7 @@ export default function MenuPage() {
                                         <button
                                           type="button"
                                           onClick={() => toggleDesc(item.id)}
-                                          className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                                          className="ml-1 text-[#3F6212] font-bold hover:underline cursor-pointer"
                                         >
                                           View less
                                         </button>
@@ -493,7 +493,7 @@ export default function MenuPage() {
                                       <button
                                         type="button"
                                         onClick={() => toggleDesc(item.id)}
-                                        className="ml-1 text-amber-700 font-bold hover:underline cursor-pointer"
+                                        className="ml-1 text-[#3F6212] font-bold hover:underline cursor-pointer"
                                       >
                                         View more
                                       </button>
@@ -505,7 +505,7 @@ export default function MenuPage() {
                           </div>
                         </td>
 
-                        <td className="py-3 px-4 text-zinc-600">
+                        <td className="py-3 px-4 text-[#656D5E]">
                           {categories.find((c) => c.id === item.category_id)?.name || 'General'}
                         </td>
 
@@ -515,18 +515,18 @@ export default function MenuPage() {
                           </Badge>
                         </td>
 
-                        <td className="py-3 px-4 font-bold text-zinc-900">
+                        <td className="py-3 px-4 font-bold text-[#1A2E05]">
                           {formatCurrency(item.base_price)}
                         </td>
 
-                        <td className="py-3 px-4 text-zinc-500">
+                        <td className="py-3 px-4 text-[#656D5E]">
                           {item.variants && item.variants.length > 0
                             ? `${item.variants.length} Sizes`
                             : 'Standard'}
                           {item.addons && item.addons.length > 0 ? ` • ${item.addons.length} Addons` : ''}
                         </td>
 
-                        <td className="py-3 px-4 text-zinc-600">{item.prep_time_minutes} mins</td>
+                        <td className="py-3 px-4 text-[#656D5E]">{item.prep_time_minutes} mins</td>
 
                         <td className="py-3 px-4">
                           <button
@@ -547,7 +547,7 @@ export default function MenuPage() {
                               variant="ghost"
                               size="sm"
                               onClick={() => openEditItem(item)}
-                              className="h-7 px-2 text-zinc-400 hover:text-amber-600"
+                              className="h-7 px-2 text-zinc-400 hover:text-[#3F6212]"
                               title="Edit item"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
@@ -579,7 +579,7 @@ export default function MenuPage() {
       {activeTab === 'categories' && (
         <div className="space-y-4 animate-in fade-in">
           {/* Categories Table Header & Search */}
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-zinc-200 shadow-sm">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E3E7DF] shadow-sm">
             <div className="relative flex-1 w-full sm:max-w-md">
               <Search className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
               <Input
@@ -602,11 +602,11 @@ export default function MenuPage() {
             </Button>
           </div>
 
-          <Card className="border-amber-200/60 overflow-hidden">
+          <Card className="border-[#E3E7DF] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-zinc-200 bg-zinc-50/70 text-zinc-500 font-semibold uppercase tracking-wider">
+                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
                     <th className="py-3 px-4">Category Name</th>
                     <th className="py-3 px-4">Slug / Identifier</th>
                     <th className="py-3 px-4">Description</th>
@@ -643,16 +643,16 @@ export default function MenuPage() {
                       const itemCount = menuItems.filter((m) => m.category_id === cat.id).length;
 
                       return (
-                        <tr key={cat.id} className="hover:bg-zinc-50/70 transition-colors">
+                        <tr key={cat.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
                           <td className="py-3 px-4">
-                            <span className="font-bold text-zinc-900 block">{cat.name}</span>
+                            <span className="font-bold text-[#1A2E05] block">{cat.name}</span>
                           </td>
 
-                          <td className="py-3 px-4 font-mono text-zinc-500 text-[11px]">
+                          <td className="py-3 px-4 font-mono text-[#656D5E] text-[11px]">
                             {cat.slug}
                           </td>
 
-                          <td className="py-3 px-4 text-zinc-600 max-w-xs truncate">
+                          <td className="py-3 px-4 text-[#656D5E] max-w-xs truncate">
                             {cat.description || '-'}
                           </td>
 
@@ -672,8 +672,8 @@ export default function MenuPage() {
                             <span
                               className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold ${
                                 cat.is_beverage
-                                  ? 'bg-amber-100 text-amber-700'
-                                  : 'bg-orange-100 text-orange-700'
+                                  ? 'bg-[#ECFCCB] text-[#3F6212]'
+                                  : 'bg-orange-100 text-[#3F6212]'
                               }`}
                             >
                               {cat.is_beverage ? '☕ Bar' : '🥪 Kitchen'}
@@ -686,7 +686,7 @@ export default function MenuPage() {
                                 variant="ghost"
                                 size="sm"
                                 onClick={() => openEditCategory(cat)}
-                                className="h-7 px-2 text-zinc-400 hover:text-amber-600"
+                                className="h-7 px-2 text-zinc-400 hover:text-[#3F6212]"
                                 title="Edit category"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -732,15 +732,15 @@ export default function MenuPage() {
             onSubmit={handleCreateCategory}
             className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
               <div className="flex items-center gap-2">
-                <FolderTree className="w-4 h-4 text-amber-700" />
-                <h3 className="font-bold text-sm text-zinc-900">Add Menu Category</h3>
+                <FolderTree className="w-4 h-4 text-[#3F6212]" />
+                <h3 className="font-bold text-sm text-[#1A2E05]">Add Menu Category</h3>
               </div>
               <button
                 type="button"
                 onClick={() => setShowAddCategoryModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -793,7 +793,7 @@ export default function MenuPage() {
                   value={categoryDesc}
                   onChange={(e) => setCategoryDesc(e.target.value)}
                   placeholder="e.g. Espresso-based handcrafted brews..."
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full rounded-lg border border-[#E3E7DF] p-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#3F6212]"
                 />
               </div>
 
@@ -808,8 +808,8 @@ export default function MenuPage() {
                     onClick={() => setCategoryIsBeverage(false)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
                       !categoryIsBeverage
-                        ? 'border-orange-500 bg-orange-50 text-orange-700'
-                        : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                        ? 'border-orange-500 bg-[#F7F8F5] text-[#3F6212]'
+                        : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     🥪 Kitchen
@@ -819,8 +819,8 @@ export default function MenuPage() {
                     onClick={() => setCategoryIsBeverage(true)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
                       categoryIsBeverage
-                        ? 'border-amber-500 bg-amber-50 text-amber-700'
-                        : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                        ? 'border-[#3F6212] bg-[#F7F8F5] text-[#3F6212]'
+                        : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     ☕ Bar
@@ -860,12 +860,12 @@ export default function MenuPage() {
             onSubmit={handleCreateItem}
             className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">Add New Menu Item</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">Add New Menu Item</h3>
               <button
                 type="button"
                 onClick={() => setShowAddItemModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -897,7 +897,7 @@ export default function MenuPage() {
                   <select
                     value={itemCat}
                     onChange={(e) => setItemCat(e.target.value)}
-                    className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
+                    className="w-full h-10 px-3 bg-white border border-[#E3E7DF] rounded-lg text-xs"
                     required
                   >
                     {categories.map((c) => (
@@ -944,7 +944,7 @@ export default function MenuPage() {
                   value={itemDesc}
                   onChange={(e) => setItemDesc(e.target.value)}
                   placeholder="Ingredients or taste notes..."
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs"
+                  className="w-full rounded-lg border border-[#E3E7DF] p-2 text-xs"
                 />
               </div>
 
@@ -964,7 +964,7 @@ export default function MenuPage() {
                     type="checkbox"
                     checked={isBeverage}
                     onChange={(e) => setIsBeverage(e.target.checked)}
-                    className="w-4 h-4 text-amber-600 rounded"
+                    className="w-4 h-4 text-[#3F6212] rounded"
                   />
                   <span>Beverage Item</span>
                 </label>
@@ -992,12 +992,12 @@ export default function MenuPage() {
             onSubmit={handleUpdateCategory}
             className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
               <div className="flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-amber-600" />
-                <h3 className="font-bold text-sm text-zinc-900">Edit Category</h3>
+                <Edit2 className="w-4 h-4 text-[#3F6212]" />
+                <h3 className="font-bold text-sm text-[#1A2E05]">Edit Category</h3>
               </div>
-              <button type="button" onClick={() => setEditingCategory(null)} className="text-zinc-400 hover:text-zinc-600">
+              <button type="button" onClick={() => setEditingCategory(null)} className="text-zinc-400 hover:text-[#656D5E]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1040,7 +1040,7 @@ export default function MenuPage() {
                   rows={2}
                   value={editCatDesc}
                   onChange={(e) => setEditCatDesc(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full rounded-lg border border-[#E3E7DF] p-2 text-xs focus:outline-none focus:ring-1 focus:ring-[#3F6212]"
                 />
               </div>
 
@@ -1052,7 +1052,7 @@ export default function MenuPage() {
                     type="button"
                     onClick={() => setEditCatIsBeverage(false)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
-                      !editCatIsBeverage ? 'border-orange-500 bg-orange-50 text-orange-700' : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                      !editCatIsBeverage ? 'border-orange-500 bg-[#F7F8F5] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     🥪 Kitchen
@@ -1061,7 +1061,7 @@ export default function MenuPage() {
                     type="button"
                     onClick={() => setEditCatIsBeverage(true)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
-                      editCatIsBeverage ? 'border-amber-500 bg-amber-50 text-amber-700' : 'border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300'
+                      editCatIsBeverage ? 'border-[#3F6212] bg-[#F7F8F5] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     ☕ Bar
@@ -1098,12 +1098,12 @@ export default function MenuPage() {
             onSubmit={handleUpdateItem}
             className="bg-white rounded-2xl shadow-xl max-w-lg w-full p-5 space-y-4 animate-in fade-in zoom-in-95 max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
               <div className="flex items-center gap-2">
-                <Edit2 className="w-4 h-4 text-amber-600" />
-                <h3 className="font-bold text-sm text-zinc-900">Edit Menu Item</h3>
+                <Edit2 className="w-4 h-4 text-[#3F6212]" />
+                <h3 className="font-bold text-sm text-[#1A2E05]">Edit Menu Item</h3>
               </div>
-              <button type="button" onClick={() => setEditingItem(null)} className="text-zinc-400 hover:text-zinc-600">
+              <button type="button" onClick={() => setEditingItem(null)} className="text-zinc-400 hover:text-[#656D5E]">
                 <X className="w-4 h-4" />
               </button>
             </div>
@@ -1133,7 +1133,7 @@ export default function MenuPage() {
                   <select
                     value={editItemCat}
                     onChange={(e) => setEditItemCat(e.target.value)}
-                    className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
+                    className="w-full h-10 px-3 bg-white border border-[#E3E7DF] rounded-lg text-xs"
                     required
                   >
                     {categories.map((c) => (
@@ -1164,7 +1164,7 @@ export default function MenuPage() {
                   rows={2}
                   value={editItemDesc}
                   onChange={(e) => setEditItemDesc(e.target.value)}
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs"
+                  className="w-full rounded-lg border border-[#E3E7DF] p-2 text-xs"
                 />
               </div>
 
@@ -1183,7 +1183,7 @@ export default function MenuPage() {
                     type="checkbox"
                     checked={editItemIsBeverage}
                     onChange={(e) => setEditItemIsBeverage(e.target.checked)}
-                    className="w-4 h-4 text-amber-600 rounded"
+                    className="w-4 h-4 text-[#3F6212] rounded"
                   />
                   <span>Beverage Item</span>
                 </label>

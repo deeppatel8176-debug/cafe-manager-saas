@@ -113,14 +113,14 @@ export default function DashboardPage() {
       {/* Top Banner & Date Filter */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Executive Cafe Dashboard</h1>
-          <p className="text-xs text-zinc-500 mt-1">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A2E05]">Executive Cafe Dashboard</h1>
+          <p className="text-xs text-[#656D5E] mt-1">
             Real-time sales, order streams & GST summaries
           </p>
         </div>
 
         {/* Date Filter Tabs */}
-        <div className="flex items-center gap-1 bg-white border border-amber-200/80 p-1 rounded-xl shadow-sm self-start sm:self-auto">
+        <div className="flex items-center gap-1 bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-sm self-start sm:self-auto">
           {(
             [
               { key: 'today', label: 'Today' },
@@ -134,8 +134,8 @@ export default function DashboardPage() {
               onClick={() => setFilter(item.key)}
               className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
                 filter === item.key
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-amber-50'
+                  ? 'bg-[#3F6212] text-white shadow-sm'
+                  : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#F7F8F5]'
               }`}
             >
               {item.label}
@@ -147,17 +147,17 @@ export default function DashboardPage() {
       {/* Primary KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Total Sales */}
-        <Card className="border-amber-200/60 bg-gradient-to-br from-white via-white to-amber-50/40">
+        <Card className="border-[#E3E7DF] bg-gradient-to-br from-white via-white to-amber-50/40">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-[#656D5E] uppercase tracking-wider">
               Total Revenue (Paid)
             </CardTitle>
-            <div className="h-8 w-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
+            <div className="h-8 w-8 rounded-lg bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center">
               <IndianRupee className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-zinc-900">
+            <div className="text-2xl font-bold text-[#1A2E05]">
               {formatCurrency(metrics.totalRevenue)}
             </div>
             <p className="text-[11px] text-emerald-600 font-medium flex items-center gap-1 mt-1">
@@ -167,9 +167,9 @@ export default function DashboardPage() {
         </Card>
 
         {/* Total Orders */}
-        <Card className="border-amber-200/60 bg-gradient-to-br from-white via-white to-emerald-50/30">
+        <Card className="border-[#E3E7DF] bg-gradient-to-br from-white via-white to-emerald-50/30">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-[#656D5E] uppercase tracking-wider">
               Total Orders
             </CardTitle>
             <div className="h-8 w-8 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center">
@@ -177,18 +177,18 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-zinc-900">{metrics.totalOrders}</div>
-            <p className="text-[11px] text-zinc-500 mt-1">
+            <div className="text-2xl font-bold text-[#1A2E05]">{metrics.totalOrders}</div>
+            <p className="text-[11px] text-[#656D5E] mt-1">
               <span className="text-emerald-600 font-semibold">{metrics.paidOrdersCount} Paid</span> •{' '}
-              <span className="text-amber-600 font-semibold">{metrics.pendingOrdersCount} Unsettled</span>
+              <span className="text-[#3F6212] font-semibold">{metrics.pendingOrdersCount} Unsettled</span>
             </p>
           </CardContent>
         </Card>
 
         {/* Average Order Value (AOV) */}
-        <Card className="border-amber-200/60 bg-gradient-to-br from-white via-white to-blue-50/30">
+        <Card className="border-[#E3E7DF] bg-gradient-to-br from-white via-white to-blue-50/30">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-[#656D5E] uppercase tracking-wider">
               Avg Order Value (AOV)
             </CardTitle>
             <div className="h-8 w-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center">
@@ -196,17 +196,17 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-zinc-900">
+            <div className="text-2xl font-bold text-[#1A2E05]">
               {formatCurrency(metrics.avgOrderValue)}
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">Industry benchmark: ₹320-₹450</p>
+            <p className="text-[11px] text-[#656D5E] mt-1">Industry benchmark: ₹320-₹450</p>
           </CardContent>
         </Card>
 
         {/* Registered Customers */}
-        <Card className="border-amber-200/60 bg-gradient-to-br from-white via-white to-purple-50/30">
+        <Card className="border-[#E3E7DF] bg-gradient-to-br from-white via-white to-purple-50/30">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-[#656D5E] uppercase tracking-wider">
               Loyalty Customers
             </CardTitle>
             <div className="h-8 w-8 rounded-lg bg-purple-100 text-purple-700 flex items-center justify-center">
@@ -214,7 +214,7 @@ export default function DashboardPage() {
             </div>
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-zinc-900">{metrics.totalCustomers}</div>
+            <div className="text-2xl font-bold text-[#1A2E05]">{metrics.totalCustomers}</div>
             <p className="text-[11px] text-purple-700 font-medium mt-1">Active CRM profiles</p>
           </CardContent>
         </Card>
@@ -223,13 +223,13 @@ export default function DashboardPage() {
       {/* Middle Row: Sales Trend Area Chart & Payment Breakdown */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         {/* Hourly Sales Trend (2 Cols) */}
-        <Card className="lg:col-span-2 border-amber-200/60">
+        <Card className="lg:col-span-2 border-[#E3E7DF]">
           <CardHeader className="flex flex-row items-center justify-between">
             <div>
               <CardTitle>Sales Revenue Progression</CardTitle>
               <CardDescription>Intraday sales cadence across peak cafe hours</CardDescription>
             </div>
-            <span className="text-xs font-semibold px-2.5 py-1 bg-amber-100 text-amber-900 rounded-lg">
+            <span className="text-xs font-semibold px-2.5 py-1 bg-[#ECFCCB] text-[#1A2E05] rounded-lg">
               Live Peak: 19:00 - 21:00
             </span>
           </CardHeader>
@@ -268,7 +268,7 @@ export default function DashboardPage() {
         </Card>
 
         {/* Payment Methods (1 Col) */}
-        <Card className="border-amber-200/60">
+        <Card className="border-[#E3E7DF]">
           <CardHeader>
             <CardTitle>Payment Channel Split</CardTitle>
             <CardDescription>Customer settlement preferences</CardDescription>
@@ -302,15 +302,15 @@ export default function DashboardPage() {
                     </PieChart>
                   </ResponsiveContainer>
                 </div>
-                <div className="w-full grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-zinc-100 text-xs">
+                <div className="w-full grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#E3E7DF] text-xs">
                   {metrics.paymentBreakdown.map((pm, idx) => (
                     <div key={pm.name} className="flex items-center gap-1.5">
                       <span
                         className="w-2.5 h-2.5 rounded-full"
                         style={{ backgroundColor: COLORS[idx % COLORS.length] }}
                       />
-                      <span className="text-zinc-600 truncate">{pm.name}:</span>
-                      <span className="font-semibold text-zinc-900">{pm.value}%</span>
+                      <span className="text-[#656D5E] truncate">{pm.name}:</span>
+                      <span className="font-semibold text-[#1A2E05]">{pm.value}%</span>
                     </div>
                   ))}
                 </div>
@@ -321,13 +321,13 @@ export default function DashboardPage() {
       </div>
 
       {/* Best Sellers */}
-      <Card className="border-amber-200/60">
+      <Card className="border-[#E3E7DF]">
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <div>
             <CardTitle>Top Food & Beverage Items</CardTitle>
             <CardDescription>Most ordered items ranked by volume</CardDescription>
           </div>
-          <Link href="/menu" className="text-xs text-amber-700 hover:underline font-medium flex items-center">
+          <Link href="/menu" className="text-xs text-[#3F6212] hover:underline font-medium flex items-center">
             View Catalog <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </CardHeader>
@@ -341,19 +341,19 @@ export default function DashboardPage() {
               metrics.bestSellers.map((item, idx) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-zinc-50 border border-zinc-100"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF]"
                 >
                   <div className="flex items-center gap-3">
-                    <span className="w-6 h-6 rounded-md bg-amber-100 text-amber-900 font-bold text-xs flex items-center justify-center">
+                    <span className="w-6 h-6 rounded-md bg-[#ECFCCB] text-[#1A2E05] font-bold text-xs flex items-center justify-center">
                       #{idx + 1}
                     </span>
                     <div>
-                      <p className="font-semibold text-xs text-zinc-900">{item.name}</p>
-                      <p className="text-[11px] text-zinc-500">{item.count} orders prepared</p>
+                      <p className="font-semibold text-xs text-[#1A2E05]">{item.name}</p>
+                      <p className="text-[11px] text-[#656D5E]">{item.count} orders prepared</p>
                     </div>
                   </div>
                   <div className="text-right">
-                    <span className="font-bold text-xs text-zinc-900">
+                    <span className="font-bold text-xs text-[#1A2E05]">
                       {formatCurrency(item.revenue)}
                     </span>
                     <span className="block text-[10px] text-emerald-600 font-medium">Top grossing</span>
@@ -366,7 +366,7 @@ export default function DashboardPage() {
       </Card>
 
       {/* Recent Orders Stream Table */}
-      <Card className="border-amber-200/60">
+      <Card className="border-[#E3E7DF]">
         <CardHeader className="flex flex-row items-center justify-between pb-3">
           <div>
             <CardTitle>Recent Orders Stream</CardTitle>
@@ -382,7 +382,7 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-zinc-200 text-zinc-500 font-semibold uppercase tracking-wider">
+                <tr className="border-b border-[#E3E7DF] text-[#656D5E] font-semibold uppercase tracking-wider">
                   <th className="py-2.5 px-3">Order #</th>
                   <th className="py-2.5 px-3">Type</th>
                   <th className="py-2.5 px-3">Time</th>
@@ -394,8 +394,8 @@ export default function DashboardPage() {
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id} className="hover:bg-zinc-50/70 transition-colors">
-                    <td className="py-3 px-3 font-mono font-semibold text-zinc-900">
+                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                    <td className="py-3 px-3 font-mono font-semibold text-[#1A2E05]">
                       {order.order_number}
                     </td>
                     <td className="py-3 px-3">
@@ -403,13 +403,13 @@ export default function DashboardPage() {
                         {order.order_type.replace('_', ' ')}
                       </Badge>
                     </td>
-                    <td className="py-3 px-3 text-zinc-500">
+                    <td className="py-3 px-3 text-[#656D5E]">
                       {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
                     <td className="py-3 px-3 text-zinc-700">
                       {order.items.map((i) => `${i.quantity}x ${i.item_name}`).join(', ')}
                     </td>
-                    <td className="py-3 px-3 font-semibold text-zinc-900">
+                    <td className="py-3 px-3 font-semibold text-[#1A2E05]">
                       {formatCurrency(order.total_amount)}
                     </td>
                     <td className="py-3 px-3">

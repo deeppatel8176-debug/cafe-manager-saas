@@ -260,7 +260,7 @@ export function TableMenuModal({
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-2 sm:p-4 select-none animate-in fade-in">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[92vh] max-h-[820px] flex flex-col overflow-hidden border border-amber-200/80">
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-5xl h-[92vh] max-h-[820px] flex flex-col overflow-hidden border border-[#E3E7DF]">
         {/* =========================================================================
             MODAL HEADER: Table Title, Badges & Close Button
         ========================================================================= */}
@@ -278,13 +278,13 @@ export function TableMenuModal({
                   {table.section_name || 'AC Hall'}
                 </span>
                 {existingOrder && (
-                  <span className="text-[11px] font-black bg-amber-300 text-amber-950 px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
+                  <span className="text-[11px] font-black bg-amber-300 text-[#1A2E05] px-2 py-0.5 rounded-full flex items-center gap-1 shadow-2xs">
                     <Clock className="w-3 h-3" />
                     Running KOT ({formatCurrency(previousTotal)})
                   </span>
                 )}
               </div>
-              <p className="text-[11px] text-amber-100/90 mt-0.5">
+              <p className="text-[11px] text-[#ECFCCB]/90 mt-0.5">
                 {existingOrder
                   ? 'Add items to active table or proceed straight to bill settlement'
                   : 'Select menu items to punch KOT or settle bill'}
@@ -302,12 +302,12 @@ export function TableMenuModal({
         </div>
 
         {/* Mobile View Tab Switcher (Visible on < lg screens) */}
-        <div className="lg:hidden flex bg-amber-50 border-b border-amber-200 p-1 gap-1 shrink-0">
+        <div className="lg:hidden flex bg-[#F7F8F5] border-b border-[#E3E7DF] p-1 gap-1 shrink-0">
           <button
             onClick={() => setMobileTab('menu')}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
               mobileTab === 'menu'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-[#3F6212] text-white shadow-xs'
                 : 'text-zinc-700 hover:bg-white'
             }`}
           >
@@ -317,7 +317,7 @@ export function TableMenuModal({
             onClick={() => setMobileTab('cart')}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all relative ${
               mobileTab === 'cart'
-                ? 'bg-amber-600 text-white shadow-xs'
+                ? 'bg-[#3F6212] text-white shadow-xs'
                 : 'text-zinc-700 hover:bg-white'
             }`}
           >
@@ -328,17 +328,17 @@ export function TableMenuModal({
         {/* =========================================================================
             MODAL BODY: 2-Column Layout (Left: Search + Menu | Right: Cart + Bill)
         ========================================================================= */}
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#FDFBF7]">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#F7F8F5]">
           {/* -----------------------------------------------------------------------
               LEFT SECTION: SEARCH BAR, CATEGORY TABS & MENU ITEMS GRID
           ----------------------------------------------------------------------- */}
           <div
-            className={`flex-1 flex flex-col overflow-hidden border-r border-amber-200/70 ${
+            className={`flex-1 flex flex-col overflow-hidden border-r border-[#E3E7DF]/70 ${
               mobileTab === 'cart' ? 'hidden lg:flex' : 'flex'
             }`}
           >
             {/* SEARCH BAR (Highlight Feature) */}
-            <div className="p-3 bg-white border-b border-amber-100 flex items-center gap-2 shrink-0">
+            <div className="p-3 bg-white border-b border-[#E3E7DF] flex items-center gap-2 shrink-0">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 absolute left-3.5 top-3 text-zinc-400" />
                 <Input
@@ -346,30 +346,30 @@ export function TableMenuModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search coffee, panini, pizza, burger, mojito... (Type to filter)"
-                  className="pl-10 pr-9 h-10 bg-zinc-50 border-zinc-200 text-xs rounded-xl focus:bg-white focus:border-amber-500 font-medium"
+                  className="pl-10 pr-9 h-10 bg-[#F7F8F5] border-[#E3E7DF] text-xs rounded-xl focus:bg-white focus:border-[#3F6212] font-medium"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-3 top-3 text-zinc-400 hover:text-zinc-600"
+                    className="absolute right-3 top-3 text-zinc-400 hover:text-[#656D5E]"
                   >
                     <X className="w-4 h-4" />
                   </button>
                 )}
               </div>
 
-              <span className="text-xs font-bold text-amber-900 bg-amber-50 border border-amber-200 px-2.5 py-2 rounded-xl hidden sm:inline-block shrink-0">
+              <span className="text-xs font-bold text-[#1A2E05] bg-[#F7F8F5] border border-[#E3E7DF] px-2.5 py-2 rounded-xl hidden sm:inline-block shrink-0">
                 {filteredItems.length} Available
               </span>
             </div>
 
             {/* CATEGORY FILTER TABS */}
-            <div className="bg-white border-b border-amber-100/80 px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+            <div className="bg-white border-b border-[#E3E7DF] px-3 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
               <button
                 onClick={() => setActiveCategory('all')}
                 className={`px-3 py-1.5 rounded-lg text-xs font-bold whitespace-nowrap transition-all ${
                   activeCategory === 'all'
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-[#3F6212] text-white shadow-xs'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                 }`}
               >
@@ -381,7 +381,7 @@ export function TableMenuModal({
                   onClick={() => setActiveCategory(cat.id)}
                   className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                     activeCategory === cat.id
-                      ? 'bg-amber-600 text-white shadow-xs'
+                      ? 'bg-[#3F6212] text-white shadow-xs'
                       : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                   }`}
                 >
@@ -414,8 +414,8 @@ export function TableMenuModal({
                       <div
                         key={item.id}
                         onClick={() => handleItemClick(item)}
-                        className={`group relative flex flex-col justify-between p-3 rounded-xl border bg-white transition-all cursor-pointer shadow-2xs hover:border-amber-400 hover:shadow-md hover:-translate-y-0.5 active:scale-98 ${
-                          inCartCount > 0 ? 'border-amber-500 bg-amber-50/40 ring-1 ring-amber-400' : 'border-zinc-200'
+                        className={`group relative flex flex-col justify-between p-3 rounded-xl border bg-white transition-all cursor-pointer shadow-2xs hover:border-[#BEF264] hover:shadow-md hover:-translate-y-0.5 active:scale-98 ${
+                          inCartCount > 0 ? 'border-[#3F6212] bg-[#F7F8F5]/40 ring-1 ring-[#4D7C0F]' : 'border-[#E3E7DF]'
                         }`}
                       >
                         {/* Top: Veg dot & Price */}
@@ -435,12 +435,12 @@ export function TableMenuModal({
                               />
                             </span>
 
-                            <span className="font-mono font-black text-xs text-amber-900">
+                            <span className="font-mono font-black text-xs text-[#1A2E05]">
                               {formatCurrency(item.base_price)}
                             </span>
                           </div>
 
-                          <h4 className="font-bold text-xs text-zinc-900 group-hover:text-amber-900 line-clamp-2 leading-snug">
+                          <h4 className="font-bold text-xs text-[#1A2E05] group-hover:text-[#1A2E05] line-clamp-2 leading-snug">
                             {item.name}
                           </h4>
 
@@ -452,19 +452,19 @@ export function TableMenuModal({
                         </div>
 
                         {/* Bottom: Options / In-Cart count / Quick Add */}
-                        <div className="pt-2 mt-2 border-t border-zinc-100 flex items-center justify-between text-[10px]">
+                        <div className="pt-2 mt-2 border-t border-[#E3E7DF] flex items-center justify-between text-[10px]">
                           {hasOptions ? (
-                            <span className="text-amber-700 font-bold flex items-center gap-0.5">
+                            <span className="text-[#3F6212] font-bold flex items-center gap-0.5">
                               <Sparkles className="w-3 h-3" /> Options
                             </span>
                           ) : (
-                            <span className="text-zinc-500 font-semibold group-hover:text-amber-800">
+                            <span className="text-[#656D5E] font-semibold group-hover:text-[#3F6212]">
                               + Add
                             </span>
                           )}
 
                           {inCartCount > 0 && (
-                            <span className="font-bold text-[10px] bg-amber-600 text-white rounded-full px-2 py-0.2">
+                            <span className="font-bold text-[10px] bg-[#3F6212] text-white rounded-full px-2 py-0.2">
                               {inCartCount} in cart
                             </span>
                           )}
@@ -478,7 +478,7 @@ export function TableMenuModal({
 
             {/* Mobile Bottom Sticky Action Pill */}
             {cartItems.length > 0 && mobileTab === 'menu' && (
-              <div className="lg:hidden p-2.5 bg-white border-t border-amber-200">
+              <div className="lg:hidden p-2.5 bg-white border-t border-[#E3E7DF]">
                 <button
                   onClick={() => setMobileTab('cart')}
                   className="w-full bg-gradient-to-r from-amber-600 to-amber-700 text-white rounded-xl p-2.5 flex items-center justify-between shadow-md active:scale-98 font-bold text-xs"
@@ -499,13 +499,13 @@ export function TableMenuModal({
             }`}
           >
             {/* Dock Header */}
-            <div className="p-3 bg-amber-50/80 border-b border-amber-200 flex items-center justify-between shrink-0">
+            <div className="p-3 bg-[#F7F8F5]/80 border-b border-[#E3E7DF] flex items-center justify-between shrink-0">
               <div>
-                <h4 className="font-bold text-xs text-zinc-900 flex items-center gap-1.5">
-                  <Receipt className="w-4 h-4 text-amber-700" />
+                <h4 className="font-bold text-xs text-[#1A2E05] flex items-center gap-1.5">
+                  <Receipt className="w-4 h-4 text-[#3F6212]" />
                   Order & Bill for Table {table.table_number}
                 </h4>
-                <span className="text-[10px] text-zinc-500">
+                <span className="text-[10px] text-[#656D5E]">
                   {table.section_name} • {table.capacity} Guests
                 </span>
               </div>
@@ -524,13 +524,13 @@ export function TableMenuModal({
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
               {/* ALREADY ORDERED ITEMS (If table was already running KOT) */}
               {existingOrder && existingOrder.items && existingOrder.items.length > 0 && (
-                <div className="bg-amber-50/90 rounded-xl border border-amber-200 p-2.5 space-y-1.5 shadow-2xs">
-                  <div className="flex items-center justify-between font-black text-xs text-amber-950 pb-1 border-b border-amber-200/80">
+                <div className="bg-[#F7F8F5]/90 rounded-xl border border-[#E3E7DF] p-2.5 space-y-1.5 shadow-2xs">
+                  <div className="flex items-center justify-between font-black text-xs text-[#1A2E05] pb-1 border-b border-[#E3E7DF]">
                     <span className="flex items-center gap-1 text-emerald-700">
                       <Check className="w-3.5 h-3.5" />
                       Already Placed Items ({existingOrder.items.length}):
                     </span>
-                    <span className="font-mono text-amber-900 font-bold">
+                    <span className="font-mono text-[#1A2E05] font-bold">
                       {formatCurrency(previousTotal)}
                     </span>
                   </div>
@@ -539,12 +539,12 @@ export function TableMenuModal({
                     {existingOrder.items.map((it) => (
                       <div
                         key={it.id}
-                        className="flex items-center justify-between bg-white/80 px-2 py-1 rounded border border-amber-200/60 text-[11px]"
+                        className="flex items-center justify-between bg-white/80 px-2 py-1 rounded border border-[#E3E7DF] text-[11px]"
                       >
                         <span className="font-medium text-zinc-800 truncate max-w-[170px]">
                           {it.quantity}x {it.item_name}
                         </span>
-                        <span className="font-mono font-bold text-zinc-900">
+                        <span className="font-mono font-bold text-[#1A2E05]">
                           ₹{it.subtotal.toFixed(2)}
                         </span>
                       </div>
@@ -556,8 +556,8 @@ export function TableMenuModal({
               {/* NEWLY SELECTED ITEMS LIST */}
               <div>
                 {existingOrder && (
-                  <div className="text-[11px] font-bold text-amber-900 uppercase tracking-wider mb-1.5 flex items-center gap-1">
-                    <Plus className="w-3 h-3 text-amber-700" />
+                  <div className="text-[11px] font-bold text-[#1A2E05] uppercase tracking-wider mb-1.5 flex items-center gap-1">
+                    <Plus className="w-3 h-3 text-[#3F6212]" />
                     New Items to Add:
                   </div>
                 )}
@@ -565,7 +565,7 @@ export function TableMenuModal({
                 {cartItems.length === 0 ? (
                   <div className="py-8 text-center text-zinc-400">
                     <ShoppingBag className="w-10 h-10 stroke-[1.2] text-zinc-300 mx-auto mb-1.5" />
-                    <p className="text-xs font-semibold text-zinc-600">
+                    <p className="text-xs font-semibold text-[#656D5E]">
                       {existingOrder ? 'No extra items selected' : 'No items selected yet'}
                     </p>
                     <p className="text-[11px] text-zinc-400 mt-0.5">
@@ -578,16 +578,16 @@ export function TableMenuModal({
                       <div key={ci.cartId} className="pt-2 first:pt-0">
                         <div className="flex items-start justify-between">
                           <div>
-                            <h5 className="font-bold text-xs text-zinc-900 leading-tight">
+                            <h5 className="font-bold text-xs text-[#1A2E05] leading-tight">
                               {ci.menuItem.name}
                             </h5>
                             {ci.variant && (
-                              <span className="text-[10px] text-zinc-500 font-medium block">
+                              <span className="text-[10px] text-[#656D5E] font-medium block">
                                 Size: {ci.variant.name}
                               </span>
                             )}
                             {ci.addons.length > 0 && (
-                              <span className="text-[10px] text-amber-800 font-medium block">
+                              <span className="text-[10px] text-[#3F6212] font-medium block">
                                 + {ci.addons.map((a) => a.name).join(', ')}
                               </span>
                             )}
@@ -598,17 +598,17 @@ export function TableMenuModal({
                             )}
                           </div>
 
-                          <span className="font-mono font-bold text-xs text-zinc-900">
+                          <span className="font-mono font-bold text-xs text-[#1A2E05]">
                             {formatCurrency(ci.subtotal)}
                           </span>
                         </div>
 
                         {/* Quantity Controls & Remove */}
                         <div className="flex items-center justify-between mt-1.5">
-                          <div className="flex items-center gap-2 bg-zinc-100 rounded-lg p-0.5 border border-zinc-200">
+                          <div className="flex items-center gap-2 bg-zinc-100 rounded-lg p-0.5 border border-[#E3E7DF]">
                             <button
                               onClick={() => updateQuantity(ci.cartId, -1)}
-                              className="w-5 h-5 rounded flex items-center justify-center hover:bg-white text-zinc-600 transition-colors"
+                              className="w-5 h-5 rounded flex items-center justify-center hover:bg-white text-[#656D5E] transition-colors"
                             >
                               <Minus className="w-3 h-3" />
                             </button>
@@ -617,7 +617,7 @@ export function TableMenuModal({
                             </span>
                             <button
                               onClick={() => updateQuantity(ci.cartId, 1)}
-                              className="w-5 h-5 rounded flex items-center justify-center hover:bg-white text-zinc-600 transition-colors"
+                              className="w-5 h-5 rounded flex items-center justify-center hover:bg-white text-[#656D5E] transition-colors"
                             >
                               <Plus className="w-3 h-3" />
                             </button>
@@ -638,11 +638,11 @@ export function TableMenuModal({
             </div>
 
             {/* FINANCIAL SUMMARY & BILL SETTLEMENT ACTIONS */}
-            <div className="p-3 bg-zinc-50 border-t border-zinc-200 space-y-2 shrink-0">
+            <div className="p-3 bg-[#F7F8F5] border-t border-[#E3E7DF] space-y-2 shrink-0">
               {/* Financial Calculation */}
               <div className="space-y-1 text-xs">
                 {existingOrder && (
-                  <div className="flex justify-between text-zinc-600">
+                  <div className="flex justify-between text-[#656D5E]">
                     <span>Previous Order Total:</span>
                     <span className="font-mono font-semibold">
                       {formatCurrency(previousTotal)}
@@ -652,14 +652,14 @@ export function TableMenuModal({
 
                 {cartItems.length > 0 && (
                   <>
-                    <div className="flex justify-between text-zinc-600">
+                    <div className="flex justify-between text-[#656D5E]">
                       <span>New Items Subtotal:</span>
                       <span className="font-mono font-semibold">
                         {formatCurrency(newItemsSubtotal)}
                       </span>
                     </div>
 
-                    <div className="flex justify-between text-[11px] text-zinc-500">
+                    <div className="flex justify-between text-[11px] text-[#656D5E]">
                       <span>GST ({gstRate}%):</span>
                       <span className="font-mono font-semibold">
                         {formatCurrency(newItemsTax)}
@@ -668,9 +668,9 @@ export function TableMenuModal({
                   </>
                 )}
 
-                <div className="flex justify-between font-bold text-sm text-zinc-900 pt-1.5 border-t border-zinc-200">
+                <div className="flex justify-between font-bold text-sm text-[#1A2E05] pt-1.5 border-t border-[#E3E7DF]">
                   <span>Grand Total to Settle:</span>
-                  <span className="font-mono text-base text-amber-950 font-black">
+                  <span className="font-mono text-base text-[#1A2E05] font-black">
                     {formatCurrency(combinedTotal)}
                   </span>
                 </div>
@@ -683,9 +683,9 @@ export function TableMenuModal({
                   size="md"
                   onClick={handleSendKotClick}
                   disabled={cartItems.length === 0}
-                  className="text-xs font-bold border border-amber-300"
+                  className="text-xs font-bold border border-[#D9F99D]"
                 >
-                  <ChefHat className="w-4 h-4 mr-1.5 text-amber-800" />
+                  <ChefHat className="w-4 h-4 mr-1.5 text-[#3F6212]" />
                   {existingOrder ? '+ Add KOT' : 'Send KOT'}
                 </Button>
 
@@ -711,11 +711,11 @@ export function TableMenuModal({
       {customizingItem && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
           <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-4 space-y-3">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h4 className="font-bold text-sm text-zinc-900">{customizingItem.name}</h4>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h4 className="font-bold text-sm text-[#1A2E05]">{customizingItem.name}</h4>
               <button
                 onClick={() => setCustomizingItem(null)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -732,8 +732,8 @@ export function TableMenuModal({
                       onClick={() => setSelectedVariant(v)}
                       className={`p-2 rounded-lg border text-xs font-semibold flex items-center justify-between ${
                         selectedVariant?.id === v.id
-                          ? 'border-amber-600 bg-amber-50 text-amber-900'
-                          : 'border-zinc-200 text-zinc-700'
+                          ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05]'
+                          : 'border-[#E3E7DF] text-zinc-700'
                       }`}
                     >
                       <span>{v.name}</span>
@@ -763,8 +763,8 @@ export function TableMenuModal({
                         }}
                         className={`p-2 rounded-lg border text-xs flex items-center justify-between cursor-pointer ${
                           isChecked
-                            ? 'border-amber-600 bg-amber-50 text-amber-900'
-                            : 'border-zinc-200 text-zinc-700'
+                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05]'
+                            : 'border-[#E3E7DF] text-zinc-700'
                         }`}
                       >
                         <span>{ad.name}</span>
@@ -787,7 +787,7 @@ export function TableMenuModal({
               />
             </div>
 
-            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+            <div className="pt-2 flex justify-end gap-2 border-t border-[#E3E7DF]">
               <Button variant="ghost" size="sm" onClick={() => setCustomizingItem(null)}>
                 Cancel
               </Button>
@@ -804,16 +804,16 @@ export function TableMenuModal({
       ========================================================================= */}
       {showConfirmKotModal && (
         <div className="fixed inset-0 z-60 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-amber-200 text-center space-y-4 animate-in zoom-in-95">
-            <div className="w-12 h-12 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto shadow-sm">
-              <Printer className="w-6 h-6 text-amber-700" />
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 border border-[#E3E7DF] text-center space-y-4 animate-in zoom-in-95">
+            <div className="w-12 h-12 rounded-full bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center mx-auto shadow-sm">
+              <Printer className="w-6 h-6 text-[#3F6212]" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-zinc-900">Confirm Send KOT</h3>
-              <p className="text-xs text-zinc-600 mt-1">
+              <h3 className="text-base font-bold text-[#1A2E05]">Confirm Send KOT</h3>
+              <p className="text-xs text-[#656D5E] mt-1">
                 Send <b>{cartItems.reduce((s, i) => s + i.quantity, 0)} items</b> for <b>Table {table.table_number}</b>?
               </p>
-              <div className="text-[11px] text-amber-900 bg-amber-50 rounded-lg p-2.5 mt-2.5 text-left space-y-1">
+              <div className="text-[11px] text-[#1A2E05] bg-[#F7F8F5] rounded-lg p-2.5 mt-2.5 text-left space-y-1">
                 <p className="font-semibold flex items-center gap-1.5">
                   <span>☕</span>
                   <span>Barista &amp; Drinks &rarr; Cashier Bar KOT</span>
@@ -840,7 +840,7 @@ export function TableMenuModal({
                 size="sm"
                 type="button"
                 onClick={handleConfirmSendKot}
-                className="text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white shadow-sm"
+                className="text-xs font-bold bg-[#3F6212] hover:bg-[#365314] text-white shadow-sm"
               >
                 Confirm &amp; Print KOT
               </Button>

@@ -107,17 +107,17 @@ export default function RegisterPage() {
   if (success) {
     return (
       <div className="w-full max-w-md">
-        <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-amber-100/60 p-10 text-center">
+        <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-[#E3E7DF] p-10 text-center">
           <div className="flex items-center justify-center mb-4">
             <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center">
               <CheckCircle2 className="w-10 h-10 text-emerald-600" />
             </div>
           </div>
-          <h2 className="text-2xl font-bold text-zinc-900 mb-2">Account Created! 🎉</h2>
-          <p className="text-zinc-500 text-sm mb-6">{success}</p>
+          <h2 className="text-2xl font-bold text-[#1A2E05] mb-2">Account Created! 🎉</h2>
+          <p className="text-[#656D5E] text-sm mb-6">{success}</p>
           <Link
             href="/login"
-            className="inline-block bg-amber-600 hover:bg-amber-700 text-white font-semibold px-6 py-3 rounded-xl transition-colors"
+            className="inline-block bg-[#3F6212] hover:bg-[#365314] text-white font-semibold px-6 py-3 rounded-xl transition-colors"
           >
             Go to Login
           </Link>
@@ -128,7 +128,7 @@ export default function RegisterPage() {
 
   return (
     <div className="w-full max-w-xl">
-      <div className="bg-white rounded-3xl shadow-xl shadow-amber-950/5 border border-amber-200/70 p-7 sm:p-8 space-y-5">
+      <div className="bg-white rounded-3xl shadow-xl shadow-amber-950/5 border border-[#E3E7DF]/70 p-7 sm:p-8 space-y-5">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center justify-center">
@@ -139,14 +139,14 @@ export default function RegisterPage() {
             />
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1A2E05]">
               {rzpPaymentId
                 ? 'Activate your Cafe OS account'
                 : freeTrialEnabled
                 ? 'Start your 14-day free trial'
                 : 'Create your Cafe OS account'}
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
+            <p className="text-xs text-[#656D5E] mt-1">
               Setup your cafe POS, tables &amp; menu in under 2 minutes
             </p>
           </div>
@@ -159,10 +159,10 @@ export default function RegisterPage() {
               type="button"
               onClick={handleGoogleSignUp}
               disabled={googleLoading || loading}
-              className="w-full py-2.5 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
             >
               {googleLoading ? (
-                <Loader2 className="w-4 h-4 animate-spin text-zinc-600" />
+                <Loader2 className="w-4 h-4 animate-spin text-[#656D5E]" />
               ) : (
                 <svg className="w-4 h-4" viewBox="0 0 24 24">
                   <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" />
@@ -175,11 +175,11 @@ export default function RegisterPage() {
             </button>
 
             <div className="relative flex items-center">
-              <div className="flex-grow border-t border-zinc-200" />
+              <div className="flex-grow border-t border-[#E3E7DF]" />
               <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
                 or register with email
               </span>
-              <div className="flex-grow border-t border-zinc-200" />
+              <div className="flex-grow border-t border-[#E3E7DF]" />
             </div>
           </>
         )}
@@ -202,16 +202,16 @@ export default function RegisterPage() {
           ) : !freeTrialEnabled ? (
             <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-xs text-rose-900 flex items-center justify-between gap-2">
               <span>14-Day Free Trial is OFF. Complete payment on Pricing first.</span>
-              <Link href="/#pricing" className="bg-[#7A242B] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
+              <Link href="/#pricing" className="bg-[#3F6212] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
                 Pay & Select Plan
               </Link>
             </div>
           ) : null}
 
           {selectedPlan === 'enterprise' && (
-            <div className="bg-amber-50 border border-amber-200 rounded-xl px-4 py-2.5 text-xs text-amber-900 font-semibold flex items-center justify-between">
+            <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl px-4 py-2.5 text-xs text-[#1A2E05] font-semibold flex items-center justify-between">
               <span>Selected Plan: Multi-Outlet Chain</span>
-              <span className="bg-amber-700 text-white px-2 py-0.5 rounded-full text-[10px]">Up to 4 Outlets</span>
+              <span className="bg-[#365314] text-white px-2 py-0.5 rounded-full text-[10px]">Up to 4 Outlets</span>
             </div>
           )}
           {error && (
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="The Artisan Roastery"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="Owner Name"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function RegisterPage() {
                   type="tel"
                   required
                   placeholder="+91 9999999999"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="owner@mycafe.in"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -295,12 +295,12 @@ export default function RegisterPage() {
                   required
                   minLength={6}
                   placeholder="Min 6 chars"
-                  className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#656D5E]"
                 >
                   {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                 </button>
@@ -316,7 +316,7 @@ export default function RegisterPage() {
                   type="password"
                   required
                   placeholder="Repeat"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -326,7 +326,7 @@ export default function RegisterPage() {
           <button
             type="submit"
             disabled={loading || googleLoading || (!freeTrialEnabled && !rzpPaymentId)}
-            className="w-full bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-amber-950/15 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2 cursor-pointer"
+            className="w-full bg-[#3F6212] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-black/5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 mt-2 cursor-pointer"
           >
             {loading ? (
               <>
@@ -346,9 +346,9 @@ export default function RegisterPage() {
             )}
           </button>
 
-          <p className="text-center text-xs text-zinc-500">
+          <p className="text-center text-xs text-[#656D5E]">
             Already have an account?{' '}
-            <Link href="/login" className="text-[#7A242B] font-bold hover:underline">
+            <Link href="/login" className="text-[#3F6212] font-bold hover:underline">
               Sign in
             </Link>
           </p>

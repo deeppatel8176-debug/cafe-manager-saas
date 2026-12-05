@@ -52,17 +52,17 @@ export default function OrdersPage() {
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#E3E7DF]">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight text-zinc-900">Order Management</h1>
-          <p className="text-xs text-zinc-500">
+          <h1 className="text-2xl font-bold tracking-tight text-[#1A2E05]">Order Management</h1>
+          <p className="text-xs text-[#656D5E]">
             Track order lifecycle, cancel with audit reasons, and reprint GST invoices
           </p>
         </div>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-zinc-200 shadow-sm">
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E3E7DF] shadow-sm">
         <div className="relative flex-1 w-full sm:max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-3 text-zinc-400" />
           <Input
@@ -89,7 +89,7 @@ export default function OrdersPage() {
               onClick={() => setStatusFilter(tab.key)}
               className={`px-3 py-1.5 font-bold rounded-lg transition-all ${
                 statusFilter === tab.key
-                  ? 'bg-amber-600 text-white shadow-sm'
+                  ? 'bg-[#3F6212] text-white shadow-sm'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
@@ -100,11 +100,11 @@ export default function OrdersPage() {
       </div>
 
       {/* Orders Table */}
-      <Card className="border-amber-200/60 overflow-hidden">
+      <Card className="border-[#E3E7DF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50/70 text-zinc-500 font-semibold uppercase tracking-wider">
+              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
                 <th className="py-3 px-4">Order / KOT #</th>
                 <th className="py-3 px-4">Type & Table</th>
                 <th className="py-3 px-4">Customer</th>
@@ -124,12 +124,12 @@ export default function OrdersPage() {
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-zinc-50/70 transition-colors">
+                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
                     <td className="py-3 px-4">
-                      <span className="font-mono font-bold text-zinc-900 block">
+                      <span className="font-mono font-bold text-[#1A2E05] block">
                         {order.order_number}
                       </span>
-                      <span className="text-[10px] text-zinc-500 font-mono">
+                      <span className="text-[10px] text-[#656D5E] font-mono">
                         {order.kot_number || 'Direct Bill'}
                       </span>
                     </td>
@@ -138,7 +138,7 @@ export default function OrdersPage() {
                       <Badge variant="outline" className="capitalize text-[10px] block w-fit mb-0.5">
                         {order.order_type.replace('_', ' ')}
                       </Badge>
-                      <span className="text-[11px] text-zinc-500">
+                      <span className="text-[11px] text-[#656D5E]">
                         {order.table ? `Table ${order.table.table_number}` : 'No Table'}
                       </span>
                     </td>
@@ -160,7 +160,7 @@ export default function OrdersPage() {
                         : 'No items'}
                     </td>
 
-                    <td className="py-3 px-4 font-bold text-zinc-900">
+                    <td className="py-3 px-4 font-bold text-[#1A2E05]">
                       {formatCurrency(order.total_amount)}
                     </td>
 
@@ -228,20 +228,20 @@ export default function OrdersPage() {
       {cancelModalOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
           <div className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">
                 Cancel Order {cancelModalOrder.order_number}
               </h3>
               <button
                 onClick={() => setCancelModalOrder(null)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <div className="space-y-3 text-xs">
-              <p className="text-zinc-600">
+              <p className="text-[#656D5E]">
                 Are you sure you want to cancel this order? This action will free up any assigned table and log an audit reason.
               </p>
 
@@ -254,7 +254,7 @@ export default function OrdersPage() {
                   value={cancelReason}
                   onChange={(e) => setCancelReason(e.target.value)}
                   placeholder="e.g. Guest changed mind, item out of stock, payment declined"
-                  className="w-full rounded-lg border border-zinc-200 p-2 text-xs focus:outline-none focus:ring-1 focus:ring-rose-500"
+                  className="w-full rounded-lg border border-[#E3E7DF] p-2 text-xs focus:outline-none focus:ring-1 focus:ring-rose-500"
                   required
                 />
               </div>

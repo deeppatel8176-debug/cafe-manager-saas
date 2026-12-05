@@ -69,7 +69,7 @@ export default function LoginPage() {
 
   return (
     <div className="w-full max-w-[420px]">
-      <div className="bg-white rounded-3xl shadow-xl shadow-amber-950/5 border border-amber-200/70 p-7 sm:p-8 space-y-6">
+      <div className="bg-white rounded-3xl shadow-xl shadow-amber-950/5 border border-[#E3E7DF]/70 p-7 sm:p-8 space-y-6">
         {/* Brand Header */}
         <div className="text-center space-y-2">
           <Link href="/" className="inline-flex items-center justify-center">
@@ -80,10 +80,10 @@ export default function LoginPage() {
             />
           </Link>
           <div>
-            <h1 className="text-2xl font-extrabold tracking-tight text-zinc-950">
+            <h1 className="text-2xl font-extrabold tracking-tight text-[#1A2E05]">
               Welcome back
             </h1>
-            <p className="text-xs text-zinc-500 mt-1">
+            <p className="text-xs text-[#656D5E] mt-1">
               Sign in to your <span className="font-semibold text-zinc-700">Cafe OS</span> dashboard
             </p>
           </div>
@@ -101,10 +101,10 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={googleLoading || loading}
-          className="w-full py-2.5 px-4 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+          className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
         >
           {googleLoading ? (
-            <Loader2 className="w-4 h-4 animate-spin text-zinc-600" />
+            <Loader2 className="w-4 h-4 animate-spin text-[#656D5E]" />
           ) : (
             <svg className="w-4 h-4" viewBox="0 0 24 24">
               <path
@@ -130,11 +130,11 @@ export default function LoginPage() {
 
         {/* Divider */}
         <div className="relative flex items-center">
-          <div className="flex-grow border-t border-zinc-200" />
+          <div className="flex-grow border-t border-[#E3E7DF]" />
           <span className="px-3 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
             or sign in with email
           </span>
-          <div className="flex-grow border-t border-zinc-200" />
+          <div className="flex-grow border-t border-[#E3E7DF]" />
         </div>
 
         {/* Email / Password Form */}
@@ -150,7 +150,7 @@ export default function LoginPage() {
                 type="text"
                 required
                 placeholder="owner@mycafe.in"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#7A242B] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />
             </div>
           </div>
@@ -160,7 +160,7 @@ export default function LoginPage() {
               <label className="text-xs font-semibold text-zinc-700">Password</label>
               <Link
                 href="/forgot-password"
-                className="text-xs text-[#7A242B] hover:underline font-semibold"
+                className="text-xs text-[#3F6212] hover:underline font-semibold"
               >
                 Forgot password?
               </Link>
@@ -172,12 +172,12 @@ export default function LoginPage() {
                 type={showPassword ? 'text' : 'password'}
                 required
                 placeholder="••••••••"
-                className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-zinc-200 bg-zinc-50/70 text-sm text-zinc-900 placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#7A242B] transition-all"
+                className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#656D5E]"
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -187,7 +187,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || googleLoading}
-            className="w-full bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-amber-950/15 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
+            className="w-full bg-[#3F6212] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-black/5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
           >
             {loading ? (
               <>
@@ -203,17 +203,17 @@ export default function LoginPage() {
           </button>
         </form>
 
-        <p className="text-center text-xs text-zinc-500 pt-1">
+        <p className="text-center text-xs text-[#656D5E] pt-1">
           New cafe?{' '}
-          <Link href="/register" className="text-[#7A242B] font-bold hover:underline">
+          <Link href="/register" className="text-[#3F6212] font-bold hover:underline">
             Create your account
           </Link>
         </p>
 
-        <div className="pt-2 border-t border-zinc-100 text-center">
+        <div className="pt-2 border-t border-[#E3E7DF] text-center">
           <Link
             href="/admin/login"
-            className="text-[11px] font-semibold text-zinc-500 hover:text-[#7A242B] transition-colors"
+            className="text-[11px] font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors"
           >
             Platform Super Admin Login →
           </Link>

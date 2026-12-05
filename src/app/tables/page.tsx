@@ -125,17 +125,17 @@ export default function TablesPage() {
   const statusStyles: Record<TableStatus, { bg: string; text: string; border: string }> = {
     available: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200' },
     occupied: { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-300' },
-    reserved: { bg: 'bg-amber-50', text: 'text-amber-800', border: 'border-amber-300' },
+    reserved: { bg: 'bg-[#F7F8F5]', text: 'text-[#3F6212]', border: 'border-[#D9F99D]' },
     cleaning: { bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-300' },
   };
 
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#E3E7DF]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Table & Seating Map</h1>
-          <p className="text-xs text-zinc-500">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">Table & Seating Map</h1>
+          <p className="text-xs text-[#656D5E]">
             Real-time visual floor plan, occupancy statuses & active table orders
           </p>
         </div>
@@ -147,11 +147,11 @@ export default function TablesPage() {
             onClick={() => setActiveView(activeView === 'qr' ? 'map' : 'qr')}
             className={
               activeView === 'qr'
-                ? 'bg-amber-600 text-white border-amber-600'
-                : 'border-amber-300 text-amber-900 hover:bg-amber-50'
+                ? 'bg-[#3F6212] text-white border-amber-600'
+                : 'border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5]'
             }
           >
-            <QrCode className="w-4 h-4 mr-1.5 text-amber-700" />
+            <QrCode className="w-4 h-4 mr-1.5 text-[#3F6212]" />
             {activeView === 'qr' ? 'View Seating Map' : 'QR Standee Generator'}
           </Button>
 
@@ -162,7 +162,7 @@ export default function TablesPage() {
               setAddError(null);
               setShowAddModal(true);
             }}
-            className="bg-amber-600 hover:bg-amber-700"
+            className="bg-[#3F6212] hover:bg-[#365314]"
           >
             <Plus className="w-4 h-4 mr-1.5" />
             Add New Table
@@ -174,16 +174,16 @@ export default function TablesPage() {
       {isStarter && (
         <div className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
           tableLimitReached
-            ? 'bg-amber-50 border-amber-300 text-amber-900'
-            : 'bg-zinc-50 border-zinc-200 text-zinc-700'
+            ? 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05]'
+            : 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700'
         }`}>
           <div className="flex items-center gap-2.5">
-            <span className={`w-2 h-2 rounded-full ${tableLimitReached ? 'bg-amber-600 animate-pulse' : 'bg-emerald-500'}`} />
+            <span className={`w-2 h-2 rounded-full ${tableLimitReached ? 'bg-[#3F6212] animate-pulse' : 'bg-emerald-500'}`} />
             <div>
               <span className="font-bold">Starter Plan Table Limit: </span>
               <span>{tables.length} / 10 Tables Created</span>
               {tableLimitReached && (
-                <span className="ml-2 font-semibold text-amber-800">
+                <span className="ml-2 font-semibold text-[#3F6212]">
                   (Maximum 10 tables limit reached!)
                 </span>
               )}
@@ -192,7 +192,7 @@ export default function TablesPage() {
           {tableLimitReached && (
             <a
               href="/subscription"
-              className="inline-flex items-center gap-1.5 bg-[#7A242B] hover:bg-[#621d23] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 bg-[#3F6212] hover:bg-[#621d23] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0"
             >
               <Crown className="w-3.5 h-3.5 text-amber-300" />
               Upgrade to Pro for Unlimited
@@ -202,13 +202,13 @@ export default function TablesPage() {
       )}
 
       {/* Main Mode Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveView('map')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeView === 'map'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              ? 'bg-[#3F6212] text-white shadow-xs'
+              : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
           <Grid className="w-4 h-4" />
@@ -219,8 +219,8 @@ export default function TablesPage() {
           onClick={() => setActiveView('qr')}
           className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeView === 'qr'
-              ? 'bg-amber-600 text-white shadow-xs'
-              : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+              ? 'bg-[#3F6212] text-white shadow-xs'
+              : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
           <QrCode className="w-4 h-4" />
@@ -242,7 +242,7 @@ export default function TablesPage() {
               onClick={() => setSelectedSection('all')}
               className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                 selectedSection === 'all'
-                  ? 'bg-amber-600 text-white shadow-xs'
+                  ? 'bg-[#3F6212] text-white shadow-xs'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
@@ -254,7 +254,7 @@ export default function TablesPage() {
                 onClick={() => setSelectedSection(sec)}
                 className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                   selectedSection === sec
-                    ? 'bg-amber-600 text-white shadow-xs'
+                    ? 'bg-[#3F6212] text-white shadow-xs'
                     : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
                 }`}
               >
@@ -265,13 +265,13 @@ export default function TablesPage() {
 
           {/* Visual Table Grid */}
           {tables.length === 0 ? (
-            <div className="py-16 text-center border-2 border-dashed border-zinc-200 rounded-2xl bg-white space-y-3">
+            <div className="py-16 text-center border-2 border-dashed border-[#E3E7DF] rounded-2xl bg-white space-y-3">
               <Utensils className="w-12 h-12 text-zinc-300 mx-auto" />
               <h3 className="text-base font-bold text-zinc-800">No Cafe Tables Configured</h3>
-              <p className="text-xs text-zinc-500 max-w-sm mx-auto">
+              <p className="text-xs text-[#656D5E] max-w-sm mx-auto">
                 Set up your restaurant or cafe seating by clicking &quot;Add New Table&quot; above.
               </p>
-              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2 bg-amber-600 hover:bg-amber-700">
+              <Button variant="primary" size="sm" onClick={() => setShowAddModal(true)} className="mt-2 bg-[#3F6212] hover:bg-[#365314]">
                 <Plus className="w-4 h-4 mr-1.5" />
                 Add First Table
               </Button>
@@ -292,7 +292,7 @@ export default function TablesPage() {
                     <div className="min-w-0">
                       {/* Table Header: Number & Status Badge */}
                       <div className="flex items-center justify-between gap-2 mb-2">
-                        <span className="font-mono font-black text-lg text-zinc-900 whitespace-nowrap truncate">
+                        <span className="font-mono font-black text-lg text-[#1A2E05] whitespace-nowrap truncate">
                           {tbl.table_number}
                         </span>
                         <span
@@ -304,7 +304,7 @@ export default function TablesPage() {
 
                       {/* Capacity + Quick QR / Edit Actions */}
                       <div className="flex items-center justify-between gap-2 mb-3">
-                        <div className="flex items-center gap-1.5 text-xs text-zinc-500 min-w-0">
+                        <div className="flex items-center gap-1.5 text-xs text-[#656D5E] min-w-0">
                           <Users className="w-3.5 h-3.5 shrink-0" />
                           <span className="truncate">{tbl.capacity} Seats ({tbl.section_name})</span>
                         </div>
@@ -312,14 +312,14 @@ export default function TablesPage() {
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             onClick={() => setSelectedQrTable(tbl)}
-                            className="p-1 rounded-md text-amber-700 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors"
+                            className="p-1 rounded-md text-[#3F6212] bg-[#F7F8F5] hover:bg-[#ECFCCB] border border-[#E3E7DF] transition-colors"
                             title="View / Print Table QR Code"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleOpenEdit(tbl)}
-                            className="p-1 rounded-md text-zinc-500 hover:text-amber-800 hover:bg-amber-50 border border-zinc-200 hover:border-amber-200 transition-colors"
+                            className="p-1 rounded-md text-[#656D5E] hover:text-[#3F6212] hover:bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#E3E7DF] transition-colors"
                             title={`Edit Table ${tbl.table_number}`}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -328,28 +328,28 @@ export default function TablesPage() {
                       </div>
 
                       {activeOrder ? (
-                        <div className="p-2.5 rounded-xl bg-amber-50/70 border border-amber-200 text-xs space-y-1">
-                          <div className="flex justify-between font-bold text-zinc-900">
+                        <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs space-y-1">
+                          <div className="flex justify-between font-bold text-[#1A2E05]">
                             <span>{activeOrder.order_number}</span>
                             <span>{formatCurrency(activeOrder.total_amount)}</span>
                           </div>
-                          <p className="text-[11px] text-zinc-500">
+                          <p className="text-[11px] text-[#656D5E]">
                             {activeOrder.items.length} items • Status: {activeOrder.order_status}
                           </p>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-xl bg-zinc-50 border border-zinc-100 text-xs text-zinc-400 text-center">
+                        <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs text-zinc-400 text-center">
                           No active bill
                         </div>
                       )}
                     </div>
 
                     {/* Status Action Switcher & Delete Button */}
-                    <div className="pt-3 mt-3 border-t border-zinc-100 flex items-center justify-between gap-1.5">
+                    <div className="pt-3 mt-3 border-t border-[#E3E7DF] flex items-center justify-between gap-1.5">
                       <select
                         value={tbl.status}
                         onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
-                        className="text-xs bg-zinc-50 border border-zinc-200 rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer flex-1 min-w-0 w-full"
+                        className="text-xs bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#3F6212] cursor-pointer flex-1 min-w-0 w-full"
                       >
                         <option value="available">Mark Available</option>
                         <option value="occupied">Mark Occupied</option>
@@ -360,7 +360,7 @@ export default function TablesPage() {
                       <button
                         type="button"
                         onClick={() => setTableToDelete(tbl)}
-                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-zinc-200 hover:border-rose-200 transition-colors shrink-0"
+                        className="p-1.5 rounded-lg text-zinc-400 hover:text-rose-600 hover:bg-rose-50 border border-[#E3E7DF] hover:border-rose-200 transition-colors shrink-0"
                         title={`Delete Table ${tbl.table_number}`}
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -377,16 +377,16 @@ export default function TablesPage() {
       {/* Delete Confirmation Modal */}
       {tableToDelete && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-zinc-200">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-5 space-y-4 border border-[#E3E7DF]">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-full bg-rose-100 text-rose-600 flex items-center justify-center shrink-0">
                 <Trash2 className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-base text-zinc-900">
+                <h3 className="font-bold text-base text-[#1A2E05]">
                   Delete Table {tableToDelete.table_number}?
                 </h3>
-                <p className="text-xs text-zinc-500">
+                <p className="text-xs text-[#656D5E]">
                   Section: {tableToDelete.section_name} • {tableToDelete.capacity} Seats
                 </p>
               </div>
@@ -394,22 +394,22 @@ export default function TablesPage() {
 
             {/* Check if table has active order */}
             {tableToDelete.current_order_id && (
-              <div className="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800 space-y-1">
-                <p className="font-bold flex items-center gap-1 text-amber-900">
-                  <AlertTriangle className="w-4 h-4 text-amber-600 shrink-0" />
+              <div className="p-3 bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl text-xs text-[#3F6212] space-y-1">
+                <p className="font-bold flex items-center gap-1 text-[#1A2E05]">
+                  <AlertTriangle className="w-4 h-4 text-[#3F6212] shrink-0" />
                   <span>Warning: Active Order Attached</span>
                 </p>
-                <p className="text-[11px] text-amber-700">
+                <p className="text-[11px] text-[#3F6212]">
                   This table currently has an active running bill. If you delete this table, the bill will remain in Live Orders but will be detached from this table.
                 </p>
               </div>
             )}
 
-            <p className="text-xs text-zinc-600">
+            <p className="text-xs text-[#656D5E]">
               Are you sure you want to permanently delete table <strong>{tableToDelete.table_number}</strong>? This action cannot be undone.
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3E7DF]">
               <Button
                 variant="outline"
                 size="sm"
@@ -438,14 +438,14 @@ export default function TablesPage() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 animate-in fade-in">
           <form
             onSubmit={handleSaveEditTable}
-            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 border border-zinc-200"
+            className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 border border-[#E3E7DF]"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">Edit Table {tableToEdit.table_number}</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">Edit Table {tableToEdit.table_number}</h3>
               <button
                 type="button"
                 onClick={() => setTableToEdit(null)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -494,7 +494,7 @@ export default function TablesPage() {
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+            <div className="pt-2 flex justify-end gap-2 border-t border-[#E3E7DF]">
               <Button
                 type="button"
                 variant="outline"
@@ -508,7 +508,7 @@ export default function TablesPage() {
                 type="submit"
                 variant="primary"
                 size="sm"
-                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shadow-xs"
+                className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs"
               >
                 Save Changes
               </Button>
@@ -524,12 +524,12 @@ export default function TablesPage() {
             onSubmit={handleAddTable}
             className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">Add New Cafe Table</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">Add New Cafe Table</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -544,7 +544,7 @@ export default function TablesPage() {
                     {tableLimitReached && (
                       <a
                         href="/subscription"
-                        className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#3F6212] font-bold underline mt-1"
                       >
                         <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
                       </a>
@@ -554,16 +554,16 @@ export default function TablesPage() {
               )}
 
               {tableLimitReached && !addError && (
-                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs flex items-start gap-2">
-                  <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="p-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Starter Plan Limit Reached</p>
-                    <p className="text-[11px] text-amber-700 mt-0.5">
+                    <p className="text-[11px] text-[#3F6212] mt-0.5">
                       You have reached the maximum limit of 10 tables on the Starter plan.
                     </p>
                     <a
                       href="/subscription"
-                      className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#3F6212] font-bold underline mt-1"
                     >
                       <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →
                     </a>
@@ -613,7 +613,7 @@ export default function TablesPage() {
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+            <div className="pt-2 flex justify-end gap-2 border-t border-[#E3E7DF]">
               <Button type="button" variant="ghost" size="sm" onClick={() => setShowAddModal(false)} className="text-xs">
                 Cancel
               </Button>
@@ -622,7 +622,7 @@ export default function TablesPage() {
                 variant="primary"
                 size="sm"
                 disabled={tableLimitReached}
-                className="bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold disabled:opacity-50"
+                className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold disabled:opacity-50"
               >
                 {tableLimitReached ? 'Limit Reached' : 'Save Table'}
               </Button>

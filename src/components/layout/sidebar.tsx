@@ -84,7 +84,7 @@ export function Sidebar() {
       href: '/orders',
       icon: UtensilsCrossed,
       badge: preparingCount > 0 ? preparingCount : undefined,
-      badgeColor: 'bg-amber-500',
+      badgeColor: 'bg-[#3F6212]',
       roles: ['super_admin', 'manager', 'cashier'],
     },
     {
@@ -92,7 +92,7 @@ export function Sidebar() {
       href: '/kitchen',
       icon: ChefHat,
       badge: preparingCount > 0 ? `${preparingCount} KOT` : undefined,
-      badgeColor: 'bg-orange-600',
+      badgeColor: 'bg-[#1A2E05]',
       roles: ['super_admin', 'manager', 'cashier', 'kitchen_staff'],
     },
     {
@@ -118,7 +118,7 @@ export function Sidebar() {
       href: '/customers',
       icon: Users,
       badge: customers.length > 0 ? customers.length : undefined,
-      badgeColor: 'bg-amber-600',
+      badgeColor: 'bg-[#656D5E]',
       roles: ['super_admin', 'manager', 'cashier'],
     },
     {
@@ -176,19 +176,19 @@ export function Sidebar() {
 
       <aside
         className={cn(
-          'bg-white border-r border-amber-100/80 flex flex-col h-screen select-none shadow-[1px_0_10px_rgba(0,0,0,0.02)] transition-transform duration-200 ease-in-out',
+          'bg-white border-r border-[#E3E7DF] flex flex-col h-screen select-none transition-transform duration-200 ease-in-out',
           // Desktop fixed sidebar
           'hidden md:flex md:w-64 md:flex-shrink-0 md:sticky md:top-0 md:translate-x-0 z-30',
           // Mobile slide-over drawer
           isMobileSidebarOpen
-            ? 'flex fixed inset-y-0 left-0 w-72 max-w-[85vw] z-50 translate-x-0 shadow-2xl'
+            ? 'flex fixed inset-y-0 left-0 w-72 max-w-[85vw] z-50 translate-x-0 shadow-xl'
             : ''
         )}
       >
         {/* Brand Header */}
-        <div className="p-4 border-b border-amber-100/60 flex items-center justify-between">
+        <div className="p-4 border-b border-[#E3E7DF] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-full bg-[#F7F8F5] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
               <img
                 src={settings.logo_url || '/logo.png'}
                 alt={settings.cafe_name || 'Cafe Logo'}
@@ -196,11 +196,11 @@ export function Sidebar() {
               />
             </div>
             <div className="overflow-hidden">
-              <h1 className="font-bold text-sm tracking-tight text-zinc-900 truncate">
+              <h1 className="font-semibold text-sm tracking-tight text-[#1A2E05] truncate">
                 {settings.cafe_name || 'Pie Cafe'}
               </h1>
-              <p className="text-[11px] text-zinc-500 flex items-center gap-1">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+              <p className="text-[11px] text-[#656D5E] flex items-center gap-1">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#65A30D]" />
                 GST: {settings.gstin ? 'Verified' : 'Unregistered'}
               </p>
             </div>
@@ -209,7 +209,7 @@ export function Sidebar() {
           {/* Close button on mobile drawer */}
           <button
             onClick={closeMobileSidebar}
-            className="md:hidden p-1.5 rounded-lg text-zinc-400 hover:text-zinc-700 hover:bg-zinc-100 transition-colors"
+            className="md:hidden p-1.5 rounded-lg text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#F7F8F5] transition-colors"
             title="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -218,26 +218,26 @@ export function Sidebar() {
 
       {/* Role Switcher Pill */}
       <div className="px-3 pt-3 pb-2">
-        <div className="bg-amber-50/70 border border-amber-200/60 rounded-lg p-2.5">
+        <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg p-2.5">
           <div className="flex items-center justify-between mb-1.5">
-            <span className="text-[10px] font-semibold tracking-wider text-amber-900 uppercase">
+            <span className="text-[10px] font-semibold tracking-wider text-[#656D5E] uppercase">
               Current Session
             </span>
             <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded border', roleLabels[role].badgeClass)}>
               {roleLabels[role].label}
             </span>
           </div>
-          <p className="text-xs font-semibold text-zinc-800 truncate mb-2">
+          <p className="text-xs font-semibold text-[#1A2E05] truncate mb-2">
             {currentProfile?.full_name || 'Staff Member'}
           </p>
 
-          <div className="flex items-center gap-1 text-[11px] text-zinc-600">
-            <ArrowRightLeft className="w-3 h-3 text-amber-700" />
-            <span className="text-[10px] text-zinc-500">Fast switch:</span>
+          <div className="flex items-center gap-1 text-[11px] text-[#656D5E]">
+            <ArrowRightLeft className="w-3 h-3 text-[#3F6212]" />
+            <span className="text-[10px] text-[#656D5E]">Fast switch:</span>
             <select
               value={role}
               onChange={(e) => switchUser(e.target.value as UserRole)}
-              className="text-xs bg-white border border-amber-200 rounded px-1.5 py-0.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-amber-500 cursor-pointer"
+              className="text-xs bg-white border border-[#E3E7DF] rounded px-1.5 py-0.5 text-[#1A2E05] focus:outline-none focus:ring-1 focus:ring-[#3F6212] cursor-pointer"
             >
               <option value="super_admin">Admin</option>
               <option value="manager">Manager</option>
@@ -260,21 +260,21 @@ export function Sidebar() {
               href={item.href}
               onClick={closeMobileSidebar}
               className={cn(
-                'flex items-center justify-between px-3 py-2.5 rounded-lg text-xs font-medium transition-all group',
+                'flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors group',
                 isActive
                   ? item.highlight
-                    ? 'bg-amber-600 text-white shadow-sm'
-                    : 'bg-amber-100 text-amber-900 font-semibold'
+                    ? 'bg-[#3F6212] text-white'
+                    : 'bg-[#ECFCCB] text-[#3F6212] font-semibold'
                   : item.highlight
-                  ? 'bg-amber-50 text-amber-800 hover:bg-amber-100/80 border border-amber-200/60'
-                  : 'text-zinc-600 hover:bg-zinc-100/80 hover:text-zinc-900'
+                  ? 'bg-[#F7F8F5] text-[#3F6212] hover:bg-[#ECFCCB]/70 border border-[#E3E7DF]'
+                  : 'text-[#656D5E] hover:bg-[#F7F8F5] hover:text-[#1A2E05]'
               )}
             >
               <div className="flex items-center gap-3">
                 <Icon
                   className={cn(
-                    'h-4 w-4 transition-transform group-hover:scale-110',
-                    isActive ? (item.highlight ? 'text-white' : 'text-amber-800') : 'text-zinc-500'
+                    'h-4 w-4 transition-colors',
+                    isActive ? (item.highlight ? 'text-white' : 'text-[#3F6212]') : 'text-[#656D5E] group-hover:text-[#1A2E05]'
                   )}
                 />
                 <span>{item.title}</span>
@@ -286,22 +286,22 @@ export function Sidebar() {
                     className={cn(
                       'text-[9px] px-1.5 py-0.5 rounded font-mono border',
                       isActive && item.highlight
-                        ? 'border-amber-400 bg-amber-700/50 text-amber-100'
-                        : 'border-zinc-200 bg-zinc-100 text-zinc-500'
+                        ? 'border-[#65A30D] bg-[#365314] text-[#ECFCCB]'
+                        : 'border-[#E3E7DF] bg-[#F7F8F5] text-[#656D5E]'
                     )}
                   >
                     {item.shortcut}
                   </kbd>
                 )}
                 {(item as any).proBadge && (
-                  <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-700 border border-amber-300">
+                  <span className="inline-flex items-center gap-0.5 text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-[#ECFCCB] text-[#3F6212] border border-[#D9F99D]">
                     <Crown className="w-2.5 h-2.5" />PRO
                   </span>
                 )}
                 {item.badge && (
                   <span
                     className={cn(
-                      'text-[10px] text-white font-bold px-1.5 py-0.2 rounded-full leading-tight',
+                      'text-[10px] text-white font-semibold px-1.5 py-0.2 rounded-full leading-tight',
                       item.badgeColor
                     )}
                   >
@@ -315,7 +315,7 @@ export function Sidebar() {
       </nav>
 
       {/* Footer Info & Sign Out */}
-      <div className="p-3 border-t border-amber-100/60 text-[11px] text-zinc-500 flex flex-col gap-2 bg-zinc-50/50">
+      <div className="p-3 border-t border-[#E3E7DF] text-[11px] text-[#656D5E] flex flex-col gap-2 bg-[#F7F8F5]/60">
         <div className="flex items-center justify-end">
           <span className="flex items-center gap-1 text-emerald-600 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online

@@ -517,7 +517,7 @@ export default function PosPage() {
               size="sm"
               variant="outline"
               onClick={() => setReviewingPendingOrder(pendingApprovalOrders[0])}
-              className="bg-white text-amber-900 hover:bg-amber-50 border-none font-black h-7 text-xs shadow-sm cursor-pointer"
+              className="bg-white text-[#1A2E05] hover:bg-[#F7F8F5] border-none font-black h-7 text-xs shadow-sm cursor-pointer"
             >
               Review &amp; Approve KOT ({pendingApprovalOrders[0].table ? `Table ${pendingApprovalOrders[0].table.table_number}` : 'Walk-In'}) →
             </Button>
@@ -615,7 +615,7 @@ export default function PosPage() {
       {/* ===== ORDER APPROVAL MODAL (Customer QR / Table Orders) ===== */}
       {reviewingPendingOrder && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4 animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-zinc-200 animate-in zoom-in-95">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-lg w-full overflow-hidden border border-[#E3E7DF] animate-in zoom-in-95">
             {/* Modal Header */}
             <div className="bg-gradient-to-r from-amber-600 to-orange-600 text-white p-4 flex items-center justify-between">
               <div className="flex items-center gap-2">
@@ -624,7 +624,7 @@ export default function PosPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold">New Order Request for Approval</h3>
-                  <p className="text-[11px] text-amber-100">
+                  <p className="text-[11px] text-[#ECFCCB]">
                     {reviewingPendingOrder.table
                       ? `Table ${reviewingPendingOrder.table.table_number} (${reviewingPendingOrder.table.section_name})`
                       : reviewingPendingOrder.order_type.toUpperCase()}
@@ -642,16 +642,16 @@ export default function PosPage() {
             {/* Modal Body */}
             <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* Customer info */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-zinc-50 border border-zinc-200 text-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs">
                 <div>
-                  <span className="text-zinc-500 block text-[10px] uppercase font-bold">Customer</span>
-                  <span className="font-bold text-zinc-900">
+                  <span className="text-[#656D5E] block text-[10px] uppercase font-bold">Customer</span>
+                  <span className="font-bold text-[#1A2E05]">
                     {reviewingPendingOrder.customer?.name || 'Guest'}
                   </span>
                 </div>
                 {reviewingPendingOrder.customer?.phone && (
                   <div className="text-right">
-                    <span className="text-zinc-500 block text-[10px] uppercase font-bold">Mobile</span>
+                    <span className="text-[#656D5E] block text-[10px] uppercase font-bold">Mobile</span>
                     <span className="font-mono font-bold text-zinc-800">
                       +91 {reviewingPendingOrder.customer.phone}
                     </span>
@@ -660,7 +660,7 @@ export default function PosPage() {
               </div>
 
               {/* Items List */}
-              <div className="border border-zinc-200 rounded-xl overflow-hidden">
+              <div className="border border-[#E3E7DF] rounded-xl overflow-hidden">
                 <div className="bg-zinc-100/80 px-3 py-2 text-[11px] font-bold text-zinc-700 flex justify-between">
                   <span>ITEMS REQUESTED</span>
                   <span>QTY &bull; AMOUNT</span>
@@ -670,9 +670,9 @@ export default function PosPage() {
                     <div key={it.id} className="p-3 text-xs flex items-center justify-between">
                       <div>
                         <div className="flex items-center gap-1.5">
-                          <span className="font-bold text-zinc-900">{it.item_name}</span>
+                          <span className="font-bold text-[#1A2E05]">{it.item_name}</span>
                           {it.variant_name && (
-                            <span className="text-[10px] text-zinc-500">({it.variant_name})</span>
+                            <span className="text-[10px] text-[#656D5E]">({it.variant_name})</span>
                           )}
                           {it.special_instructions?.includes('[Add-on]') && (
                             <Badge variant="warning" className="text-[9px] px-1 py-0 font-bold">
@@ -681,38 +681,38 @@ export default function PosPage() {
                           )}
                         </div>
                         {it.special_instructions && (
-                          <p className="text-[11px] text-zinc-500 mt-0.5 italic">
+                          <p className="text-[11px] text-[#656D5E] mt-0.5 italic">
                             Note: {it.special_instructions.replace('[Add-on]', '').trim()}
                           </p>
                         )}
                       </div>
                       <div className="text-right">
-                        <span className="font-bold text-zinc-900">x{it.quantity}</span>
-                        <span className="text-zinc-500 block text-[11px]">
+                        <span className="font-bold text-[#1A2E05]">x{it.quantity}</span>
+                        <span className="text-[#656D5E] block text-[11px]">
                           {formatCurrency(it.subtotal)}
                         </span>
                       </div>
                     </div>
                   ))}
                 </div>
-                <div className="bg-zinc-50 p-3 border-t border-zinc-200 flex justify-between items-center text-xs">
+                <div className="bg-[#F7F8F5] p-3 border-t border-[#E3E7DF] flex justify-between items-center text-xs">
                   <span className="font-semibold text-zinc-700">Total Order Value:</span>
-                  <span className="text-sm font-black text-zinc-900">
+                  <span className="text-sm font-black text-[#1A2E05]">
                     {formatCurrency(reviewingPendingOrder.total_amount)}
                   </span>
                 </div>
               </div>
 
               {reviewingPendingOrder.notes && (
-                <div className="p-2.5 rounded-lg bg-amber-50/70 border border-amber-200 text-xs text-amber-900">
-                  <span className="font-bold block text-[10px] uppercase text-amber-700">Special Instructions</span>
+                <div className="p-2.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] text-xs text-[#1A2E05]">
+                  <span className="font-bold block text-[10px] uppercase text-[#3F6212]">Special Instructions</span>
                   {reviewingPendingOrder.notes}
                 </div>
               )}
             </div>
 
             {/* Modal Actions */}
-            <div className="p-4 bg-zinc-50 border-t border-zinc-200 flex items-center justify-between gap-3">
+            <div className="p-4 bg-[#F7F8F5] border-t border-[#E3E7DF] flex items-center justify-between gap-3">
               <Button
                 variant="ghost"
                 size="sm"
@@ -727,7 +727,7 @@ export default function PosPage() {
                   variant="outline"
                   size="sm"
                   onClick={() => setReviewingPendingOrder(null)}
-                  className="text-xs text-zinc-600"
+                  className="text-xs text-[#656D5E]"
                 >
                   Review Later
                 </Button>

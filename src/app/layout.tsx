@@ -23,14 +23,14 @@ export default function RootLayout({
 }) {
   return (
     <html lang="en">
-      <body className="antialiased min-h-screen bg-[#FDFBF7] text-zinc-900 flex overflow-hidden">
-        {/* Persistent Petpooja-inspired Sidebar */}
+      <body className="antialiased min-h-screen bg-[#F7F8F5] text-[#1A2E05] flex overflow-hidden">
+        {/* Persistent Minimal Sidebar */}
         <Sidebar />
 
         {/* Content Viewport */}
         <div className="flex-1 flex flex-col h-screen overflow-hidden">
           <Header />
-          <main className="flex-1 overflow-y-auto bg-[#FDFBF7] pb-16 md:pb-0 scroll-smooth">
+          <main className="flex-1 overflow-y-auto bg-[#F7F8F5] pb-16 md:pb-0 scroll-smooth">
             {children}
           </main>
         </div>

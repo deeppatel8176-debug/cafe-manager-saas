@@ -309,16 +309,16 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] text-zinc-900 selection:bg-amber-500 selection:text-white">
+    <div className="min-h-screen bg-[#F7F8F5] text-[#1A2E05] selection:bg-[#F7F8F5]0 selection:text-white">
       {/* =========================================================================
           TOP NAVIGATION BAR
       ========================================================================= */}
-      <nav className="sticky top-0 z-50 bg-[#FDFBF7]/90 backdrop-blur-md border-b border-amber-200/60 transition-all">
+      <nav className="sticky top-0 z-50 bg-[#F7F8F5]/90 backdrop-blur-md border-b border-[#E3E7DF] transition-all">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-20">
             {/* Brand Logo & Name */}
             <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+              <div className="h-11 w-11 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/logo.png"
                   alt="Cafe OS Logo"
@@ -326,8 +326,8 @@ export default function LandingPage() {
                 />
               </div>
               <div>
-                <span className="font-extrabold text-xl tracking-tight text-zinc-950 flex items-center gap-1.5">
-                  Cafe <span className="text-amber-700">OS</span>
+                <span className="font-extrabold text-xl tracking-tight text-[#1A2E05] flex items-center gap-1.5">
+                  Cafe <span className="text-[#3F6212]">OS</span>
                 </span>
                 <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">
                   Cloud SaaS POS Suite
@@ -337,22 +337,22 @@ export default function LandingPage() {
 
             {/* Desktop Navigation Links */}
             <div className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#features" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 Features
               </a>
-              <a href="#preview" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#preview" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 Live POS
               </a>
-              <a href="#dual-station" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#dual-station" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 KDS & Bar
               </a>
-              <a href="#pricing" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#pricing" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 Pricing
               </a>
-              <a href="#faq" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#faq" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 FAQ
               </a>
-              <a href="#contact" className="text-sm font-semibold text-zinc-600 hover:text-amber-800 transition-colors">
+              <a href="#contact" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
                 Contact
               </a>
             </div>
@@ -362,20 +362,20 @@ export default function LandingPage() {
               <button
                 type="button"
                 onClick={() => setShowDesktopModal(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-950 transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-[#D9F99D] bg-[#F7F8F5] hover:bg-[#ECFCCB] text-[#1A2E05] transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <MonitorDown className="w-3.5 h-3.5 text-amber-700" />
+                <MonitorDown className="w-3.5 h-3.5 text-[#3F6212]" />
                 <span>Desktop App</span>
               </button>
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:text-zinc-950 hover:bg-zinc-100 transition-colors"
+                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:text-[#1A2E05] hover:bg-zinc-100 transition-colors"
               >
                 Sign In
               </Link>
               <Link
                 href={freeTrialEnabled ? '/register' : '#pricing'}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
+                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
               >
                 <span>{freeTrialEnabled ? 'Start Free Trial' : 'Get Started'}</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -396,7 +396,7 @@ export default function LandingPage() {
 
         {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-amber-200 bg-white/95 px-4 pt-3 pb-6 space-y-3 shadow-lg">
+          <div className="md:hidden border-b border-[#E3E7DF] bg-white/95 px-4 pt-3 pb-6 space-y-3 shadow-lg">
             <a
               href="#features"
               onClick={() => setMobileMenuOpen(false)}
@@ -432,16 +432,16 @@ export default function LandingPage() {
             >
               FAQ
             </a>
-            <div className="pt-3 border-t border-zinc-100 flex flex-col gap-2">
+            <div className="pt-3 border-t border-[#E3E7DF] flex flex-col gap-2">
               <Link
                 href="/login"
-                className="w-full text-center py-2.5 rounded-xl text-xs font-bold border border-zinc-200 text-zinc-800"
+                className="w-full text-center py-2.5 rounded-xl text-xs font-bold border border-[#E3E7DF] text-zinc-800"
               >
                 Sign In
               </Link>
               <Link
                 href="/register"
-                className="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#7A242B] text-white shadow-sm"
+                className="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#3F6212] text-white shadow-sm"
               >
                 Start Free Trial
               </Link>
@@ -459,20 +459,20 @@ export default function LandingPage() {
 
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
           {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-100/80 border border-amber-300 text-amber-900 text-xs font-semibold shadow-xs animate-in fade-in duration-300">
-            <Sparkles className="w-3.5 h-3.5 text-amber-700" />
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFCCB] border border-[#D9F99D] text-[#1A2E05] text-xs font-semibold shadow-xs animate-in fade-in duration-300">
+            <Sparkles className="w-3.5 h-3.5 text-[#3F6212]" />
             <span>Next-Gen Cloud Cafe POS & Table Management</span>
           </div>
 
           {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-zinc-950 tracking-tight max-w-4xl mx-auto leading-[1.12]">
-            Run Your Cafe at <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#7A242B] via-amber-700 to-orange-600">Lightning Speed.</span>
+          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#1A2E05] tracking-tight max-w-4xl mx-auto leading-[1.12]">
+            Run Your Cafe at <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3F6212] via-amber-700 to-orange-600">Lightning Speed.</span>
             <br />
             From Orders to KDS & GST Bills.
           </h1>
 
           {/* Subtitle */}
-          <p className="text-base sm:text-lg text-zinc-600 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-base sm:text-lg text-[#656D5E] max-w-2xl mx-auto leading-relaxed">
             Designed specifically for modern cafes, coffee houses, and bakeries. Real-time visual floor plans, instant table billing, dual kitchen & barista KOTs, and automated GST-compliant invoicing.
           </p>
 
@@ -480,30 +480,30 @@ export default function LandingPage() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
               href="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#7A242B] hover:bg-[#631D23] text-white font-bold text-sm shadow-xl shadow-amber-950/20 hover:shadow-2xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#3F6212] hover:bg-[#631D23] text-white font-bold text-sm shadow-xl shadow-amber-950/20 hover:shadow-2xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
             >
               <span>Start 14-Day Free Trial</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
             <a
               href="#preview"
-              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-zinc-50 border border-zinc-200 text-zinc-800 font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2"
+              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-[#F7F8F5] border border-[#E3E7DF] text-zinc-800 font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2"
             >
               <span>Explore POS Terminal</span>
-              <Zap className="w-4 h-4 text-amber-600" />
+              <Zap className="w-4 h-4 text-[#3F6212]" />
             </a>
             <button
               type="button"
               onClick={() => setShowDesktopModal(true)}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-950 font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#F7F8F5] hover:bg-[#ECFCCB] border border-[#D9F99D] text-[#1A2E05] font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
             >
-              <MonitorDown className="w-4 h-4 text-amber-700" />
+              <MonitorDown className="w-4 h-4 text-[#3F6212]" />
               <span>Download for Desktop</span>
             </button>
           </div>
 
           {/* Trust Highlights */}
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-zinc-500">
+          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-[#656D5E]">
             <div className="flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4 text-emerald-600" />
               <span>Under 3-second billing</span>
@@ -526,10 +526,10 @@ export default function LandingPage() {
               HERO VISUAL / POS TERMINAL PREVIEW
           ===================================================================== */}
           <div id="preview" className="pt-10 scroll-mt-24">
-            <div className="relative mx-auto max-w-5xl rounded-3xl p-3 bg-gradient-to-b from-amber-200/60 to-zinc-200/40 border border-amber-200 shadow-2xl">
-              <div className="rounded-2xl overflow-hidden bg-white border border-zinc-200 shadow-inner">
+            <div className="relative mx-auto max-w-5xl rounded-3xl p-3 bg-gradient-to-b from-amber-200/60 to-zinc-200/40 border border-[#E3E7DF] shadow-2xl">
+              <div className="rounded-2xl overflow-hidden bg-white border border-[#E3E7DF] shadow-inner">
                 {/* Simulated Top Window Bar */}
-                <div className="bg-[#7A242B] text-white px-5 py-3 flex items-center justify-between">
+                <div className="bg-[#3F6212] text-white px-5 py-3 flex items-center justify-between">
                   <div className="flex items-center gap-3">
                     <div className="flex gap-1.5">
                       <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
@@ -548,12 +548,12 @@ export default function LandingPage() {
                 <div className="p-4 sm:p-6 bg-[#F8F9FA] grid grid-cols-1 lg:grid-cols-3 gap-5 text-left">
                   {/* Left 2 Cols: Table Floor Plan */}
                   <div className="lg:col-span-2 space-y-4">
-                    <div className="flex items-center justify-between pb-2 border-b border-zinc-200">
+                    <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
                       <div>
-                        <h4 className="font-bold text-sm text-zinc-900">Indoor AC Hall</h4>
-                        <p className="text-[11px] text-zinc-500">Live table occupancy & running KOTs</p>
+                        <h4 className="font-bold text-sm text-[#1A2E05]">Indoor AC Hall</h4>
+                        <p className="text-[11px] text-[#656D5E]">Live table occupancy & running KOTs</p>
                       </div>
-                      <span className="text-[11px] bg-amber-100 text-amber-900 px-2 py-0.5 rounded-md font-semibold">
+                      <span className="text-[11px] bg-[#ECFCCB] text-[#1A2E05] px-2 py-0.5 rounded-md font-semibold">
                         4 Tables Active
                       </span>
                     </div>
@@ -561,23 +561,23 @@ export default function LandingPage() {
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                       <div className="p-3 rounded-xl border-2 border-emerald-500 bg-emerald-50/60 text-zinc-800 shadow-xs">
                         <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Available</span>
-                        <h5 className="font-bold text-base mt-1 text-zinc-900">Table 01</h5>
-                        <p className="text-[11px] text-zinc-500">4 Seats • Free</p>
+                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 01</h5>
+                        <p className="text-[11px] text-[#656D5E]">4 Seats • Free</p>
                       </div>
-                      <div className="p-3 rounded-xl border-2 border-amber-500 bg-amber-50/80 text-zinc-800 shadow-xs relative overflow-hidden">
-                        <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">Running KOT</span>
-                        <h5 className="font-bold text-base mt-1 text-zinc-900">Table 02</h5>
-                        <p className="text-[11px] font-semibold text-amber-900">₹450.00 • 3 Items</p>
+                      <div className="p-3 rounded-xl border-2 border-[#3F6212] bg-[#F7F8F5]/80 text-zinc-800 shadow-xs relative overflow-hidden">
+                        <span className="text-[10px] font-bold text-[#3F6212] uppercase tracking-wider">Running KOT</span>
+                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 02</h5>
+                        <p className="text-[11px] font-semibold text-[#1A2E05]">₹450.00 • 3 Items</p>
                       </div>
                       <div className="p-3 rounded-xl border-2 border-blue-500 bg-blue-50/70 text-zinc-800 shadow-xs">
                         <span className="text-[10px] font-bold text-blue-700 uppercase tracking-wider">Bill Printed</span>
-                        <h5 className="font-bold text-base mt-1 text-zinc-900">Table 03</h5>
+                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 03</h5>
                         <p className="text-[11px] font-semibold text-blue-900">₹720.00 • Settle</p>
                       </div>
-                      <div className="p-3 rounded-xl border border-zinc-200 bg-white text-zinc-800 shadow-xs">
+                      <div className="p-3 rounded-xl border border-[#E3E7DF] bg-white text-zinc-800 shadow-xs">
                         <span className="text-[10px] font-bold text-emerald-700 uppercase tracking-wider">Available</span>
-                        <h5 className="font-bold text-base mt-1 text-zinc-900">Table 04</h5>
-                        <p className="text-[11px] text-zinc-500">6 Seats • Free</p>
+                        <h5 className="font-bold text-base mt-1 text-[#1A2E05]">Table 04</h5>
+                        <p className="text-[11px] text-[#656D5E]">6 Seats • Free</p>
                       </div>
                     </div>
 
@@ -585,28 +585,28 @@ export default function LandingPage() {
                     <div className="pt-2">
                       <div className="text-xs font-bold text-zinc-800 mb-2">Popular Cafe Brews & Bites</div>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                        <div className="p-2.5 bg-white border border-zinc-200 rounded-lg hover:border-amber-400 transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-zinc-900">Espresso Cappuccino</span>
-                          <span className="text-[11px] text-amber-800 font-semibold">₹180.00</span>
+                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
+                          <span className="text-xs font-bold block text-[#1A2E05]">Espresso Cappuccino</span>
+                          <span className="text-[11px] text-[#3F6212] font-semibold">₹180.00</span>
                         </div>
-                        <div className="p-2.5 bg-white border border-zinc-200 rounded-lg hover:border-amber-400 transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-zinc-900">Hazelnut Cold Brew</span>
-                          <span className="text-[11px] text-amber-800 font-semibold">₹220.00</span>
+                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
+                          <span className="text-xs font-bold block text-[#1A2E05]">Hazelnut Cold Brew</span>
+                          <span className="text-[11px] text-[#3F6212] font-semibold">₹220.00</span>
                         </div>
-                        <div className="p-2.5 bg-white border border-zinc-200 rounded-lg hover:border-amber-400 transition-colors shadow-2xs">
-                          <span className="text-xs font-bold block text-zinc-900">Truffle Cheese Croissant</span>
-                          <span className="text-[11px] text-amber-800 font-semibold">₹260.00</span>
+                        <div className="p-2.5 bg-white border border-[#E3E7DF] rounded-lg hover:border-[#BEF264] transition-colors shadow-2xs">
+                          <span className="text-xs font-bold block text-[#1A2E05]">Truffle Cheese Croissant</span>
+                          <span className="text-[11px] text-[#3F6212] font-semibold">₹260.00</span>
                         </div>
                       </div>
                     </div>
                   </div>
 
                   {/* Right Col: Active Bill & Settlement Dock */}
-                  <div className="bg-white border border-zinc-200 rounded-2xl p-4 flex flex-col justify-between shadow-xs">
+                  <div className="bg-white border border-[#E3E7DF] rounded-2xl p-4 flex flex-col justify-between shadow-xs">
                     <div className="space-y-3">
-                      <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
+                      <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
                         <div>
-                          <span className="font-bold text-xs text-zinc-900">Order #INV-1042</span>
+                          <span className="font-bold text-xs text-[#1A2E05]">Order #INV-1042</span>
                           <p className="text-[10px] text-zinc-400">Table 02 • Dine-In</p>
                         </div>
                         <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded">
@@ -629,16 +629,16 @@ export default function LandingPage() {
                         </div>
                       </div>
 
-                      <div className="border-t border-dashed border-zinc-200 pt-2 space-y-1 text-xs">
-                        <div className="flex justify-between text-zinc-500 text-[11px]">
+                      <div className="border-t border-dashed border-[#E3E7DF] pt-2 space-y-1 text-xs">
+                        <div className="flex justify-between text-[#656D5E] text-[11px]">
                           <span>Subtotal</span>
                           <span>₹628.57</span>
                         </div>
-                        <div className="flex justify-between text-zinc-500 text-[11px]">
+                        <div className="flex justify-between text-[#656D5E] text-[11px]">
                           <span>CGST (2.5%) + SGST (2.5%)</span>
                           <span>₹31.43</span>
                         </div>
-                        <div className="flex justify-between text-zinc-950 font-bold text-sm pt-1 border-t border-zinc-100">
+                        <div className="flex justify-between text-[#1A2E05] font-bold text-sm pt-1 border-t border-[#E3E7DF]">
                           <span>Total Payable</span>
                           <span>₹660.00</span>
                         </div>
@@ -646,7 +646,7 @@ export default function LandingPage() {
                     </div>
 
                     <div className="pt-4 space-y-2">
-                      <button className="w-full py-2.5 rounded-xl bg-[#7A242B] text-white font-bold text-xs shadow-xs hover:bg-[#631D23] transition-colors flex items-center justify-center gap-1.5">
+                      <button className="w-full py-2.5 rounded-xl bg-[#3F6212] text-white font-bold text-xs shadow-xs hover:bg-[#631D23] transition-colors flex items-center justify-center gap-1.5">
                         <Printer className="w-3.5 h-3.5" />
                         <span>Settle & Print Thermal Bill</span>
                       </button>
@@ -662,83 +662,83 @@ export default function LandingPage() {
       {/* =========================================================================
           KEY FEATURES SECTION
       ========================================================================= */}
-      <section id="features" className="py-20 bg-white border-y border-amber-200/60">
+      <section id="features" className="py-20 bg-white border-y border-[#E3E7DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
           <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold tracking-widest uppercase text-amber-800">
+            <span className="text-xs font-bold tracking-widest uppercase text-[#3F6212]">
               Built Specifically for Cafe Workflows
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E05] tracking-tight">
               Everything Your Cafe Needs to Run Flawlessly
             </h2>
-            <p className="text-sm sm:text-base text-zinc-600">
+            <p className="text-sm sm:text-base text-[#656D5E]">
               Stop juggling paper slips, slow desktop software, and missed orders. Here is how Cafe OS transforms your daily operations.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             {/* Feature 1 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
                 <Grid className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">Visual Seating & Floor Maps</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">Visual Seating & Floor Maps</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 Color-coded occupancy status for every table (Blank, Running KOT, Bill Printed, Paid). Group by custom areas like Indoor AC, Garden, or Rooftop.
               </p>
             </div>
 
             {/* Feature 2 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-orange-100 text-orange-900 flex items-center justify-center">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-orange-100 text-[#1A2E05] flex items-center justify-center">
                 <ChefHat className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">Dual KOT & Barista BOT Routing</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">Dual KOT & Barista BOT Routing</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 One punch, zero confusion. Handcrafted coffees and mocktails route straight to the Bar counter, while hot meals go directly to the kitchen chef display.
               </p>
             </div>
 
             {/* Feature 3 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-900 flex items-center justify-center">
                 <Zap className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">Keyboard-First Fast POS (F2)</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">Keyboard-First Fast POS (F2)</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 Speed is everything at the cafe counter. Press F2 anytime to jump into instant item search, quick add quantities, and complete walk-in orders in seconds.
               </p>
             </div>
 
             {/* Feature 4 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center">
                 <Printer className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">GST Invoices & Thermal Printing</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">GST Invoices & Thermal Printing</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 Instant 80mm & 58mm thermal receipts with clean typography, FSSAI number, and CGST/SGST breakdowns. Download official PDF invoices with one click.
               </p>
             </div>
 
             {/* Feature 5 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center">
                 <QrCode className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">Table QR Standee Generator</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">Table QR Standee Generator</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 Generate high-resolution printable table QR codes right inside the app. Customers scan the QR code to browse your cafe menu on their own devices.
               </p>
             </div>
 
             {/* Feature 6 */}
-            <div className="p-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/80 hover:border-amber-400 transition-all shadow-xs space-y-3">
+            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
               <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center">
                 <BarChart3 className="w-6 h-6" />
               </div>
-              <h3 className="font-bold text-lg text-zinc-950">Real-Time Reports & Z-Summaries</h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <h3 className="font-bold text-lg text-[#1A2E05]">Real-Time Reports & Z-Summaries</h3>
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 Track gross sales, top-selling items, cash vs UPI breakdowns, and tax summaries with instant day-end executive reports.
               </p>
             </div>
@@ -749,47 +749,47 @@ export default function LandingPage() {
       {/* =========================================================================
           DUAL STATION WORKFLOW EXPLAINER
       ========================================================================= */}
-      <section id="dual-station" className="py-20 bg-[#FDFBF7]">
+      <section id="dual-station" className="py-20 bg-[#F7F8F5]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">
               Zero Confusion Routing
             </span>
-            <h2 className="text-3xl font-extrabold text-zinc-950">
+            <h2 className="text-3xl font-extrabold text-[#1A2E05]">
               How the Dual KOT Architecture Works
             </h2>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-[#656D5E]">
               Food orders and beverage orders are split automatically so your barista and chef work in parallel without shouting tickets across the cafe.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E3E7DF] shadow-xs space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[#ECFCCB] text-[#1A2E05] font-bold flex items-center justify-center text-sm">
                 1
               </div>
-              <h4 className="font-bold text-base text-zinc-900">Cashier Punches Order</h4>
-              <p className="text-xs text-zinc-600">
+              <h4 className="font-bold text-base text-[#1A2E05]">Cashier Punches Order</h4>
+              <p className="text-xs text-[#656D5E]">
                 Staff selects Table 04 and adds 2x Cappuccino and 1x Grilled Panini in POS with one click.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border-2 border-amber-400 shadow-sm space-y-3">
+            <div className="bg-white p-6 rounded-2xl border-2 border-[#BEF264] shadow-sm space-y-3">
               <div className="w-10 h-10 rounded-xl bg-amber-800 text-white font-bold flex items-center justify-center text-sm">
                 2
               </div>
-              <h4 className="font-bold text-base text-amber-900">☕ Bar Station Receives Brews</h4>
-              <p className="text-xs text-zinc-600">
+              <h4 className="font-bold text-base text-[#1A2E05]">☕ Bar Station Receives Brews</h4>
+              <p className="text-xs text-[#656D5E]">
                 The Barista display or ticket printer instantly pops up the 2x Cappuccino ticket with table number and preparation instructions.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border border-zinc-200 shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 text-orange-900 font-bold flex items-center justify-center text-sm">
+            <div className="bg-white p-6 rounded-2xl border border-[#E3E7DF] shadow-xs space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#1A2E05] font-bold flex items-center justify-center text-sm">
                 3
               </div>
-              <h4 className="font-bold text-base text-zinc-900">🥪 Kitchen Chef Receives Food</h4>
-              <p className="text-xs text-zinc-600">
+              <h4 className="font-bold text-base text-[#1A2E05]">🥪 Kitchen Chef Receives Food</h4>
+              <p className="text-xs text-[#656D5E]">
                 Meanwhile, the kitchen chef screen receives the 1x Grilled Panini with timer and urgency status.
               </p>
             </div>
@@ -800,27 +800,27 @@ export default function LandingPage() {
       {/* =========================================================================
           TRANSPARENT PRICING PLANS
       ========================================================================= */}
-      <section id="pricing" className="py-20 bg-white border-t border-amber-200/60">
+      <section id="pricing" className="py-20 bg-white border-t border-[#E3E7DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-3xl mx-auto space-y-4">
-            <span className="text-xs font-bold tracking-widest uppercase text-amber-800">
+            <span className="text-xs font-bold tracking-widest uppercase text-[#3F6212]">
               Simple, Transparent Pricing
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-950 tracking-tight">
+            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E05] tracking-tight">
               Invest in Speed, Save Hours Every Day
             </h2>
-            <p className="text-sm sm:text-base text-zinc-600">
+            <p className="text-sm sm:text-base text-[#656D5E]">
               No hidden fees, no per-transaction cuts, and no mandatory hardware lock-in. Choose the plan that fits your cafe.
             </p>
 
             {/* Monthly / Yearly Billing Toggle */}
-            <div className="inline-flex items-center gap-3 p-1.5 rounded-2xl bg-zinc-100 border border-zinc-200">
+            <div className="inline-flex items-center gap-3 p-1.5 rounded-2xl bg-zinc-100 border border-[#E3E7DF]">
               <button
                 onClick={() => setBillingCycle('monthly')}
                 className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
                   billingCycle === 'monthly'
-                    ? 'bg-white text-zinc-900 shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-900'
+                    ? 'bg-white text-[#1A2E05] shadow-xs'
+                    : 'text-[#656D5E] hover:text-[#1A2E05]'
                 }`}
               >
                 Monthly Billing
@@ -829,8 +829,8 @@ export default function LandingPage() {
                 onClick={() => setBillingCycle('yearly')}
                 className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                   billingCycle === 'yearly'
-                    ? 'bg-[#7A242B] text-white shadow-xs'
-                    : 'text-zinc-600 hover:text-zinc-900'
+                    ? 'bg-[#3F6212] text-white shadow-xs'
+                    : 'text-[#656D5E] hover:text-[#1A2E05]'
                 }`}
               >
                 <span>Yearly Billing</span>
@@ -853,11 +853,11 @@ export default function LandingPage() {
                   className={`rounded-3xl p-8 flex flex-col justify-between transition-all ${
                     plan.highlight
                       ? 'bg-white border-2 border-amber-600 shadow-xl shadow-amber-900/10 relative -translate-y-2'
-                      : 'bg-[#FDFBF7] border border-zinc-200/90 shadow-xs hover:border-zinc-300'
+                      : 'bg-[#F7F8F5] border border-[#E3E7DF]/90 shadow-xs hover:border-zinc-300'
                   }`}
                 >
                   {plan.highlight && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full shadow-xs">
+                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#3F6212] text-white text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full shadow-xs">
                       {plan.badge}
                     </div>
                   )}
@@ -865,22 +865,22 @@ export default function LandingPage() {
                   <div className="space-y-6">
                     <div>
                       {!plan.highlight && (
-                        <span className="text-[11px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
+                        <span className="text-[11px] font-bold text-[#3F6212] uppercase tracking-wider block mb-1">
                           {plan.badge}
                         </span>
                       )}
-                      <h3 className="font-extrabold text-xl text-zinc-950">{plan.name}</h3>
-                      <p className="text-xs text-zinc-500 mt-1">{plan.description}</p>
+                      <h3 className="font-extrabold text-xl text-[#1A2E05]">{plan.name}</h3>
+                      <p className="text-xs text-[#656D5E] mt-1">{plan.description}</p>
                     </div>
 
                     <div className="flex items-baseline gap-2">
-                      <span className="text-3xl sm:text-4xl font-black text-zinc-950">₹{price}</span>
+                      <span className="text-3xl sm:text-4xl font-black text-[#1A2E05]">₹{price}</span>
                       {billingCycle === 'yearly' && discountPct > 0 && (
                         <span className="text-sm font-bold text-zinc-400 line-through">
                           ₹{plan.monthlyPrice}
                         </span>
                       )}
-                      <span className="text-xs text-zinc-500 font-semibold">/ month</span>
+                      <span className="text-xs text-[#656D5E] font-semibold">/ month</span>
                     </div>
                     {billingCycle === 'yearly' && (
                       <div className="flex items-center gap-2 -mt-4">
@@ -895,7 +895,7 @@ export default function LandingPage() {
                       </div>
                     )}
 
-                    <div className="border-t border-zinc-200/80 pt-6 space-y-3">
+                    <div className="border-t border-[#E3E7DF]/80 pt-6 space-y-3">
                       <span className="text-xs font-bold text-zinc-800 uppercase tracking-wider block">
                         Included Features:
                       </span>
@@ -914,7 +914,7 @@ export default function LandingPage() {
                         href={plan.href}
                         className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
                           plan.highlight
-                            ? 'bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
+                            ? 'bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
                             : 'bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-800'
                         }`}
                       >
@@ -928,7 +928,7 @@ export default function LandingPage() {
                         disabled={payingPlanId !== null}
                         className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
                           plan.highlight
-                            ? 'bg-[#7A242B] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
+                            ? 'bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
                             : 'bg-zinc-900 hover:bg-zinc-800 text-white'
                         }`}
                       >
@@ -947,36 +947,36 @@ export default function LandingPage() {
           </div>
 
           {/* What happens after the 14-day trial */}
-          <div className="rounded-3xl border border-amber-200/80 bg-[#FDFBF7] p-6 sm:p-8 shadow-xs space-y-6">
+          <div className="rounded-3xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-8 shadow-xs space-y-6">
             <div className="space-y-1.5 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-amber-800">
+              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3F6212]">
                 <Clock className="w-3.5 h-3.5" />
                 14-Day Free Trial Policy
               </span>
-              <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950">
+              <h3 className="text-lg sm:text-xl font-extrabold text-[#1A2E05]">
                 What happens after your 14-day free trial?
               </h3>
-              <p className="text-xs sm:text-sm text-zinc-600 leading-relaxed">
+              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
                 No surprises and no automatic deductions. Once your 14-day trial ends, you stay in complete control.
               </p>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-white border border-amber-100 p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-zinc-900">1. Zero Auto-Charge</p>
-                <p className="text-xs text-zinc-600 leading-relaxed">
+              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
+                <p className="text-xs font-extrabold text-[#1A2E05]">1. Zero Auto-Charge</p>
+                <p className="text-xs text-[#656D5E] leading-relaxed">
                   No card is required to start, so you will never be billed automatically when the trial ends.
                 </p>
               </div>
-              <div className="rounded-2xl bg-white border border-amber-100 p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-zinc-900">2. Data Stays Safe</p>
-                <p className="text-xs text-zinc-600 leading-relaxed">
+              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
+                <p className="text-xs font-extrabold text-[#1A2E05]">2. Data Stays Safe</p>
+                <p className="text-xs text-[#656D5E] leading-relaxed">
                   Your menu, tables, GST invoices, and customer records remain securely saved in the cloud.
                 </p>
               </div>
-              <div className="rounded-2xl bg-white border border-amber-100 p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-zinc-900">3. Upgrade Anytime</p>
-                <p className="text-xs text-zinc-600 leading-relaxed">
+              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
+                <p className="text-xs font-extrabold text-[#1A2E05]">3. Upgrade Anytime</p>
+                <p className="text-xs text-[#656D5E] leading-relaxed">
                   New POS billing pauses until you pick Starter, Pro, or Enterprise via Razorpay to resume instantly.
                 </p>
               </div>
@@ -988,12 +988,12 @@ export default function LandingPage() {
       {/* =========================================================================
           FAQ ACCORDION SECTION
       ========================================================================= */}
-      <section id="faq" className="py-20 bg-[#FDFBF7]">
+      <section id="faq" className="py-20 bg-[#F7F8F5]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">Got Questions?</span>
-            <h2 className="text-3xl font-extrabold text-zinc-950">Frequently Asked Questions</h2>
-            <p className="text-sm text-zinc-600">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">Got Questions?</span>
+            <h2 className="text-3xl font-extrabold text-[#1A2E05]">Frequently Asked Questions</h2>
+            <p className="text-sm text-[#656D5E]">
               Clear answers on hardware compatibility, GST compliance, and dual KOTs.
             </p>
           </div>
@@ -1004,21 +1004,21 @@ export default function LandingPage() {
               return (
                 <div
                   key={faq.question}
-                  className="rounded-2xl bg-white border border-zinc-200 overflow-hidden shadow-2xs transition-colors"
+                  className="rounded-2xl bg-white border border-[#E3E7DF] overflow-hidden shadow-2xs transition-colors"
                 >
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-zinc-900 hover:text-amber-900 transition-colors"
+                    className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1A2E05] hover:text-[#1A2E05] transition-colors"
                   >
                     <span>{faq.question}</span>
                     {isOpen ? (
-                      <ChevronUp className="w-5 h-5 text-amber-700 shrink-0" />
+                      <ChevronUp className="w-5 h-5 text-[#3F6212] shrink-0" />
                     ) : (
                       <ChevronDown className="w-5 h-5 text-zinc-400 shrink-0" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-zinc-600 leading-relaxed border-t border-zinc-100">
+                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#656D5E] leading-relaxed border-t border-[#E3E7DF]">
                       {faq.answer}
                     </div>
                   )}
@@ -1032,14 +1032,14 @@ export default function LandingPage() {
       {/* =========================================================================
           CONTACT & SUPPORT SECTION
       ========================================================================= */}
-      <section id="contact" className="py-20 bg-white border-t border-amber-100/80">
+      <section id="contact" className="py-20 bg-white border-t border-[#E3E7DF]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-amber-800">
+            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">
               Dedicated Support
             </span>
-            <h2 className="text-3xl font-extrabold text-zinc-950">Contact &amp; Business Support</h2>
-            <p className="text-sm text-zinc-600">
+            <h2 className="text-3xl font-extrabold text-[#1A2E05]">Contact &amp; Business Support</h2>
+            <p className="text-sm text-[#656D5E]">
               Need help with POS setup, thermal printer configuration, or enterprise onboarding? Reach out to our team directly.
             </p>
           </div>
@@ -1047,52 +1047,52 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
             {/* Business Contact Details */}
             <div className="lg:col-span-2 space-y-4">
-              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#7A242B] text-white flex items-center justify-center shrink-0">
+              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-[#3F6212] text-white flex items-center justify-center shrink-0">
                   <Mail className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Email Support</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Email Support</p>
                   <a
                     href={`mailto:${supportContact.support_email}`}
-                    className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
+                    className="text-sm font-extrabold text-[#1A2E05] hover:text-[#3F6212] transition-colors block mt-0.5"
                   >
                     {supportContact.support_email}
                   </a>
-                  <p className="text-xs text-zinc-500 mt-1">
+                  <p className="text-xs text-[#656D5E] mt-1">
                     Replies within 2–4 business hours for billing &amp; technical queries.
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center shrink-0">
+              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
+                <div className="w-10 h-10 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center shrink-0">
                   <Phone className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Phone &amp; WhatsApp</p>
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Phone &amp; WhatsApp</p>
                   <a
                     href={`tel:${supportContact.support_phone.replace(/\s+/g, '')}`}
-                    className="text-sm font-extrabold text-zinc-950 hover:text-[#7A242B] transition-colors block mt-0.5"
+                    className="text-sm font-extrabold text-[#1A2E05] hover:text-[#3F6212] transition-colors block mt-0.5"
                   >
                     {supportContact.support_phone}
                   </a>
-                  <p className="text-xs text-zinc-500 mt-1">
+                  <p className="text-xs text-[#656D5E] mt-1">
                     {supportContact.support_hours}
                   </p>
                 </div>
               </div>
 
-              <div className="rounded-2xl border border-amber-200/80 bg-[#FDFBF7] p-5 flex items-start gap-4">
+              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
                 <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-amber-900">Registered Office</p>
-                  <p className="text-sm font-extrabold text-zinc-950 mt-0.5">
+                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Registered Office</p>
+                  <p className="text-sm font-extrabold text-[#1A2E05] mt-0.5">
                     {supportContact.company_name}
                   </p>
-                  <p className="text-xs text-zinc-600 mt-1 leading-relaxed">
+                  <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
                     {supportContact.office_address}
                   </p>
                 </div>
@@ -1100,14 +1100,14 @@ export default function LandingPage() {
             </div>
 
             {/* Support Inquiry Form */}
-            <div className="lg:col-span-3 rounded-3xl border border-amber-200/80 bg-[#FDFBF7] p-6 sm:p-8 shadow-xs">
+            <div className="lg:col-span-3 rounded-3xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-8 shadow-xs">
               <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-900 flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
                   <Headphones className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-base font-extrabold text-zinc-950">Send a Support or Sales Inquiry</h3>
-                  <p className="text-xs text-zinc-500">We&apos;ll get back to you on your email or WhatsApp.</p>
+                  <h3 className="text-base font-extrabold text-[#1A2E05]">Send a Support or Sales Inquiry</h3>
+                  <p className="text-xs text-[#656D5E]">We&apos;ll get back to you on your email or WhatsApp.</p>
                 </div>
               </div>
 
@@ -1133,7 +1133,7 @@ export default function LandingPage() {
                       value={supportForm.name}
                       onChange={(e) => setSupportForm({ ...supportForm, name: e.target.value })}
                       placeholder="e.g., Rahul Sharma"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
                     />
                   </div>
                   <div>
@@ -1143,7 +1143,7 @@ export default function LandingPage() {
                       value={supportForm.cafeName}
                       onChange={(e) => setSupportForm({ ...supportForm, cafeName: e.target.value })}
                       placeholder="e.g., Roast &amp; Brew Cafe"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
                     />
                   </div>
                 </div>
@@ -1156,7 +1156,7 @@ export default function LandingPage() {
                     value={supportForm.contact}
                     onChange={(e) => setSupportForm({ ...supportForm, contact: e.target.value })}
                     placeholder="e.g., owner@yourcafe.com or +91 98XXXXXXXX"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
                   />
                 </div>
 
@@ -1168,14 +1168,14 @@ export default function LandingPage() {
                     value={supportForm.message}
                     onChange={(e) => setSupportForm({ ...supportForm, message: e.target.value })}
                     placeholder="Tell us about your cafe setup, billing question, or support request..."
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-zinc-200 bg-white focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400 resize-none"
+                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={supportSubmitting}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#7A242B] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-amber-950/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#3F6212] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-black/5 transition-all flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>{supportSubmitting ? 'Sending...' : 'Send Message'}</span>
@@ -1189,18 +1189,18 @@ export default function LandingPage() {
       {/* =========================================================================
           BOTTOM CTA BANNER
       ========================================================================= */}
-      <section className="py-16 bg-gradient-to-tr from-[#7A242B] via-[#8B2931] to-[#5C1A20] text-white">
+      <section className="py-16 bg-gradient-to-tr from-[#3F6212] via-[#8B2931] to-[#5C1A20] text-white">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
           <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
             Ready to Take Your Cafe Operations to the Next Level?
           </h2>
-          <p className="text-sm sm:text-base text-amber-100 max-w-2xl mx-auto leading-relaxed">
+          <p className="text-sm sm:text-base text-[#ECFCCB] max-w-2xl mx-auto leading-relaxed">
             Join modern cafe owners across India who save hours every week, eliminate lost bills, and delight customers with instant service.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             <Link
               href="/register"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-[#7A242B] hover:bg-zinc-100 font-bold text-sm shadow-xl transition-all transform hover:-translate-y-0.5"
+              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-[#3F6212] hover:bg-zinc-100 font-bold text-sm shadow-xl transition-all transform hover:-translate-y-0.5"
             >
               Start Free 14-Day Trial
             </Link>
@@ -1221,7 +1221,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-zinc-800">
             <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-full bg-[#f6ecd9] border border-amber-200/80 overflow-hidden shadow-sm flex items-center justify-center shrink-0">
+              <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/logo.png"
                   alt="Cafe OS Logo"
@@ -1239,11 +1239,11 @@ export default function LandingPage() {
               <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
               <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
               <Link href="/login" className="hover:text-white transition-colors">Staff Login</Link>
-              <Link href="/admin/login" className="text-amber-500 hover:text-amber-400 font-medium">Platform Admin</Link>
+              <Link href="/admin/login" className="text-[#4D7C0F] hover:text-amber-400 font-medium">Platform Admin</Link>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-zinc-500">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#656D5E]">
             <p>© {new Date().getFullYear()} Cafe OS SaaS. Built for high-volume modern hospitality.</p>
             <div className="flex items-center gap-4">
               <span>GST & FSSAI Ready</span>
@@ -1259,7 +1259,7 @@ export default function LandingPage() {
       {/* Download for Desktop Modal */}
       {showDesktopModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-amber-200 relative">
+          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-[#E3E7DF] relative">
             <button
               type="button"
               onClick={() => setShowDesktopModal(false)}
@@ -1271,19 +1271,19 @@ export default function LandingPage() {
             <div className="flex items-center gap-3">
               <img src="/icon.png" alt="Cafe OS" className="h-12 w-12 rounded-full shadow-xs" />
               <div>
-                <h3 className="text-lg font-extrabold text-zinc-950">Cafe OS Desktop App</h3>
-                <p className="text-xs text-zinc-500">
+                <h3 className="text-lg font-extrabold text-[#1A2E05]">Cafe OS Desktop App</h3>
+                <p className="text-xs text-[#656D5E]">
                   Runs live over internet • Active subscription required to login
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-2.5">
-                <p className="text-xs font-extrabold text-zinc-900">
+              <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2.5">
+                <p className="text-xs font-extrabold text-[#1A2E05]">
                   Install Cafe OS Desktop App (Windows &amp; Mac)
                 </p>
-                <p className="text-[11px] text-zinc-600 leading-relaxed">
+                <p className="text-[11px] text-[#656D5E] leading-relaxed">
                   {deferredPrompt
                     ? 'Install Cafe OS directly as a standalone desktop window with a Desktop & Start Menu icon.'
                     : 'Click the Install icon (⊕ / 🖥️) in the top-right of your Chrome or Edge address bar to install Cafe OS as a standalone Desktop App.'}
@@ -1292,7 +1292,7 @@ export default function LandingPage() {
                   <button
                     type="button"
                     onClick={handleInstallDesktopPwa}
-                    className="w-full py-2.5 rounded-xl bg-[#7A242B] hover:bg-[#631c22] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full py-2.5 rounded-xl bg-[#3F6212] hover:bg-[#631c22] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
                   >
                     <Download className="w-4 h-4" />
                     Install Desktop App Now

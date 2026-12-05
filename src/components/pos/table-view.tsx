@@ -225,11 +225,11 @@ export function PosTableView({
       {/* =========================================================================
           TOP ACTION BAR (Petpooja POS Style)
       ========================================================================= */}
-      <div className="bg-white border-b border-zinc-200 px-4 py-2.5 shadow-2xs">
+      <div className="bg-white border-b border-[#E3E7DF] px-4 py-2.5 shadow-2xs">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
           {/* Left: Mode Title & Search Inputs */}
           <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <h2 className="text-base font-bold text-zinc-900 tracking-tight">Table View</h2>
+            <h2 className="text-base font-bold text-[#1A2E05] tracking-tight">Table View</h2>
 
             {/* Bill No Search */}
             <div className="relative">
@@ -239,7 +239,7 @@ export function PosTableView({
                 value={billSearch}
                 onChange={(e) => setBillSearch(e.target.value)}
                 placeholder="Bill No"
-                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-amber-500 focus:outline-none transition-all shadow-2xs"
+                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
               />
             </div>
 
@@ -251,7 +251,7 @@ export function PosTableView({
                 value={kotSearch}
                 onChange={(e) => setKotSearch(e.target.value)}
                 placeholder="KOT No"
-                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-amber-500 focus:outline-none transition-all shadow-2xs"
+                className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
               />
             </div>
           </div>
@@ -270,7 +270,7 @@ export function PosTableView({
 
             <button
               onClick={() => setShowAddTableModal(true)}
-              className="px-3 py-1.5 rounded-md bg-[#7A242B] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1"
+              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Table
@@ -278,7 +278,7 @@ export function PosTableView({
 
             <button
               onClick={onDelivery}
-              className="px-3 py-1.5 rounded-md bg-[#7A242B] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Bike className="w-3.5 h-3.5" />
               Delivery
@@ -286,7 +286,7 @@ export function PosTableView({
 
             <button
               onClick={onPickUp}
-              className="px-3 py-1.5 rounded-md bg-[#7A242B] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+              className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#631D23] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
             >
               <Package className="w-3.5 h-3.5" />
               Pick Up
@@ -295,7 +295,7 @@ export function PosTableView({
         </div>
 
         {/* Sub-bar: Move KOT switch & Color Legend */}
-        <div className="mt-2.5 pt-2 border-t border-zinc-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="mt-2.5 pt-2 border-t border-[#E3E7DF] flex flex-wrap items-center justify-between gap-3 text-xs">
           {/* Move KOT Toggle Pill */}
           <div className="flex items-center gap-2">
             <button
@@ -305,7 +305,7 @@ export function PosTableView({
               }}
               className={`px-3 py-1 rounded-full font-bold text-xs flex items-center gap-1.5 border transition-all ${
                 isMoveMode
-                  ? 'bg-amber-600 border-amber-600 text-white shadow-xs'
+                  ? 'bg-[#3F6212] border-amber-600 text-white shadow-xs'
                   : 'bg-zinc-100 border-zinc-300 text-zinc-700 hover:bg-zinc-200'
               }`}
             >
@@ -314,7 +314,7 @@ export function PosTableView({
             </button>
 
             {isMoveMode && (
-              <span className="text-[11px] font-semibold text-amber-900 bg-amber-100 px-2.5 py-0.5 rounded-full border border-amber-300 animate-pulse">
+              <span className="text-[11px] font-semibold text-[#1A2E05] bg-[#ECFCCB] px-2.5 py-0.5 rounded-full border border-[#D9F99D] animate-pulse">
                 {sourceTableForMove
                   ? `Selected Table ${sourceTableForMove.table_number}. Now click target table!`
                   : 'Click a running table to move.'}
@@ -323,7 +323,7 @@ export function PosTableView({
           </div>
 
           {/* Color Legend (Exact Match to Petpooja POS) */}
-          <div className="flex flex-wrap items-center gap-3 text-[11px] text-zinc-600 font-medium">
+          <div className="flex flex-wrap items-center gap-3 text-[11px] text-[#656D5E] font-medium">
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#E3E8EE] border border-slate-400 inline-block" />
               <span>Blank Table</span>
@@ -346,7 +346,7 @@ export function PosTableView({
 
             <div className="flex items-center gap-1.5">
               <span className="w-3 h-3 rounded-full bg-[#F59E0B] inline-block" />
-              <span className="font-semibold text-zinc-900">Running KOT Table</span>
+              <span className="font-semibold text-[#1A2E05]">Running KOT Table</span>
             </div>
           </div>
         </div>
@@ -358,13 +358,13 @@ export function PosTableView({
       <div className="p-4 space-y-6 flex-1">
         {tables.length === 0 ? (
           /* Empty Tables Setup Prompt */
-          <div className="max-w-md mx-auto my-12 p-6 bg-white border border-amber-200 rounded-2xl shadow-sm text-center space-y-4">
-            <div className="w-14 h-14 rounded-full bg-amber-100 text-amber-800 flex items-center justify-center mx-auto">
+          <div className="max-w-md mx-auto my-12 p-6 bg-white border border-[#E3E7DF] rounded-2xl shadow-sm text-center space-y-4">
+            <div className="w-14 h-14 rounded-full bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center mx-auto">
               <Utensils className="w-7 h-7" />
             </div>
             <div>
-              <h3 className="font-bold text-base text-zinc-900">No Tables Configured Yet</h3>
-              <p className="text-xs text-zinc-500 mt-1">
+              <h3 className="font-bold text-base text-[#1A2E05]">No Tables Configured Yet</h3>
+              <p className="text-xs text-[#656D5E] mt-1">
                 You can create your cafe tables individually to start taking dine-in orders.
               </p>
             </div>
@@ -388,11 +388,11 @@ export function PosTableView({
             return (
               <div key={sectionName} className="space-y-3">
                 {/* Section Header */}
-                <div className="flex items-center justify-between border-b border-zinc-200/80 pb-1.5">
+                <div className="flex items-center justify-between border-b border-[#E3E7DF]/80 pb-1.5">
                   <h3 className="font-bold text-sm text-zinc-800 tracking-tight">
                     {sectionName}
                   </h3>
-                  <span className="text-[11px] font-semibold text-zinc-500">
+                  <span className="text-[11px] font-semibold text-[#656D5E]">
                     {sectionTables.length} Tables
                   </span>
                 </div>
@@ -414,22 +414,22 @@ export function PosTableView({
                           onClick={() => handleTableCardClick(table)}
                           className={`group relative rounded-xl border-2 transition-all cursor-pointer flex flex-col justify-between p-2 h-24 text-center shadow-xs active:scale-97 select-none ${
                             isSelectedForMove
-                              ? 'bg-amber-300 border-amber-600 ring-2 ring-amber-500'
-                              : 'bg-[#FFF3CD] border-[#EAB308] hover:border-amber-600 text-amber-950'
+                              ? 'bg-amber-300 border-amber-600 ring-2 ring-[#3F6212]'
+                              : 'bg-[#FFF3CD] border-[#EAB308] hover:border-amber-600 text-[#1A2E05]'
                           }`}
                         >
                           {/* Top: Elapsed Time */}
-                          <div className="text-[10px] font-bold text-amber-800 leading-none">
+                          <div className="text-[10px] font-bold text-[#3F6212] leading-none">
                             {elapsed}
                           </div>
 
                           {/* Center: Table Number */}
-                          <div className="text-sm font-black text-amber-950 leading-tight">
+                          <div className="text-sm font-black text-[#1A2E05] leading-tight">
                             {table.table_number}
                           </div>
 
                           {/* Running Amount */}
-                          <div className="text-[11px] font-black font-mono text-amber-900 leading-none">
+                          <div className="text-[11px] font-black font-mono text-[#1A2E05] leading-none">
                             {formatCurrency(
                               Number(activeOrder.total_amount) ||
                                 Number(activeOrder.subtotal) ||
@@ -442,7 +442,7 @@ export function PosTableView({
                           </div>
 
                           {/* Bottom Action Buttons (Print & View) */}
-                          <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-amber-300/80 mt-0.5">
+                          <div className="flex items-center justify-center gap-1.5 pt-1 border-t border-[#D9F99D]/80 mt-0.5">
                             <button
                               type="button"
                               onClick={(e) => {
@@ -450,7 +450,7 @@ export function PosTableView({
                                 onPrintBill(activeOrder);
                               }}
                               title="Print / Settle Bill"
-                              className="p-1 rounded bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 shadow-2xs transition-colors"
+                              className="p-1 rounded bg-white hover:bg-[#ECFCCB] text-[#1A2E05] border border-[#BEF264] shadow-2xs transition-colors"
                             >
                               <Printer className="w-3 h-3" />
                             </button>
@@ -462,7 +462,7 @@ export function PosTableView({
                                 onSelectTable(table, activeOrder);
                               }}
                               title="View & Add Items to Table"
-                              className="p-1 rounded bg-white hover:bg-amber-100 text-amber-900 border border-amber-400 shadow-2xs transition-colors"
+                              className="p-1 rounded bg-white hover:bg-[#ECFCCB] text-[#1A2E05] border border-[#BEF264] shadow-2xs transition-colors"
                             >
                               <Eye className="w-3 h-3" />
                             </button>
@@ -478,7 +478,7 @@ export function PosTableView({
                         onClick={() => handleTableCardClick(table)}
                         className={`group relative rounded-xl border-2 border-dashed transition-all cursor-pointer flex flex-col items-center justify-center p-2 h-24 shadow-2xs active:scale-97 select-none ${
                           isSelectedForMove
-                            ? 'bg-amber-100 border-amber-500 ring-2 ring-amber-400'
+                            ? 'bg-[#ECFCCB] border-[#3F6212] ring-2 ring-[#4D7C0F]'
                             : 'bg-[#E9EEF4] hover:bg-[#DCE4EE] border-slate-300 text-slate-700 hover:text-slate-900 hover:border-slate-400'
                         }`}
                       >
@@ -525,12 +525,12 @@ export function PosTableView({
             onSubmit={handleCreateNewTable}
             className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">Add New Cafe Table</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">Add New Cafe Table</h3>
               <button
                 type="button"
                 onClick={() => setShowAddTableModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -545,7 +545,7 @@ export function PosTableView({
                     {tableLimitReached && (
                       <a
                         href="/subscription"
-                        className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                        className="inline-flex items-center gap-1 text-[11px] text-[#3F6212] font-bold underline mt-1"
                       >
                         <Crown className="w-3 h-3" /> Upgrade to Pro Plan →
                       </a>
@@ -555,16 +555,16 @@ export function PosTableView({
               )}
 
               {tableLimitReached && !addTableError && (
-                <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-lg text-amber-900 text-xs flex items-start gap-2">
-                  <Lock className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
+                <div className="p-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
+                  <Lock className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Starter Plan Table Limit Reached (10/10)</p>
-                    <p className="text-[11px] text-amber-700 mt-0.5">
+                    <p className="text-[11px] text-[#3F6212] mt-0.5">
                       Starter plan is limited to 10 tables maximum.
                     </p>
                     <a
                       href="/subscription"
-                      className="inline-flex items-center gap-1 text-[11px] text-[#7A242B] font-bold underline mt-1"
+                      className="inline-flex items-center gap-1 text-[11px] text-[#3F6212] font-bold underline mt-1"
                     >
                       <Crown className="w-3 h-3" /> Upgrade to Pro for Unlimited Tables →
                     </a>
@@ -595,8 +595,8 @@ export function PosTableView({
                       onClick={() => setNewSection(sec)}
                       className={`py-1 rounded-md text-xs font-bold border transition-colors ${
                         newSection === sec
-                          ? 'bg-amber-600 text-white border-amber-600'
-                          : 'bg-zinc-50 border-zinc-200 text-zinc-700 hover:bg-zinc-100'
+                          ? 'bg-[#3F6212] text-white border-amber-600'
+                          : 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700 hover:bg-zinc-100'
                       }`}
                     >
                       {sec}
@@ -622,7 +622,7 @@ export function PosTableView({
               </div>
             </div>
 
-            <div className="pt-2 flex justify-end gap-2 border-t border-zinc-100">
+            <div className="pt-2 flex justify-end gap-2 border-t border-[#E3E7DF]">
               <Button
                 type="button"
                 variant="ghost"

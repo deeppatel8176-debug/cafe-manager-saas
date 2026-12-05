@@ -109,14 +109,14 @@ export default function TenantsAdminPage() {
       {/* Top Banner */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-zinc-950">Tenant Management</h1>
-          <p className="text-xs text-zinc-600 mt-0.5">Control active cafe databases, plans, subscriptions, and trials</p>
+          <h1 className="text-2xl font-black tracking-tight text-[#1A2E05]">Tenant Management</h1>
+          <p className="text-xs text-[#656D5E] mt-0.5">Control active cafe databases, plans, subscriptions, and trials</p>
         </div>
 
         <button
           onClick={fetchTenants}
           disabled={loading}
-          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
+          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Data</span>
@@ -125,17 +125,17 @@ export default function TenantsAdminPage() {
 
       {/* Quick Stats Pills */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-        <div className="p-3.5 bg-white border border-amber-200/80 rounded-xl shadow-2xs">
-          <span className="text-[10px] uppercase font-bold text-zinc-500 tracking-wider">Total Registered</span>
-          <p className="text-xl font-black text-zinc-950 mt-0.5">{tenants.length} Cafes</p>
+        <div className="p-3.5 bg-white border border-[#E3E7DF] rounded-xl shadow-2xs">
+          <span className="text-[10px] uppercase font-bold text-[#656D5E] tracking-wider">Total Registered</span>
+          <p className="text-xl font-black text-[#1A2E05] mt-0.5">{tenants.length} Cafes</p>
         </div>
         <div className="p-3.5 bg-white border border-emerald-200/80 rounded-xl shadow-2xs">
           <span className="text-[10px] uppercase font-bold text-emerald-700 tracking-wider">Active Instances</span>
           <p className="text-xl font-black text-emerald-700 mt-0.5">{activeCount} Running</p>
         </div>
-        <div className="p-3.5 bg-white border border-orange-200/80 rounded-xl shadow-2xs">
-          <span className="text-[10px] uppercase font-bold text-orange-700 tracking-wider">Free Trials</span>
-          <p className="text-xl font-black text-orange-700 mt-0.5">{trialCount} In Trial</p>
+        <div className="p-3.5 bg-white border border-[#E3E7DF]/80 rounded-xl shadow-2xs">
+          <span className="text-[10px] uppercase font-bold text-[#3F6212] tracking-wider">Free Trials</span>
+          <p className="text-xl font-black text-[#3F6212] mt-0.5">{trialCount} In Trial</p>
         </div>
         <div className="p-3.5 bg-white border border-blue-200/80 rounded-xl shadow-2xs">
           <span className="text-[10px] uppercase font-bold text-blue-700 tracking-wider">Paid Subscribers</span>
@@ -152,7 +152,7 @@ export default function TenantsAdminPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search by cafe name, slug, email, or phone..."
-            className="w-full pl-10 pr-4 py-2 rounded-xl border border-zinc-300 bg-white text-zinc-900 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/50 focus:border-amber-600 placeholder-zinc-400 shadow-2xs"
+            className="w-full pl-10 pr-4 py-2 rounded-xl border border-zinc-300 bg-white text-[#1A2E05] text-xs focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50 focus:border-amber-600 placeholder-zinc-400 shadow-2xs"
           />
         </div>
 
@@ -172,8 +172,8 @@ export default function TenantsAdminPage() {
               onClick={() => setStatusFilter(tab.key)}
               className={`px-3 py-1 text-xs font-bold rounded-lg transition-all ${
                 statusFilter === tab.key
-                  ? 'bg-white text-zinc-900 shadow-xs'
-                  : 'text-zinc-600 hover:text-zinc-900'
+                  ? 'bg-white text-[#1A2E05] shadow-xs'
+                  : 'text-[#656D5E] hover:text-[#1A2E05]'
               }`}
             >
               {tab.label}
@@ -183,10 +183,10 @@ export default function TenantsAdminPage() {
       </div>
 
       {/* Tenants Table */}
-      <div className="rounded-2xl border border-amber-200/80 bg-white overflow-hidden shadow-xs">
+      <div className="rounded-2xl border border-[#E3E7DF] bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-zinc-50 text-zinc-600 uppercase tracking-wider text-[10px] font-bold border-b border-zinc-200">
+            <thead className="bg-[#F7F8F5] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
               <tr>
                 <th className="py-3 px-4">Cafe Name & Slug</th>
                 <th className="py-3 px-4">Owner Contact</th>
@@ -201,7 +201,7 @@ export default function TenantsAdminPage() {
               {loading ? (
                 <tr>
                   <td colSpan={7} className="py-12 text-center text-zinc-400 text-xs">
-                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-amber-700 mb-2" />
+                    <RefreshCw className="w-5 h-5 animate-spin mx-auto text-[#3F6212] mb-2" />
                     <span>Loading real-time cafe instances from database...</span>
                   </td>
                 </tr>
@@ -215,23 +215,23 @@ export default function TenantsAdminPage() {
                 </tr>
               ) : (
                 filteredTenants.map((t) => (
-                  <tr key={t.id} className="hover:bg-amber-50/40 transition-colors">
+                  <tr key={t.id} className="hover:bg-[#F7F8F5]/40 transition-colors">
                     {/* Name & Slug */}
                     <td className="py-3.5 px-4">
-                      <div className="font-bold text-zinc-950 text-sm">{t.name}</div>
-                      <div className="text-[11px] text-zinc-500 font-mono">/{t.slug}</div>
+                      <div className="font-bold text-[#1A2E05] text-sm">{t.name}</div>
+                      <div className="text-[11px] text-[#656D5E] font-mono">/{t.slug}</div>
                     </td>
 
                     {/* Owner */}
                     <td className="py-3.5 px-4 text-zinc-700">
-                      <div className="font-semibold text-zinc-900">{t.owner?.full_name || 'Cafe Owner'}</div>
-                      <div className="text-[11px] text-zinc-500">{t.contact_phone || t.owner?.email || 'No phone'}</div>
+                      <div className="font-semibold text-[#1A2E05]">{t.owner?.full_name || 'Cafe Owner'}</div>
+                      <div className="text-[11px] text-[#656D5E]">{t.contact_phone || t.owner?.email || 'No phone'}</div>
                     </td>
 
                     {/* Activity */}
-                    <td className="py-3.5 px-4 text-zinc-600">
-                      <div className="font-bold text-zinc-900">{t.total_tables || 0} Tables</div>
-                      <div className="text-[11px] text-zinc-500">
+                    <td className="py-3.5 px-4 text-[#656D5E]">
+                      <div className="font-bold text-[#1A2E05]">{t.total_tables || 0} Tables</div>
+                      <div className="text-[11px] text-[#656D5E]">
                         {t.total_orders || 0} Orders • ₹{(t.total_revenue || 0).toLocaleString('en-IN')}
                       </div>
                     </td>
@@ -242,7 +242,7 @@ export default function TenantsAdminPage() {
                         value={t.plan}
                         disabled={updatingId === t.id}
                         onChange={(e) => handlePlanChange(t.id, e.target.value as Tenant['plan'])}
-                        className="bg-white border border-zinc-300 text-zinc-800 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-amber-500 cursor-pointer shadow-2xs font-semibold"
+                        className="bg-white border border-zinc-300 text-zinc-800 text-xs rounded-lg px-2 py-1 focus:ring-1 focus:ring-[#3F6212] cursor-pointer shadow-2xs font-semibold"
                       >
                         <option value="trial">Trial (Free)</option>
                         <option value="starter">Starter (₹999)</option>
@@ -266,22 +266,22 @@ export default function TenantsAdminPage() {
                     </td>
 
                     {/* Trial / Expiry */}
-                    <td className="py-3.5 px-4 text-zinc-600 font-medium">
+                    <td className="py-3.5 px-4 text-[#656D5E] font-medium">
                       {t.trial_ends_at ? (
                         (() => {
                           const exp = new Date(t.trial_ends_at);
                           const isExp = exp.getTime() < Date.now();
                           return (
                             <div>
-                              <div className={`font-bold text-xs ${isExp ? 'text-rose-600' : 'text-zinc-900'}`}>
+                              <div className={`font-bold text-xs ${isExp ? 'text-rose-600' : 'text-[#1A2E05]'}`}>
                                 {exp.toLocaleDateString('en-IN', {
                                   day: 'numeric',
                                   month: 'short',
                                   year: 'numeric',
                                 })}
                               </div>
-                              <div className="text-[11px] text-zinc-500 font-mono flex items-center gap-1">
-                                <Clock className="w-3 h-3 text-amber-700 shrink-0" />
+                              <div className="text-[11px] text-[#656D5E] font-mono flex items-center gap-1">
+                                <Clock className="w-3 h-3 text-[#3F6212] shrink-0" />
                                 <span>
                                   {exp.toLocaleTimeString('en-IN', {
                                     hour: '2-digit',
@@ -304,7 +304,7 @@ export default function TenantsAdminPage() {
                       <button
                         onClick={() => handleExtendTrial(t.id)}
                         disabled={updatingId === t.id}
-                        className="text-[10px] text-amber-800 hover:text-amber-950 font-bold underline inline-flex items-center gap-1 mt-1"
+                        className="text-[10px] text-[#3F6212] hover:text-[#1A2E05] font-bold underline inline-flex items-center gap-1 mt-1"
                       >
                         <Plus className="w-2.5 h-2.5" />
                         <span>+14 Days Extension</span>
@@ -345,26 +345,26 @@ export default function TenantsAdminPage() {
       {/* DELETE CONFIRMATION MODAL */}
       {deleteTarget && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-2xs animate-in fade-in">
-          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-zinc-200">
+          <div className="bg-white rounded-2xl shadow-xl max-w-sm w-full p-5 space-y-4 border border-[#E3E7DF]">
             <div className="flex items-center gap-3 text-red-600">
               <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="font-bold text-sm text-zinc-900">Delete Cafe Instance?</h3>
-                <p className="text-xs text-zinc-500">This action cannot be undone.</p>
+                <h3 className="font-bold text-sm text-[#1A2E05]">Delete Cafe Instance?</h3>
+                <p className="text-xs text-[#656D5E]">This action cannot be undone.</p>
               </div>
             </div>
 
-            <p className="text-xs text-zinc-600 leading-relaxed">
+            <p className="text-xs text-[#656D5E] leading-relaxed">
               Are you sure you want to permanently delete <b>{deleteTarget.name}</b> (/{deleteTarget.slug})? All tables, menu items, invoices, and staff accounts for this cafe will be permanently removed.
             </p>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+            <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3E7DF]">
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-3 py-2 rounded-xl border border-zinc-200 text-zinc-700 font-bold text-xs hover:bg-zinc-50"
+                className="px-3 py-2 rounded-xl border border-[#E3E7DF] text-zinc-700 font-bold text-xs hover:bg-[#F7F8F5]"
               >
                 Cancel
               </button>

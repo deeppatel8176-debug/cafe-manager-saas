@@ -182,10 +182,10 @@ export default function SettingsPage() {
   return (
     <div className="p-3 sm:p-6 max-w-5xl mx-auto space-y-4 sm:space-y-6">
       {/* Page Title */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#E3E7DF]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">Application Settings</h1>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">Application Settings</h1>
+          <p className="text-xs text-[#656D5E] mt-0.5">
             Manage your cafe branding, legal GST credentials, billing rules, and staff accounts
           </p>
         </div>
@@ -197,7 +197,7 @@ export default function SettingsPage() {
       </div>
 
       {/* Tabs */}
-      <div className="flex items-center gap-2 border-b border-zinc-200 pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-2 overflow-x-auto">
         {[
           { key: 'cafe', label: 'Cafe Profile & Branding', icon: Store },
           { key: 'billing', label: 'GST & Invoice Config', icon: Receipt },
@@ -211,8 +211,8 @@ export default function SettingsPage() {
               onClick={() => setActiveTab(tab.key as any)}
               className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all ${
                 activeTab === tab.key
-                  ? 'bg-amber-600 text-white shadow-sm'
-                  : 'text-zinc-600 hover:text-zinc-900 hover:bg-zinc-100'
+                  ? 'bg-[#3F6212] text-white shadow-sm'
+                  : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
               }`}
             >
               <Icon className="w-4 h-4" />
@@ -226,7 +226,7 @@ export default function SettingsPage() {
         {/* TAB 1: CAFE PROFILE */}
         {activeTab === 'cafe' && (
           <div className="space-y-6 animate-in fade-in">
-            <Card className="border-amber-200/60">
+            <Card className="border-[#E3E7DF]">
               <CardHeader>
                 <CardTitle>Cafe Identity & Legal Information</CardTitle>
                 <CardDescription>
@@ -235,9 +235,9 @@ export default function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Custom Cafe Logo Upload */}
-                <div className="p-4 rounded-2xl bg-amber-50/50 border border-amber-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
-                    <div className="h-16 w-16 rounded-full bg-white border-2 border-amber-300 overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
+                    <div className="h-16 w-16 rounded-full bg-white border-2 border-[#D9F99D] overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
                       <img
                         src={formData.logo_url || '/logo.png'}
                         alt="Cafe Logo"
@@ -245,14 +245,14 @@ export default function SettingsPage() {
                       />
                     </div>
                     <div>
-                      <p className="text-xs font-bold text-zinc-900">Your Cafe Brand Logo</p>
-                      <p className="text-[11px] text-zinc-500 mt-0.5">
+                      <p className="text-xs font-bold text-[#1A2E05]">Your Cafe Brand Logo</p>
+                      <p className="text-[11px] text-[#656D5E] mt-0.5">
                         Shown on Sidebar, QR Digital Menu, Standees &amp; Printed GST Bills.
                       </p>
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#7A242B] hover:bg-[#631c22] text-white text-xs font-bold shadow-xs transition-colors">
+                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3F6212] hover:bg-[#631c22] text-white text-xs font-bold shadow-xs transition-colors">
                       <Upload className="w-3.5 h-3.5" />
                       <span>Upload Logo</span>
                       <input
@@ -266,7 +266,7 @@ export default function SettingsPage() {
                       <button
                         type="button"
                         onClick={handleResetLogo}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-zinc-200 bg-white hover:bg-zinc-50 text-zinc-700 text-xs font-semibold cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 text-xs font-semibold cursor-pointer"
                         title="Reset to default logo"
                       >
                         <RotateCcw className="w-3.5 h-3.5" />
@@ -352,7 +352,7 @@ export default function SettingsPage() {
                   </label>
                   <textarea
                     rows={3}
-                    className="w-full text-xs rounded-lg border border-zinc-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full text-xs rounded-lg border border-[#E3E7DF] p-2.5 focus:outline-none focus:ring-2 focus:ring-[#3F6212]"
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     required
@@ -377,7 +377,7 @@ export default function SettingsPage() {
         {/* TAB 2: BILLING & GST */}
         {activeTab === 'billing' && (
           <div className="space-y-6 animate-in fade-in">
-            <Card className="border-amber-200/60">
+            <Card className="border-[#E3E7DF]">
               <CardHeader>
                 <CardTitle>GST Rates & Tax Breakdown Rules</CardTitle>
                 <CardDescription>
@@ -418,7 +418,7 @@ export default function SettingsPage() {
                     <label className="text-xs font-semibold text-zinc-700 block mb-1">
                       Total Default GST Rate
                     </label>
-                    <div className="h-10 px-3 bg-zinc-100 rounded-lg border border-zinc-200 flex items-center text-xs font-bold text-zinc-800">
+                    <div className="h-10 px-3 bg-zinc-100 rounded-lg border border-[#E3E7DF] flex items-center text-xs font-bold text-zinc-800">
                       {(Number(formData.default_cgst_rate || 0) + Number(formData.default_sgst_rate || 0)).toFixed(2)}%
                     </div>
                   </div>
@@ -453,7 +453,7 @@ export default function SettingsPage() {
                   </label>
                   <textarea
                     rows={2}
-                    className="w-full text-xs rounded-lg border border-zinc-200 p-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    className="w-full text-xs rounded-lg border border-[#E3E7DF] p-2.5 focus:outline-none focus:ring-2 focus:ring-[#3F6212]"
                     value={formData.invoice_footer_message || ''}
                     onChange={(e) => setFormData({ ...formData, invoice_footer_message: e.target.value })}
                   />
@@ -465,7 +465,7 @@ export default function SettingsPage() {
                     id="roundoff"
                     checked={Boolean(formData.enable_round_off)}
                     onChange={(e) => setFormData({ ...formData, enable_round_off: e.target.checked })}
-                    className="w-4 h-4 text-amber-600 rounded border-zinc-300"
+                    className="w-4 h-4 text-[#3F6212] rounded border-zinc-300"
                   />
                   <label htmlFor="roundoff" className="text-xs font-medium text-zinc-800 cursor-pointer">
                     Enable automatic Indian Rupee rounding off (e.g. ₹512.40 → ₹512.00)
@@ -480,19 +480,19 @@ export default function SettingsPage() {
         {activeTab === 'pos' && (
           <div className="space-y-6 animate-in fade-in">
             {/* DUAL PRINTER CONFIGURATION CARD */}
-            <Card className="border-amber-200/80 shadow-xs">
-              <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50/50 border-b border-amber-200/60 pb-4">
+            <Card className="border-[#E3E7DF] shadow-xs">
+              <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50/50 border-b border-[#E3E7DF] pb-4">
                 <div className="flex items-center justify-between">
                   <div>
-                    <CardTitle className="flex items-center gap-2 text-zinc-900">
-                      <Printer className="w-5 h-5 text-amber-700" />
+                    <CardTitle className="flex items-center gap-2 text-[#1A2E05]">
+                      <Printer className="w-5 h-5 text-[#3F6212]" />
                       Dual KOT & Billing Thermal Printers Setup
                     </CardTitle>
-                    <CardDescription className="text-zinc-600 mt-1">
+                    <CardDescription className="text-[#656D5E] mt-1">
                       Configure 2 separate thermal printers: <b>Cashier Counter Printer</b> (Invoices & Counter KOT) and <b>Kitchen KOT Printer</b> (Chef Orders & Preparation Notes).
                     </CardDescription>
                   </div>
-                  <Badge variant="outline" className="bg-amber-100 text-amber-900 border-amber-300 font-mono text-xs">
+                  <Badge variant="outline" className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] font-mono text-xs">
                     2 Station Setup
                   </Badge>
                 </div>
@@ -500,18 +500,18 @@ export default function SettingsPage() {
 
               <CardContent className="space-y-6 pt-6">
                 {/* PRINTER 1: CASHIER PRINTER */}
-                <div className="p-4 rounded-xl border-2 border-amber-200 bg-amber-50/20 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-amber-100">
+                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#E3E7DF]">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-amber-600 text-white flex items-center justify-center font-bold shadow-2xs">
+                      <div className="w-9 h-9 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
                         1
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-zinc-900 flex items-center gap-1.5">
-                          <Receipt className="w-4 h-4 text-amber-700" />
+                        <h4 className="font-bold text-sm text-[#1A2E05] flex items-center gap-1.5">
+                          <Receipt className="w-4 h-4 text-[#3F6212]" />
                           Printer 1: Cashier & Billing Counter
                         </h4>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-[#656D5E]">
                           Prints Complete KOT (Brews, Coffee, Mocktails for Bar prep + Kitchen food items) & GST Invoices
                         </p>
                       </div>
@@ -522,9 +522,9 @@ export default function SettingsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleTestPrint('cashier')}
-                      className="border-amber-300 text-amber-900 hover:bg-amber-100 text-xs font-bold gap-1.5 shadow-2xs"
+                      className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#ECFCCB] text-xs font-bold gap-1.5 shadow-2xs"
                     >
-                      <Printer className="w-3.5 h-3.5 text-amber-700" />
+                      <Printer className="w-3.5 h-3.5 text-[#3F6212]" />
                       Test Print Cashier Slip
                     </Button>
                   </div>
@@ -549,8 +549,8 @@ export default function SettingsPage() {
                       <div className="flex gap-2">
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.cashier_printer_paper_width === 80
-                            ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-2xs'
-                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                         }`}>
                           <span>80mm (Standard)</span>
                           <input
@@ -558,13 +558,13 @@ export default function SettingsPage() {
                             name="cashier_paper_width"
                             checked={formData.cashier_printer_paper_width === 80}
                             onChange={() => setFormData({ ...formData, cashier_printer_paper_width: 80, thermal_printer_paper_width: 80 })}
-                            className="text-amber-600"
+                            className="text-[#3F6212]"
                           />
                         </label>
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.cashier_printer_paper_width === 58
-                            ? 'border-amber-600 bg-amber-50 text-amber-900 shadow-2xs'
-                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                         }`}>
                           <span>58mm (Compact)</span>
                           <input
@@ -572,7 +572,7 @@ export default function SettingsPage() {
                             name="cashier_paper_width"
                             checked={formData.cashier_printer_paper_width === 58}
                             onChange={() => setFormData({ ...formData, cashier_printer_paper_width: 58, thermal_printer_paper_width: 58 })}
-                            className="text-amber-600"
+                            className="text-[#3F6212]"
                           />
                         </label>
                       </div>
@@ -585,7 +585,7 @@ export default function SettingsPage() {
                       id="print_counter_copy"
                       checked={formData.print_counter_copy}
                       onChange={(e) => setFormData({ ...formData, print_counter_copy: e.target.checked })}
-                      className="w-4 h-4 text-amber-600 rounded border-zinc-300"
+                      className="w-4 h-4 text-[#3F6212] rounded border-zinc-300"
                     />
                     <label htmlFor="print_counter_copy" className="text-xs font-medium text-zinc-800 cursor-pointer">
                       Print <b>Counter Audit Duplicate Copy</b> at Cashier whenever a KOT is generated
@@ -594,18 +594,18 @@ export default function SettingsPage() {
                 </div>
 
                 {/* PRINTER 2: KITCHEN KOT PRINTER */}
-                <div className="p-4 rounded-xl border-2 border-orange-200 bg-orange-50/20 space-y-4">
+                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-orange-100">
                     <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-orange-600 text-white flex items-center justify-center font-bold shadow-2xs">
+                      <div className="w-9 h-9 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
                         2
                       </div>
                       <div>
-                        <h4 className="font-bold text-sm text-zinc-900 flex items-center gap-1.5">
-                          <ChefHat className="w-4 h-4 text-orange-600" />
+                        <h4 className="font-bold text-sm text-[#1A2E05] flex items-center gap-1.5">
+                          <ChefHat className="w-4 h-4 text-[#3F6212]" />
                           Printer 2: Kitchen KOT Printer (રસોડું)
                         </h4>
-                        <p className="text-xs text-zinc-500">
+                        <p className="text-xs text-[#656D5E]">
                           Prints Kitchen Food items only (Sandwiches, hot food & prep notes; no drinks)
                         </p>
                       </div>
@@ -616,9 +616,9 @@ export default function SettingsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleTestPrint('kitchen')}
-                      className="border-orange-300 text-orange-950 hover:bg-orange-100 text-xs font-bold gap-1.5 shadow-2xs"
+                      className="border-[#D9F99D] text-orange-950 hover:bg-orange-100 text-xs font-bold gap-1.5 shadow-2xs"
                     >
-                      <ChefHat className="w-3.5 h-3.5 text-orange-600" />
+                      <ChefHat className="w-3.5 h-3.5 text-[#3F6212]" />
                       Test Print Kitchen KOT
                     </Button>
                   </div>
@@ -643,8 +643,8 @@ export default function SettingsPage() {
                       <div className="flex gap-2">
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.kitchen_printer_paper_width === 80
-                            ? 'border-orange-600 bg-orange-50 text-orange-950 shadow-2xs'
-                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                            ? 'border-orange-600 bg-[#F7F8F5] text-orange-950 shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                         }`}>
                           <span>80mm (Recommended for Kitchen)</span>
                           <input
@@ -652,13 +652,13 @@ export default function SettingsPage() {
                             name="kitchen_paper_width"
                             checked={formData.kitchen_printer_paper_width === 80}
                             onChange={() => setFormData({ ...formData, kitchen_printer_paper_width: 80 })}
-                            className="text-orange-600"
+                            className="text-[#3F6212]"
                           />
                         </label>
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.kitchen_printer_paper_width === 58
-                            ? 'border-orange-600 bg-orange-50 text-orange-950 shadow-2xs'
-                            : 'border-zinc-200 text-zinc-600 hover:bg-zinc-50'
+                            ? 'border-orange-600 bg-[#F7F8F5] text-orange-950 shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
                         }`}>
                           <span>58mm (Compact)</span>
                           <input
@@ -666,7 +666,7 @@ export default function SettingsPage() {
                             name="kitchen_paper_width"
                             checked={formData.kitchen_printer_paper_width === 58}
                             onChange={() => setFormData({ ...formData, kitchen_printer_paper_width: 58 })}
-                            className="text-orange-600"
+                            className="text-[#3F6212]"
                           />
                         </label>
                       </div>
@@ -680,7 +680,7 @@ export default function SettingsPage() {
                         id="print_kitchen_copy"
                         checked={formData.print_kitchen_copy}
                         onChange={(e) => setFormData({ ...formData, print_kitchen_copy: e.target.checked })}
-                        className="w-4 h-4 text-orange-600 rounded border-zinc-300"
+                        className="w-4 h-4 text-[#3F6212] rounded border-zinc-300"
                       />
                       <label htmlFor="print_kitchen_copy" className="text-xs font-medium text-zinc-800 cursor-pointer">
                         Enable <b>Kitchen KOT Dispatch</b>
@@ -693,7 +693,7 @@ export default function SettingsPage() {
                         id="auto_print_kot"
                         checked={formData.auto_print_kot}
                         onChange={(e) => setFormData({ ...formData, auto_print_kot: e.target.checked })}
-                        className="w-4 h-4 text-orange-600 rounded border-zinc-300"
+                        className="w-4 h-4 text-[#3F6212] rounded border-zinc-300"
                       />
                       <label htmlFor="auto_print_kot" className="text-xs font-medium text-zinc-800 cursor-pointer">
                         Automatically pop up print dialog when sending KOT from POS
@@ -709,7 +709,7 @@ export default function SettingsPage() {
         {/* TAB 4: STAFF & ROLES */}
         {activeTab === 'staff' && (
           <div className="space-y-6 animate-in fade-in">
-            <Card className="border-amber-200/60">
+            <Card className="border-[#E3E7DF]">
               <CardHeader>
                 <CardTitle>Staff Accounts & POS PIN Codes</CardTitle>
                 <CardDescription>
@@ -721,22 +721,22 @@ export default function SettingsPage() {
                   {allStaff.map((staff) => (
                     <div
                       key={staff.id}
-                      className="p-3 rounded-xl bg-zinc-50 border border-zinc-200 flex items-center justify-between"
+                      className="p-3 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] flex items-center justify-between"
                     >
                       <div>
                         <div className="flex items-center gap-2">
-                          <p className="font-semibold text-xs text-zinc-900">{staff.full_name}</p>
+                          <p className="font-semibold text-xs text-[#1A2E05]">{staff.full_name}</p>
                           <Badge variant="outline" className="capitalize text-[10px]">
                             {staff.role.replace('_', ' ')}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-zinc-500 mt-0.5">
+                        <p className="text-[11px] text-[#656D5E] mt-0.5">
                           {staff.email} • Phone: {staff.phone}
                         </p>
                       </div>
 
                       <div className="flex items-center gap-3">
-                        <span className="font-mono text-xs px-2 py-1 bg-amber-100 text-amber-900 rounded font-semibold">
+                        <span className="font-mono text-xs px-2 py-1 bg-[#ECFCCB] text-[#1A2E05] rounded font-semibold">
                           PIN: {staff.pin_code || 'None'}
                         </span>
                         <Badge variant={staff.is_active ? 'success' : 'destructive'} className="text-[10px]">
@@ -752,7 +752,7 @@ export default function SettingsPage() {
         )}
 
         {/* Save Bar */}
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-zinc-200">
+        <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E3E7DF]">
           <Button type="submit" variant="primary" size="md">
             <Save className="w-4 h-4 mr-1.5" />
             Save Changes

@@ -185,7 +185,7 @@ export default function SubscriptionPage() {
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <RefreshCw className="w-6 h-6 animate-spin text-amber-700" />
+        <RefreshCw className="w-6 h-6 animate-spin text-[#3F6212]" />
       </div>
     );
   }
@@ -201,14 +201,14 @@ export default function SubscriptionPage() {
     <div className="space-y-6 max-w-6xl mx-auto p-4 sm:p-6">
       {/* Clean Onboarding Top Bar (when dashboard sidebar is hidden) */}
       {isPaywall && (
-        <div className="flex items-center justify-between pb-4 border-b border-amber-200/70">
+        <div className="flex items-center justify-between pb-4 border-b border-[#E3E7DF]/70">
           <div className="flex items-center gap-3">
             <img src="/icon.png" alt="Cafe OS" className="h-10 w-10 rounded-full shadow-xs" />
             <div>
-              <span className="font-extrabold text-base text-zinc-950 block leading-tight">
+              <span className="font-extrabold text-base text-[#1A2E05] block leading-tight">
                 Cafe OS — Activate Your Plan
               </span>
-              <span className="text-xs text-zinc-500">
+              <span className="text-xs text-[#656D5E]">
                 Signed in as {currentProfile?.email || tenantInfo?.name}
               </span>
             </div>
@@ -228,23 +228,23 @@ export default function SubscriptionPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-zinc-900 flex items-center gap-2">
-            <CreditCard className="w-6 h-6 text-[#7A242B]" />
+          <h1 className="text-2xl font-bold text-[#1A2E05] flex items-center gap-2">
+            <CreditCard className="w-6 h-6 text-[#3F6212]" />
             Subscription & Billing
           </h1>
-          <p className="text-sm text-zinc-500 mt-1">
+          <p className="text-sm text-[#656D5E] mt-1">
             Upgrade or renew your cafe plan securely via Razorpay (UPI, Cards, NetBanking).
           </p>
         </div>
 
         {/* Billing Cycle Toggle */}
-        <div className="inline-flex items-center bg-white border border-amber-200 p-1 rounded-xl shadow-xs self-start">
+        <div className="inline-flex items-center bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-xs self-start">
           <button
             onClick={() => setBillingCycle('monthly')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all ${
               billingCycle === 'monthly'
-                ? 'bg-[#7A242B] text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-[#3F6212] text-white shadow-xs'
+                : 'text-[#656D5E] hover:text-[#1A2E05]'
             }`}
           >
             Monthly
@@ -253,8 +253,8 @@ export default function SubscriptionPage() {
             onClick={() => setBillingCycle('yearly')}
             className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-1.5 ${
               billingCycle === 'yearly'
-                ? 'bg-[#7A242B] text-white shadow-xs'
-                : 'text-zinc-600 hover:text-zinc-900'
+                ? 'bg-[#3F6212] text-white shadow-xs'
+                : 'text-[#656D5E] hover:text-[#1A2E05]'
             }`}
           >
             <span>Yearly</span>
@@ -267,11 +267,11 @@ export default function SubscriptionPage() {
 
       {/* Onboarding Banner for Unsubscribed / Paused Accounts */}
       {(isOnboarding || tenantInfo?.subscription_status === 'paused') && (
-        <div className="p-4 rounded-2xl bg-amber-50 border-2 border-amber-400 text-amber-950 flex items-center gap-3 shadow-sm">
-          <Crown className="w-5 h-5 text-amber-700 shrink-0" />
+        <div className="p-4 rounded-2xl bg-[#F7F8F5] border-2 border-[#BEF264] text-[#1A2E05] flex items-center gap-3 shadow-sm">
+          <Crown className="w-5 h-5 text-[#3F6212] shrink-0" />
           <div className="text-xs">
             <p className="font-extrabold text-sm">Complete Your Subscription to Unlock Dashboard</p>
-            <p className="text-amber-800 mt-0.5">
+            <p className="text-[#3F6212] mt-0.5">
               Choose a plan below and complete your payment via Razorpay to start using Cafe OS POS.
             </p>
           </div>
@@ -295,30 +295,30 @@ export default function SubscriptionPage() {
 
       {/* Current Plan Summary (only when already active, not during unpaid onboarding) */}
       {!isPaywall && (
-      <Card className="border-amber-200 bg-gradient-to-r from-amber-50/70 to-white">
+      <Card className="border-[#E3E7DF] bg-gradient-to-r from-amber-50/70 to-white">
         <CardContent className="p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
-            <div className="h-12 w-12 rounded-2xl bg-[#7A242B] text-white flex items-center justify-center shadow-sm">
+            <div className="h-12 w-12 rounded-2xl bg-[#3F6212] text-white flex items-center justify-center shadow-sm">
               <Crown className="w-6 h-6" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#656D5E]">
                   Current Plan:
                 </span>
-                <Badge className="bg-amber-100 text-amber-900 border-amber-300 uppercase font-black">
+                <Badge className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] uppercase font-black">
                   {currentPlanId}
                 </Badge>
                 <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 uppercase text-[10px]">
                   {tenantInfo?.subscription_status || 'active'}
                 </Badge>
               </div>
-              <p className="text-xs text-zinc-600 mt-1 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-amber-700" />
+              <p className="text-xs text-[#656D5E] mt-1 flex items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#3F6212]" />
                 {expiryDate ? (
                   <>
                     Valid until:{' '}
-                    <b className="text-zinc-900">
+                    <b className="text-[#1A2E05]">
                       {expiryDate.toLocaleDateString('en-IN', {
                         day: '2-digit',
                         month: 'short',
@@ -338,7 +338,7 @@ export default function SubscriptionPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 text-xs text-zinc-500">
+          <div className="flex items-center gap-2 text-xs text-[#656D5E]">
             <ShieldCheck className="w-4 h-4 text-emerald-600" />
             <span>Secured by Razorpay</span>
           </div>
@@ -363,19 +363,19 @@ export default function SubscriptionPage() {
               key={plan.id}
               className={`rounded-3xl flex flex-col justify-between relative transition-all ${
                 plan.is_popular
-                  ? 'border-2 border-amber-500 shadow-lg bg-white'
-                  : 'border-zinc-200 bg-white'
+                  ? 'border-2 border-[#3F6212] shadow-lg bg-white'
+                  : 'border-[#E3E7DF] bg-white'
               }`}
             >
               {plan.is_popular && (
-                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-600 text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full">
+                <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#3F6212] text-white text-[10px] font-black uppercase tracking-widest px-3 py-0.5 rounded-full">
                   {plan.badge || 'Most Popular'}
                 </div>
               )}
 
               <CardHeader className="pb-3">
                 <div className="flex items-center justify-between gap-2">
-                  <CardTitle className="text-lg font-extrabold text-zinc-900">
+                  <CardTitle className="text-lg font-extrabold text-[#1A2E05]">
                     {plan.name}
                   </CardTitle>
                   {isCurrent && (
@@ -386,15 +386,15 @@ export default function SubscriptionPage() {
                 </div>
                 <CardDescription className="text-xs">{plan.description}</CardDescription>
 
-                <div className="mt-3 p-3.5 rounded-2xl bg-[#FDFBF7] border border-amber-200/70">
+                <div className="mt-3 p-3.5 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF]/70">
                   <div className="flex items-baseline gap-1">
-                    <span className="text-3xl font-black text-zinc-950">
+                    <span className="text-3xl font-black text-[#1A2E05]">
                       ₹{(billingCycle === 'yearly' ? yearlyRate : monthly).toLocaleString('en-IN')}
                     </span>
-                    <span className="text-xs text-zinc-500">/ month</span>
+                    <span className="text-xs text-[#656D5E]">/ month</span>
                   </div>
                   {billingCycle === 'yearly' && (
-                    <div className="flex items-center justify-between text-[11px] text-zinc-600 mt-1">
+                    <div className="flex items-center justify-between text-[11px] text-[#656D5E] mt-1">
                       <span>Billed ₹{payableAmount.toLocaleString('en-IN')} / year</span>
                       {discountPct > 0 && (
                         <span className="bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full text-[10px]">
@@ -421,7 +421,7 @@ export default function SubscriptionPage() {
                   disabled={payingPlanId !== null}
                   className={`w-full font-bold text-xs py-5 rounded-xl ${
                     plan.is_popular || isCurrent
-                      ? 'bg-[#7A242B] hover:bg-[#631c22] text-white'
+                      ? 'bg-[#3F6212] hover:bg-[#631c22] text-white'
                       : 'bg-zinc-900 hover:bg-zinc-800 text-white'
                   }`}
                 >
@@ -446,10 +446,10 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Payment History */}
-      <Card className="border-zinc-200 bg-white">
+      <Card className="border-[#E3E7DF] bg-white">
         <CardHeader className="pb-3">
           <CardTitle className="text-base font-bold flex items-center gap-2">
-            <Receipt className="w-4 h-4 text-amber-700" />
+            <Receipt className="w-4 h-4 text-[#3F6212]" />
             Subscription Payment History
           </CardTitle>
         </CardHeader>
@@ -462,7 +462,7 @@ export default function SubscriptionPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-xs text-left">
                 <thead>
-                  <tr className="border-b border-zinc-200 text-zinc-500 uppercase text-[10px]">
+                  <tr className="border-b border-[#E3E7DF] text-[#656D5E] uppercase text-[10px]">
                     <th className="py-2 pr-3">Date</th>
                     <th className="py-2 pr-3">Plan</th>
                     <th className="py-2 pr-3">Cycle</th>
@@ -474,19 +474,19 @@ export default function SubscriptionPage() {
                 <tbody className="divide-y divide-zinc-100">
                   {payments.map((p) => (
                     <tr key={p.id}>
-                      <td className="py-2.5 pr-3 text-zinc-600">
+                      <td className="py-2.5 pr-3 text-[#656D5E]">
                         {new Date(p.paid_at || p.created_at).toLocaleDateString('en-IN', {
                           day: '2-digit',
                           month: 'short',
                           year: 'numeric',
                         })}
                       </td>
-                      <td className="py-2.5 pr-3 font-bold uppercase text-zinc-900">{p.plan_id}</td>
-                      <td className="py-2.5 pr-3 capitalize text-zinc-600">{p.billing_cycle}</td>
-                      <td className="py-2.5 pr-3 font-mono font-bold text-zinc-900">
+                      <td className="py-2.5 pr-3 font-bold uppercase text-[#1A2E05]">{p.plan_id}</td>
+                      <td className="py-2.5 pr-3 capitalize text-[#656D5E]">{p.billing_cycle}</td>
+                      <td className="py-2.5 pr-3 font-mono font-bold text-[#1A2E05]">
                         ₹{p.amount.toLocaleString('en-IN')}
                       </td>
-                      <td className="py-2.5 pr-3 font-mono text-zinc-500">
+                      <td className="py-2.5 pr-3 font-mono text-[#656D5E]">
                         {p.razorpay_payment_id || p.razorpay_order_id}
                       </td>
                       <td className="py-2.5">
@@ -496,7 +496,7 @@ export default function SubscriptionPage() {
                               ? 'bg-emerald-100 text-emerald-800 border-emerald-200'
                               : p.status === 'failed'
                               ? 'bg-red-100 text-red-700 border-red-200'
-                              : 'bg-amber-100 text-amber-800 border-amber-200'
+                              : 'bg-[#ECFCCB] text-[#3F6212] border-[#E3E7DF]'
                           }
                         >
                           {p.status}

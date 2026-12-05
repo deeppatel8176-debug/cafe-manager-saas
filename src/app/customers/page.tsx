@@ -246,22 +246,22 @@ export default function CustomersPage() {
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-5 select-none">
       {/* Top Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-amber-200/70">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#E3E7DF]/70">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#F7F8F5]0 text-white flex items-center justify-center shadow-xs">
               <Users className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+                <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">
                   Customers & Loyalty CRM
                 </h1>
-                <Badge variant="outline" className="bg-amber-50 border-amber-300 text-amber-800 font-bold px-2 py-0.5">
+                <Badge variant="outline" className="bg-[#F7F8F5] border-[#D9F99D] text-[#3F6212] font-bold px-2 py-0.5">
                   {overallStats.totalCustomers} Customers
                 </Badge>
               </div>
-              <p className="text-xs text-zinc-500 mt-0.5">
+              <p className="text-xs text-[#656D5E] mt-0.5">
                 Manage guest profiles, loyalty cashback points, repeat visit rates, and lifetime orders
               </p>
             </div>
@@ -273,7 +273,7 @@ export default function CustomersPage() {
             variant="primary"
             size="sm"
             onClick={handleOpenAdd}
-            className="bg-amber-600 hover:bg-amber-700 text-white font-medium shadow-xs"
+            className="bg-[#3F6212] hover:bg-[#365314] text-white font-medium shadow-xs"
           >
             <UserPlus className="w-4 h-4 mr-1.5" />
             Add New Customer
@@ -284,25 +284,25 @@ export default function CustomersPage() {
       {/* KPI Stats Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         {/* Total Customers */}
-        <Card className="border-amber-200/80 bg-linear-to-br from-white to-amber-50/40 shadow-xs">
+        <Card className="border-[#E3E7DF] bg-linear-to-br from-white to-amber-50/40 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-1.5 pt-4 px-4">
-            <CardTitle className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-[11px] font-semibold text-[#656D5E] uppercase tracking-wider">
               Total Registered Guests
             </CardTitle>
-            <div className="w-7 h-7 rounded-lg bg-amber-100 text-amber-800 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center">
               <Users className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-black text-zinc-900">{overallStats.totalCustomers}</div>
-            <p className="text-[11px] text-amber-700 font-medium mt-0.5">Active Guest Directory</p>
+            <div className="text-2xl font-black text-[#1A2E05]">{overallStats.totalCustomers}</div>
+            <p className="text-[11px] text-[#3F6212] font-medium mt-0.5">Active Guest Directory</p>
           </CardContent>
         </Card>
 
         {/* Repeat Customer Rate */}
-        <Card className="border-amber-200/80 bg-linear-to-br from-white to-emerald-50/40 shadow-xs">
+        <Card className="border-[#E3E7DF] bg-linear-to-br from-white to-emerald-50/40 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-1.5 pt-4 px-4">
-            <CardTitle className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-[11px] font-semibold text-[#656D5E] uppercase tracking-wider">
               Repeat Customers
             </CardTitle>
             <div className="w-7 h-7 rounded-lg bg-emerald-100 text-emerald-800 flex items-center justify-center">
@@ -314,14 +314,14 @@ export default function CustomersPage() {
               {overallStats.repeatCount}{' '}
               <span className="text-xs font-semibold text-emerald-600">({overallStats.repeatRate}%)</span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-0.5">Visited cafe &gt; 1 time</p>
+            <p className="text-[11px] text-[#656D5E] mt-0.5">Visited cafe &gt; 1 time</p>
           </CardContent>
         </Card>
 
         {/* Total Customer Revenue */}
-        <Card className="border-amber-200/80 bg-linear-to-br from-white to-blue-50/40 shadow-xs">
+        <Card className="border-[#E3E7DF] bg-linear-to-br from-white to-blue-50/40 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-1.5 pt-4 px-4">
-            <CardTitle className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-[11px] font-semibold text-[#656D5E] uppercase tracking-wider">
               Lifetime Spend (LTV)
             </CardTitle>
             <div className="w-7 h-7 rounded-lg bg-blue-100 text-blue-800 flex items-center justify-center">
@@ -332,33 +332,33 @@ export default function CustomersPage() {
             <div className="text-2xl font-black text-blue-900">
               {formatCurrency(overallStats.totalLifetimeRevenue)}
             </div>
-            <p className="text-[11px] text-zinc-500 mt-0.5">
+            <p className="text-[11px] text-[#656D5E] mt-0.5">
               Avg {formatCurrency(overallStats.avgSpend)} / guest
             </p>
           </CardContent>
         </Card>
 
         {/* Loyalty Points */}
-        <Card className="border-amber-200/80 bg-linear-to-br from-white to-orange-50/40 shadow-xs">
+        <Card className="border-[#E3E7DF] bg-linear-to-br from-white to-orange-50/40 shadow-xs">
           <CardHeader className="flex flex-row items-center justify-between pb-1.5 pt-4 px-4">
-            <CardTitle className="text-[11px] font-semibold text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-[11px] font-semibold text-[#656D5E] uppercase tracking-wider">
               Loyalty Points Pool
             </CardTitle>
-            <div className="w-7 h-7 rounded-lg bg-orange-100 text-orange-800 flex items-center justify-center">
+            <div className="w-7 h-7 rounded-lg bg-orange-100 text-[#3F6212] flex items-center justify-center">
               <Award className="w-4 h-4" />
             </div>
           </CardHeader>
           <CardContent className="px-4 pb-4">
-            <div className="text-2xl font-black text-orange-600">
-              {overallStats.totalLoyaltyPoints.toLocaleString()} <span className="text-xs font-semibold text-zinc-500">Pts</span>
+            <div className="text-2xl font-black text-[#3F6212]">
+              {overallStats.totalLoyaltyPoints.toLocaleString()} <span className="text-xs font-semibold text-[#656D5E]">Pts</span>
             </div>
-            <p className="text-[11px] text-zinc-500 mt-0.5">5% cashback rewards pool</p>
+            <p className="text-[11px] text-[#656D5E] mt-0.5">5% cashback rewards pool</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-amber-200/70 shadow-xs">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 bg-white p-3 rounded-xl border border-[#E3E7DF]/70 shadow-xs">
         {/* Search */}
         <div className="relative flex-1 max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" />
@@ -366,12 +366,12 @@ export default function CustomersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, 10-digit mobile, email, address..."
-            className="pl-9 pr-8 text-xs h-9 bg-zinc-50/80 border-amber-200/80 focus:bg-white"
+            className="pl-9 pr-8 text-xs h-9 bg-[#F7F8F5]/80 border-[#E3E7DF] focus:bg-white"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-zinc-600"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-400 hover:text-[#656D5E]"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -384,7 +384,7 @@ export default function CustomersPage() {
             variant={filterTab === 'all' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('all')}
-            className={filterTab === 'all' ? 'bg-amber-600 text-white text-xs h-8' : 'text-xs h-8 text-zinc-600'}
+            className={filterTab === 'all' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
           >
             All ({customers.length})
           </Button>
@@ -392,7 +392,7 @@ export default function CustomersPage() {
             variant={filterTab === 'repeat' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('repeat')}
-            className={filterTab === 'repeat' ? 'bg-amber-600 text-white text-xs h-8' : 'text-xs h-8 text-zinc-600'}
+            className={filterTab === 'repeat' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
           >
             Repeat ({overallStats.repeatCount})
           </Button>
@@ -400,7 +400,7 @@ export default function CustomersPage() {
             variant={filterTab === 'vip' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('vip')}
-            className={filterTab === 'vip' ? 'bg-amber-600 text-white text-xs h-8' : 'text-xs h-8 text-zinc-600'}
+            className={filterTab === 'vip' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
           >
             VIP Spenders (&gt;₹1K)
           </Button>
@@ -408,18 +408,18 @@ export default function CustomersPage() {
             variant={filterTab === 'loyalty' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('loyalty')}
-            className={filterTab === 'loyalty' ? 'bg-amber-600 text-white text-xs h-8' : 'text-xs h-8 text-zinc-600'}
+            className={filterTab === 'loyalty' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
           >
             With Points
           </Button>
 
           {/* Sort selection */}
-          <div className="flex items-center gap-1 pl-2 border-l border-zinc-200 ml-1">
+          <div className="flex items-center gap-1 pl-2 border-l border-[#E3E7DF] ml-1">
             <ArrowUpDown className="w-3.5 h-3.5 text-zinc-400 shrink-0" />
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-zinc-50 border border-zinc-300 rounded-md py-1 px-1.5 text-zinc-700 outline-none"
+              className="text-xs bg-[#F7F8F5] border border-zinc-300 rounded-md py-1 px-1.5 text-zinc-700 outline-none"
             >
               <option value="spent">Top Spend (₹)</option>
               <option value="orders">Most Orders</option>
@@ -432,22 +432,22 @@ export default function CustomersPage() {
       </div>
 
       {/* Customer Directory Table & Cards */}
-      <Card className="border-amber-200/80 shadow-xs overflow-hidden">
+      <Card className="border-[#E3E7DF] shadow-xs overflow-hidden">
         {filteredCustomers.length === 0 ? (
           <div className="p-12 text-center">
-            <div className="w-14 h-14 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center mx-auto mb-3">
+            <div className="w-14 h-14 rounded-full bg-[#ECFCCB] text-[#3F6212] flex items-center justify-center mx-auto mb-3">
               <Users className="w-7 h-7" />
             </div>
             <h3 className="text-base font-bold text-zinc-800">
               {searchQuery ? 'No customers matching your search' : 'No customers registered yet'}
             </h3>
-            <p className="text-xs text-zinc-500 max-w-md mx-auto mt-1">
+            <p className="text-xs text-[#656D5E] max-w-md mx-auto mt-1">
               {searchQuery
                 ? `We couldn't find any customer matching "${searchQuery}". Try searching another name or phone number.`
                 : 'Customer profiles will automatically be saved during billing, or you can register them manually now.'}
             </p>
             <div className="mt-4">
-              <Button variant="primary" size="sm" onClick={handleOpenAdd} className="bg-amber-600 hover:bg-amber-700">
+              <Button variant="primary" size="sm" onClick={handleOpenAdd} className="bg-[#3F6212] hover:bg-[#365314]">
                 <UserPlus className="w-4 h-4 mr-1.5" />
                 Add First Customer
               </Button>
@@ -457,7 +457,7 @@ export default function CustomersPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-amber-50/70 border-b border-amber-200/80 text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                <tr className="bg-[#F7F8F5] border-b border-[#E3E7DF] text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
                   <th className="py-3 px-4">Customer Details</th>
                   <th className="py-3 px-3">Contact</th>
                   <th className="py-3 px-3 text-center">Orders</th>
@@ -491,7 +491,7 @@ export default function CustomersPage() {
                   return (
                     <tr
                       key={cust.id}
-                      className="hover:bg-amber-50/30 transition-colors group"
+                      className="hover:bg-[#F7F8F5]/30 transition-colors group"
                     >
                       {/* Name & Badge */}
                       <td className="py-3 px-4">
@@ -501,11 +501,11 @@ export default function CustomersPage() {
                           </div>
                           <div>
                             <div className="flex items-center gap-1.5">
-                              <span className="font-bold text-zinc-900 group-hover:text-amber-800 transition-colors">
+                              <span className="font-bold text-[#1A2E05] group-hover:text-[#3F6212] transition-colors">
                                 {cust.name}
                               </span>
                               {isVip && (
-                                <Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[10px] py-0 px-1.5 font-bold">
+                                <Badge className="bg-[#ECFCCB] text-[#3F6212] border-[#D9F99D] text-[10px] py-0 px-1.5 font-bold">
                                   VIP
                                 </Badge>
                               )}
@@ -525,13 +525,13 @@ export default function CustomersPage() {
                         <div className="space-y-0.5">
                           <a
                             href={`tel:${cleanPhone}`}
-                            className="font-mono font-medium text-zinc-800 hover:text-amber-700 flex items-center gap-1.5"
+                            className="font-mono font-medium text-zinc-800 hover:text-[#3F6212] flex items-center gap-1.5"
                           >
                             <Phone className="w-3.5 h-3.5 text-zinc-400" />
                             {cust.phone}
                           </a>
                           {cust.email && (
-                            <div className="text-[11px] text-zinc-500 flex items-center gap-1 truncate max-w-[180px]">
+                            <div className="text-[11px] text-[#656D5E] flex items-center gap-1 truncate max-w-[180px]">
                               <Mail className="w-3 h-3 text-zinc-400 shrink-0" />
                               {cust.email}
                             </div>
@@ -546,7 +546,7 @@ export default function CustomersPage() {
                           className={
                             totalOrders > 1
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-bold'
-                              : 'bg-zinc-50 text-zinc-600 border-zinc-200'
+                              : 'bg-[#F7F8F5] text-[#656D5E] border-[#E3E7DF]'
                           }
                         >
                           {totalOrders} {totalOrders === 1 ? 'order' : 'orders'}
@@ -555,20 +555,20 @@ export default function CustomersPage() {
 
                       {/* Total Spent */}
                       <td className="py-3 px-3 text-right">
-                        <span className="font-bold text-zinc-900">{formatCurrency(totalSpent)}</span>
+                        <span className="font-bold text-[#1A2E05]">{formatCurrency(totalSpent)}</span>
                       </td>
 
                       {/* Loyalty Points */}
                       <td className="py-3 px-3 text-center">
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100/70 border border-amber-300 text-amber-900 font-bold text-xs">
-                          <Award className="w-3.5 h-3.5 text-amber-600" />
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFCCB]/70 border border-[#D9F99D] text-[#1A2E05] font-bold text-xs">
+                          <Award className="w-3.5 h-3.5 text-[#3F6212]" />
                           {cust.loyalty_points || 0}
                         </span>
                       </td>
 
                       {/* Last Visit */}
                       <td className="py-3 px-3">
-                        <div className="text-[11px] text-zinc-600 flex items-center gap-1">
+                        <div className="text-[11px] text-[#656D5E] flex items-center gap-1">
                           <Clock className="w-3 h-3 text-zinc-400 shrink-0" />
                           {lastOrder ? formatDateTime(lastOrder) : 'No visit yet'}
                         </div>
@@ -600,7 +600,7 @@ export default function CustomersPage() {
                           {/* Edit */}
                           <button
                             onClick={() => handleOpenEdit(cust)}
-                            className="p-1.5 rounded-lg text-amber-600 hover:bg-amber-50 hover:text-amber-700 transition-colors"
+                            className="p-1.5 rounded-lg text-[#3F6212] hover:bg-[#F7F8F5] hover:text-[#3F6212] transition-colors"
                             title="Edit Details"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -628,24 +628,24 @@ export default function CustomersPage() {
       {/* Add / Edit Customer Modal */}
       {isAddEditOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-amber-200 overflow-hidden">
-            <div className="flex items-center justify-between p-4 bg-amber-50/70 border-b border-amber-200/80">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-[#E3E7DF] overflow-hidden">
+            <div className="flex items-center justify-between p-4 bg-[#F7F8F5] border-b border-[#E3E7DF]">
               <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-lg bg-amber-600 text-white flex items-center justify-center">
+                <div className="w-8 h-8 rounded-lg bg-[#3F6212] text-white flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-zinc-900">
+                  <h3 className="font-bold text-sm text-[#1A2E05]">
                     {editingCustomer ? 'Edit Customer Profile' : 'Register New Customer'}
                   </h3>
-                  <p className="text-[11px] text-zinc-500">
+                  <p className="text-[11px] text-[#656D5E]">
                     {editingCustomer ? 'Update guest contact & loyalty points' : 'Add guest to cafe CRM database'}
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setIsAddEditOpen(false)}
-                className="w-8 h-8 rounded-full hover:bg-amber-100 flex items-center justify-center text-zinc-500"
+                className="w-8 h-8 rounded-full hover:bg-[#ECFCCB] flex items-center justify-center text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -737,7 +737,7 @@ export default function CustomersPage() {
                 />
               </div>
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-zinc-100">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#E3E7DF]">
                 <Button
                   type="button"
                   variant="outline"
@@ -751,7 +751,7 @@ export default function CustomersPage() {
                   type="submit"
                   variant="primary"
                   size="sm"
-                  className="bg-amber-600 hover:bg-amber-700 text-white text-xs h-8 font-medium"
+                  className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs h-8 font-medium"
                 >
                   <Check className="w-3.5 h-3.5 mr-1" />
                   {editingCustomer ? 'Update Customer' : 'Save Customer'}
@@ -765,19 +765,19 @@ export default function CustomersPage() {
       {/* Customer Order History Modal */}
       {viewHistoryCustomer && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in duration-200">
-          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-amber-200 max-h-[85vh] flex flex-col overflow-hidden">
+          <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-[#E3E7DF] max-h-[85vh] flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 bg-amber-50/80 border-b border-amber-200/80 shrink-0">
+            <div className="flex items-center justify-between p-4 bg-[#F7F8F5]/80 border-b border-[#E3E7DF] shrink-0">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-full bg-amber-600 text-white font-bold flex items-center justify-center text-sm shadow-xs">
+                <div className="w-10 h-10 rounded-full bg-[#3F6212] text-white font-bold flex items-center justify-center text-sm shadow-xs">
                   {viewHistoryCustomer.name.slice(0, 2).toUpperCase()}
                 </div>
                 <div>
-                  <h3 className="font-bold text-sm text-zinc-900">{viewHistoryCustomer.name}</h3>
-                  <div className="flex items-center gap-2 text-[11px] text-zinc-500">
+                  <h3 className="font-bold text-sm text-[#1A2E05]">{viewHistoryCustomer.name}</h3>
+                  <div className="flex items-center gap-2 text-[11px] text-[#656D5E]">
                     <span className="font-mono">{viewHistoryCustomer.phone}</span>
                     <span>•</span>
-                    <span className="text-amber-800 font-semibold">
+                    <span className="text-[#3F6212] font-semibold">
                       {viewHistoryCustomer.loyalty_points || 0} Loyalty Pts
                     </span>
                   </div>
@@ -785,7 +785,7 @@ export default function CustomersPage() {
               </div>
               <button
                 onClick={() => setViewHistoryCustomer(null)}
-                className="w-8 h-8 rounded-full hover:bg-amber-100 flex items-center justify-center text-zinc-500"
+                className="w-8 h-8 rounded-full hover:bg-[#ECFCCB] flex items-center justify-center text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -793,11 +793,11 @@ export default function CustomersPage() {
 
             {/* Orders List */}
             <div className="p-4 overflow-y-auto space-y-3 flex-1">
-              <div className="flex items-center justify-between pb-1 border-b border-zinc-200 text-xs font-semibold text-zinc-600">
+              <div className="flex items-center justify-between pb-1 border-b border-[#E3E7DF] text-xs font-semibold text-[#656D5E]">
                 <span>Order History ({activeCustomerOrders.length} bills)</span>
                 <span>
                   Total Spend:{' '}
-                  <strong className="text-amber-800">
+                  <strong className="text-[#3F6212]">
                     {formatCurrency(
                       activeCustomerOrders.reduce((sum, o) => sum + (o.order_status !== 'cancelled' ? o.total_amount : 0), 0)
                     )}
@@ -813,43 +813,43 @@ export default function CustomersPage() {
                 activeCustomerOrders.map((ord) => (
                   <div
                     key={ord.id}
-                    className="p-3 rounded-xl border border-zinc-200 hover:border-amber-300 bg-zinc-50/50 hover:bg-amber-50/20 transition-all text-xs space-y-2"
+                    className="p-3 rounded-xl border border-[#E3E7DF] hover:border-[#D9F99D] bg-[#F7F8F5]/50 hover:bg-[#F7F8F5]/20 transition-all text-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
-                        <span className="font-mono font-bold text-zinc-900">{ord.order_number}</span>
+                        <span className="font-mono font-bold text-[#1A2E05]">{ord.order_number}</span>
                         <Badge
                           variant="outline"
                           className={
                             ord.payment_status === 'paid'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                              : 'bg-amber-50 text-amber-800 border-amber-300'
+                              : 'bg-[#F7F8F5] text-[#3F6212] border-[#D9F99D]'
                           }
                         >
                           {ord.payment_status.toUpperCase()}
                         </Badge>
-                        <Badge variant="outline" className="bg-zinc-100 text-zinc-600 uppercase">
+                        <Badge variant="outline" className="bg-zinc-100 text-[#656D5E] uppercase">
                           {ord.order_type}
                         </Badge>
                       </div>
-                      <span className="font-black text-sm text-zinc-900">
+                      <span className="font-black text-sm text-[#1A2E05]">
                         {formatCurrency(ord.total_amount)}
                       </span>
                     </div>
 
                     {/* Items */}
-                    <div className="text-[11px] text-zinc-600 space-y-0.5 border-t border-zinc-200/60 pt-1.5">
+                    <div className="text-[11px] text-[#656D5E] space-y-0.5 border-t border-[#E3E7DF]/60 pt-1.5">
                       {ord.items.map((it, idx) => (
                         <div key={idx} className="flex items-center justify-between">
                           <span>
                             {it.quantity}x {it.item_name}
                           </span>
-                          <span className="font-mono text-zinc-500">{formatCurrency(it.subtotal)}</span>
+                          <span className="font-mono text-[#656D5E]">{formatCurrency(it.subtotal)}</span>
                         </div>
                       ))}
                     </div>
 
-                    <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-400 border-t border-zinc-200/50">
+                    <div className="flex items-center justify-between pt-1 text-[10px] text-zinc-400 border-t border-[#E3E7DF]/50">
                       <span>{formatDateTime(ord.created_at)}</span>
                       <span>Payment: {ord.payment_status.toUpperCase()}</span>
                     </div>
@@ -859,7 +859,7 @@ export default function CustomersPage() {
             </div>
 
             {/* Footer */}
-            <div className="p-3 bg-zinc-50 border-t border-zinc-200 flex justify-end">
+            <div className="p-3 bg-[#F7F8F5] border-t border-[#E3E7DF] flex justify-end">
               <Button
                 variant="outline"
                 size="sm"

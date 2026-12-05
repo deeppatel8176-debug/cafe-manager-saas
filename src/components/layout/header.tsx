@@ -351,29 +351,29 @@ export function Header() {
         ))}
       </div>
     )}
-    <header className="h-16 border-b border-amber-100/80 bg-white/80 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
+    <header className="h-16 border-b border-[#E3E7DF] bg-white/90 backdrop-blur-md px-3 sm:px-6 flex items-center justify-between sticky top-0 z-30 select-none">
       {/* Left: Mobile Menu Toggle & Quick Actions */}
       <div className="flex items-center gap-2 sm:gap-3">
         <button
           onClick={toggleMobileSidebar}
-          className="md:hidden p-2 -ml-1 rounded-xl text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900 transition-colors"
+          className="md:hidden p-2 -ml-1 rounded-xl text-[#4D5547] hover:bg-[#F7F8F5] hover:text-[#1A2E05] transition-colors"
           title="Open Navigation Menu"
         >
-          <Menu className="w-5 h-5 text-zinc-700" />
+          <Menu className="w-5 h-5" />
         </button>
 
         {/* Cafe Logo & Brand in Header for Mobile */}
         <div className="md:hidden flex items-center gap-2 mr-1">
-          <div className="h-8 w-8 rounded-full bg-[#f6ecd9] border border-amber-200 overflow-hidden shrink-0">
+          <div className="h-8 w-8 rounded-full bg-[#F7F8F5] border border-[#E3E7DF] overflow-hidden shrink-0">
             <img src={settings.logo_url || '/logo.png'} alt={settings.cafe_name || 'Cafe Logo'} className="h-full w-full object-cover" />
           </div>
-          <span className="font-bold text-xs text-zinc-900 sm:hidden truncate max-w-[80px]">
+          <span className="font-semibold text-xs text-[#1A2E05] sm:hidden truncate max-w-[80px]">
             {settings.cafe_name || 'Pie Cafe'}
           </span>
         </div>
 
         <Link href="/pos">
-          <Button variant="primary" size="sm" className="shadow-amber-500/20 shadow-md px-2.5 sm:px-3 text-xs">
+          <Button variant="primary" size="sm" className="px-2.5 sm:px-3 text-xs">
             <ShoppingBag className="w-4 h-4 sm:mr-1.5" />
             <span className="hidden sm:inline">Quick POS (F2)</span>
             <span className="sm:hidden font-bold">POS</span>
@@ -387,20 +387,20 @@ export function Header() {
               variant="outline"
               size="sm"
               onClick={() => setShowHeldOrders(!showHeldOrders)}
-              className="border-amber-300 bg-amber-50/70 text-amber-900 hover:bg-amber-100 text-xs px-2 sm:px-3"
+              className="border-[#E3E7DF] bg-[#F7F8F5] text-[#1A2E05] hover:bg-[#ECFCCB]/60 text-xs px-2 sm:px-3"
             >
-              <Layers className="w-3.5 h-3.5 sm:mr-1 text-amber-700" />
+              <Layers className="w-3.5 h-3.5 sm:mr-1 text-[#3F6212]" />
               <span className="hidden sm:inline">Held Orders</span>
-              <span className="sm:ml-1.5 bg-amber-600 text-white font-bold px-1.5 py-0.2 text-[10px] rounded-full">
+              <span className="sm:ml-1.5 bg-[#3F6212] text-white font-bold px-1.5 py-0.2 text-[10px] rounded-full">
                 {heldOrders.length}
               </span>
             </Button>
 
             {showHeldOrders && (
-              <div className="absolute left-0 mt-2 w-72 bg-white rounded-xl shadow-xl border border-amber-200 p-3 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="flex items-center justify-between pb-2 mb-2 border-b border-zinc-100">
-                  <span className="font-semibold text-xs text-zinc-900">Held Orders Queue</span>
-                  <button onClick={() => setShowHeldOrders(false)} className="text-zinc-400 hover:text-zinc-600">
+              <div className="absolute left-0 mt-2 w-72 bg-white rounded-xl shadow-lg border border-[#E3E7DF] p-3 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="flex items-center justify-between pb-2 mb-2 border-b border-[#E3E7DF]">
+                  <span className="font-semibold text-xs text-[#1A2E05]">Held Orders Queue</span>
+                  <button onClick={() => setShowHeldOrders(false)} className="text-[#656D5E] hover:text-[#1A2E05]">
                     <X className="w-3.5 h-3.5" />
                   </button>
                 </div>
@@ -408,7 +408,7 @@ export function Header() {
                   {heldOrders.map((ho) => (
                     <div
                       key={ho.id}
-                      className="p-2 rounded-lg bg-amber-50/50 border border-amber-100 text-xs flex items-center justify-between"
+                      className="p-2 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] text-xs flex items-center justify-between"
                     >
                       <div>
                         <p className="font-semibold text-zinc-800">
@@ -447,19 +447,19 @@ export function Header() {
           <div className="relative">
             <button
               onClick={() => setShowOutletMenu(!showOutletMenu)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-200 hover:bg-amber-100 text-amber-950 text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] hover:bg-[#ECFCCB]/60 text-[#1A2E05] text-xs font-semibold transition-colors"
               title="Switch Outlet"
             >
-              <Building2 className="w-3.5 h-3.5 text-amber-700" />
+              <Building2 className="w-3.5 h-3.5 text-[#3F6212]" />
               <span className="max-w-[110px] truncate hidden sm:inline">
                 {tenant.name || settings.cafe_name || 'Outlet'}
               </span>
-              <ChevronDown className="w-3 h-3 text-amber-700" />
+              <ChevronDown className="w-3 h-3 text-[#656D5E]" />
             </button>
 
             {showOutletMenu && (
-              <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-xl border border-amber-200 p-2 z-50 animate-in fade-in slide-in-from-top-2">
-                <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+              <div className="absolute right-0 mt-2 w-60 bg-white rounded-xl shadow-lg border border-[#E3E7DF] p-2 z-50 animate-in fade-in slide-in-from-top-2">
+                <div className="px-2 py-1 text-[10px] font-bold uppercase tracking-wider text-[#656D5E]">
                   Switch Outlet ({outlets.length})
                 </div>
                 <div className="space-y-1 max-h-60 overflow-y-auto mt-1">
@@ -472,12 +472,12 @@ export function Header() {
                         onClick={() => handleQuickSwitchOutlet(o.id)}
                         className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
                           active
-                            ? 'bg-amber-100 text-amber-950 font-bold'
-                            : 'hover:bg-zinc-100 text-zinc-700'
+                            ? 'bg-[#ECFCCB] text-[#3F6212] font-bold'
+                            : 'hover:bg-[#F7F8F5] text-[#1A2E05]'
                         } ${!o.is_active ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <span className="truncate">{o.name}</span>
-                        {active && <span className="text-[10px] text-amber-800">Active</span>}
+                        {active && <span className="text-[10px] text-[#3F6212]">Active</span>}
                       </button>
                     );
                   })}
@@ -485,7 +485,7 @@ export function Header() {
                 <Link
                   href="/outlets"
                   onClick={() => setShowOutletMenu(false)}
-                  className="block mt-2 pt-2 border-t border-zinc-100 text-center text-[11px] font-semibold text-amber-800 hover:underline"
+                  className="block mt-2 pt-2 border-t border-[#E3E7DF] text-center text-[11px] font-semibold text-[#3F6212] hover:underline"
                 >
                   Manage Outlets & Logins →
                 </Link>
@@ -494,14 +494,14 @@ export function Header() {
           </div>
         )}
         {/* Live Clock */}
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-amber-50/60 border border-amber-200/50 rounded-lg text-xs font-mono text-amber-950">
-          <Clock className="w-3.5 h-3.5 text-amber-600" />
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-xs font-mono text-[#1A2E05]">
+          <Clock className="w-3.5 h-3.5 text-[#3F6212]" />
           <span>{time || '--:--:--'}</span>
         </div>
 
         {/* GST Status Chip */}
-        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-zinc-100 text-zinc-700 rounded-md text-xs font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-[#F7F8F5] border border-[#E3E7DF] text-[#4D5547] rounded-md text-xs font-medium">
+          <span className="w-1.5 h-1.5 rounded-full bg-[#65A30D]" />
           <span>GSTIN: {settings.gstin || 'Configured'}</span>
         </div>
 
@@ -606,9 +606,9 @@ export function Header() {
       </div>
     </header>
     {unreadAnnouncements.length > 0 && (
-      <div className="bg-gradient-to-r from-[#7A242B] to-[#9E2E37] text-white px-4 py-2 text-xs flex items-center justify-between gap-3 shadow-xs">
+      <div className="bg-[#1A2E05] text-white px-4 py-2 text-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
-          <Megaphone className="w-3.5 h-3.5 shrink-0 text-amber-200" />
+          <Megaphone className="w-3.5 h-3.5 shrink-0 text-[#ECFCCB]" />
           <p className="truncate">
             <span className="font-extrabold mr-1.5">{unreadAnnouncements[0].title}:</span>
             <span className="text-white/90">{unreadAnnouncements[0].message}</span>

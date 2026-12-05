@@ -59,25 +59,25 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#FDFBF7] flex items-center justify-center p-4">
-      <div className="bg-white rounded-3xl shadow-xl border border-amber-200/70 p-8 max-w-sm w-full text-center space-y-4">
+    <div className="min-h-screen bg-[#F7F8F5] flex items-center justify-center p-4">
+      <div className="bg-white rounded-3xl shadow-xl border border-[#E3E7DF]/70 p-8 max-w-sm w-full text-center space-y-4">
         {error ? (
           <>
             <div className="w-12 h-12 rounded-full bg-red-100 text-red-600 flex items-center justify-center mx-auto">
               <AlertCircle className="w-6 h-6" />
             </div>
-            <h2 className="text-base font-bold text-zinc-900">Google Sign-In</h2>
+            <h2 className="text-base font-bold text-[#1A2E05]">Google Sign-In</h2>
             <p className="text-xs text-red-600">{error}</p>
             <div className="flex gap-2 pt-2">
               <Link
                 href="/login"
-                className="flex-1 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-zinc-50"
+                className="flex-1 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-[#F7F8F5]"
               >
                 Back to Login
               </Link>
               <Link
                 href="/#pricing"
-                className="flex-1 py-2.5 rounded-xl bg-[#7A242B] text-white text-xs font-bold hover:bg-[#631c22]"
+                className="flex-1 py-2.5 rounded-xl bg-[#3F6212] text-white text-xs font-bold hover:bg-[#631c22]"
               >
                 View Plans
               </Link>
@@ -85,9 +85,9 @@ export default function AuthCallbackPage() {
           </>
         ) : (
           <>
-            <Loader2 className="w-8 h-8 animate-spin text-[#7A242B] mx-auto" />
-            <h2 className="text-base font-bold text-zinc-900">Signing you in with Google...</h2>
-            <p className="text-xs text-zinc-500">Connecting to your Cafe OS workspace</p>
+            <Loader2 className="w-8 h-8 animate-spin text-[#3F6212] mx-auto" />
+            <h2 className="text-base font-bold text-[#1A2E05]">Signing you in with Google...</h2>
+            <p className="text-xs text-[#656D5E]">Connecting to your Cafe OS workspace</p>
           </>
         )}
       </div>

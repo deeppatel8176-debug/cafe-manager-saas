@@ -27,7 +27,7 @@ export default function ForgotPasswordPage() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-amber-100/60 overflow-hidden">
+      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-[#E3E7DF] overflow-hidden">
         <div className="bg-gradient-to-br from-amber-600 to-orange-600 px-8 py-7 text-white text-center">
           <div className="flex items-center justify-center mb-2">
             <div className="h-12 w-12 rounded-2xl bg-white/20 flex items-center justify-center border border-white/30">
@@ -35,7 +35,7 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
           <h1 className="text-2xl font-bold">Reset Password</h1>
-          <p className="text-amber-100 text-sm mt-1">We'll email you a reset link</p>
+          <p className="text-[#ECFCCB] text-sm mt-1">We'll email you a reset link</p>
         </div>
 
         <div className="px-8 py-7">
@@ -47,8 +47,8 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
               <p className="text-zinc-700 font-medium">{success}</p>
-              <p className="text-zinc-500 text-sm">Check your inbox and follow the link to reset your password.</p>
-              <Link href="/login" className="inline-flex items-center gap-2 text-amber-700 font-semibold hover:text-amber-900 text-sm">
+              <p className="text-[#656D5E] text-sm">Check your inbox and follow the link to reset your password.</p>
+              <Link href="/login" className="inline-flex items-center gap-2 text-[#3F6212] font-semibold hover:text-[#1A2E05] text-sm">
                 <ArrowLeft className="w-4 h-4" /> Back to Login
               </Link>
             </div>
@@ -69,7 +69,7 @@ export default function ForgotPasswordPage() {
                     type="email"
                     required
                     placeholder="owner@mycafe.in"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-zinc-200 bg-zinc-50 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-transparent"
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                   />
                 </div>
               </div>
@@ -83,7 +83,7 @@ export default function ForgotPasswordPage() {
               </button>
 
               <div className="text-center">
-                <Link href="/login" className="inline-flex items-center gap-1.5 text-sm text-zinc-500 hover:text-amber-700">
+                <Link href="/login" className="inline-flex items-center gap-1.5 text-sm text-[#656D5E] hover:text-[#3F6212]">
                   <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
                 </Link>
               </div>

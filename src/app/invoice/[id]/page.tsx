@@ -69,8 +69,8 @@ export default function InvoicePublicPage() {
   if (loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-zinc-100 p-4">
-        <div className="flex items-center gap-2 text-zinc-500 font-medium">
-          <Coffee className="w-5 h-5 animate-spin text-amber-600" />
+        <div className="flex items-center gap-2 text-[#656D5E] font-medium">
+          <Coffee className="w-5 h-5 animate-spin text-[#3F6212]" />
           <span>Loading Tax Invoice...</span>
         </div>
       </div>
@@ -82,7 +82,7 @@ export default function InvoicePublicPage() {
       <div className="min-h-screen flex items-center justify-center bg-zinc-100 p-4">
         <div className="bg-white p-8 rounded-2xl shadow-sm text-center max-w-sm">
           <h2 className="text-base font-bold text-zinc-800">Invoice Not Found</h2>
-          <p className="text-xs text-zinc-500 mt-1">
+          <p className="text-xs text-[#656D5E] mt-1">
             Could not find an invoice matching &quot;{idOrNumber}&quot;.
           </p>
         </div>
@@ -94,7 +94,7 @@ export default function InvoicePublicPage() {
     <div className="min-h-screen bg-zinc-100 py-10 px-4 flex flex-col items-center">
       {/* Top Action Bar */}
       <div className="w-[85mm] max-w-full flex items-center justify-between gap-2 mb-4">
-        <span className="text-xs font-bold text-zinc-600 flex items-center gap-1.5">
+        <span className="text-xs font-bold text-[#656D5E] flex items-center gap-1.5">
           <CheckCircle className="w-4 h-4 text-emerald-600" />
           Verified GST Invoice
         </span>
@@ -135,7 +135,7 @@ export default function InvoicePublicPage() {
               <img
                 src={settings.logo_url}
                 alt={settings.cafe_name}
-                className="h-14 w-14 rounded-full object-cover border border-zinc-200"
+                className="h-14 w-14 rounded-full object-cover border border-[#E3E7DF]"
                 crossOrigin="anonymous"
               />
             </div>
@@ -144,7 +144,7 @@ export default function InvoicePublicPage() {
             {settings.cafe_name}
           </h3>
           {settings.legal_entity_name && (
-            <p className="text-[10px] text-zinc-600">{settings.legal_entity_name}</p>
+            <p className="text-[10px] text-[#656D5E]">{settings.legal_entity_name}</p>
           )}
           <p className="text-[10px]">{settings.address}</p>
           <p className="text-[10px]">Ph: {settings.phone}</p>
@@ -199,7 +199,7 @@ export default function InvoicePublicPage() {
                   </span>
                 </div>
                 {item.special_instructions && (
-                  <p className="text-[9px] text-zinc-600 pl-1">
+                  <p className="text-[9px] text-[#656D5E] pl-1">
                     * {item.special_instructions}
                   </p>
                 )}
@@ -215,7 +215,7 @@ export default function InvoicePublicPage() {
             <span>₹{Number(order.subtotal || 0).toFixed(2)}</span>
           </div>
           {Number(order.discount_amount || 0) > 0 && (
-            <div className="flex justify-between text-zinc-600">
+            <div className="flex justify-between text-[#656D5E]">
               <span>Discount:</span>
               <span>-₹{Number(order.discount_amount || 0).toFixed(2)}</span>
             </div>
@@ -243,7 +243,7 @@ export default function InvoicePublicPage() {
         {/* Footer */}
         <div className="text-center pt-3 space-y-1 text-[9px]">
           <p className="font-semibold">{settings.invoice_footer_message}</p>
-          <p className="text-[8px] text-zinc-500">Official Computer Generated Tax Invoice</p>
+          <p className="text-[8px] text-[#656D5E]">Official Computer Generated Tax Invoice</p>
         </div>
       </div>
     </div>

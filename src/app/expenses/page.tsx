@@ -57,12 +57,12 @@ export default function ExpensesPage() {
   return (
     <div className="p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none">
       {/* Top Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-zinc-200">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 pb-2 border-b border-[#E3E7DF]">
         <div>
-          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-zinc-900">
+          <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">
             Daily Operational Expenses & Daybook
           </h1>
-          <p className="text-xs text-zinc-500">
+          <p className="text-xs text-[#656D5E]">
             Record petty cash outflows, utility payments, dairy restocks, and maintenance bills
           </p>
         </div>
@@ -77,9 +77,9 @@ export default function ExpensesPage() {
 
       {/* KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <Card className="border-amber-200/60 bg-white">
+        <Card className="border-[#E3E7DF] bg-white">
           <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-medium text-zinc-500 uppercase tracking-wider">
+            <CardTitle className="text-xs font-medium text-[#656D5E] uppercase tracking-wider">
               Total Recorded Outflows
             </CardTitle>
             <div className="h-8 w-8 rounded-lg bg-rose-100 text-rose-700 flex items-center justify-center">
@@ -90,17 +90,17 @@ export default function ExpensesPage() {
             <div className="text-2xl font-bold text-rose-700">
               {formatCurrency(totalExpenseSum)}
             </div>
-            <p className="text-[11px] text-zinc-500 mt-1">{expenses.length} entries recorded</p>
+            <p className="text-[11px] text-[#656D5E] mt-1">{expenses.length} entries recorded</p>
           </CardContent>
         </Card>
       </div>
 
       {/* Expenses Table */}
-      <Card className="border-amber-200/60 overflow-hidden">
+      <Card className="border-[#E3E7DF] overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-zinc-200 bg-zinc-50/70 text-zinc-500 font-semibold uppercase tracking-wider">
+              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Expense Title</th>
                 <th className="py-3 px-4">Category</th>
@@ -119,11 +119,11 @@ export default function ExpensesPage() {
                 </tr>
               ) : (
                 expenses.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-zinc-50/70 transition-colors">
-                    <td className="py-3 px-4 font-mono text-zinc-600">{exp.expense_date}</td>
+                  <tr key={exp.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                    <td className="py-3 px-4 font-mono text-[#656D5E]">{exp.expense_date}</td>
 
                     <td className="py-3 px-4">
-                      <span className="font-bold text-zinc-900 block">{exp.title}</span>
+                      <span className="font-bold text-[#1A2E05] block">{exp.title}</span>
                       {exp.notes && <span className="text-[10px] text-zinc-400">{exp.notes}</span>}
                     </td>
 
@@ -135,11 +135,11 @@ export default function ExpensesPage() {
 
                     <td className="py-3 px-4 text-zinc-700">{exp.paid_to || '-'}</td>
 
-                    <td className="py-3 px-4 uppercase font-semibold text-zinc-600">
+                    <td className="py-3 px-4 uppercase font-semibold text-[#656D5E]">
                       {exp.payment_method || 'cash'}
                     </td>
 
-                    <td className="py-3 px-4 font-mono font-bold text-sm text-zinc-900">
+                    <td className="py-3 px-4 font-mono font-bold text-sm text-[#1A2E05]">
                       {formatCurrency(exp.amount)}
                     </td>
 
@@ -168,12 +168,12 @@ export default function ExpensesPage() {
             onSubmit={handleCreateExpense}
             className="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 space-y-4 animate-in fade-in zoom-in-95"
           >
-            <div className="flex items-center justify-between pb-2 border-b border-zinc-100">
-              <h3 className="font-bold text-sm text-zinc-900">Record New Expense</h3>
+            <div className="flex items-center justify-between pb-2 border-b border-[#E3E7DF]">
+              <h3 className="font-bold text-sm text-[#1A2E05]">Record New Expense</h3>
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}
-                className="text-zinc-400 hover:text-zinc-600"
+                className="text-zinc-400 hover:text-[#656D5E]"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -205,7 +205,7 @@ export default function ExpensesPage() {
                   <select
                     value={category}
                     onChange={(e) => setCategory(e.target.value as any)}
-                    className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
+                    className="w-full h-10 px-3 bg-white border border-[#E3E7DF] rounded-lg text-xs"
                   >
                     <option value="ingredients">Ingredients & Dairy</option>
                     <option value="electricity">Electricity / Water</option>
@@ -232,7 +232,7 @@ export default function ExpensesPage() {
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as any)}
-                    className="w-full h-10 px-3 bg-white border border-zinc-200 rounded-lg text-xs"
+                    className="w-full h-10 px-3 bg-white border border-[#E3E7DF] rounded-lg text-xs"
                   >
                     <option value="cash">Cash</option>
                     <option value="upi">UPI / QR</option>

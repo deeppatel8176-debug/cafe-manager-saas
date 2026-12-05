@@ -57,19 +57,19 @@ function UpgradeLocked() {
   return (
     <div className="flex flex-col items-center justify-center min-h-[70vh] px-4">
       <div className="max-w-md text-center">
-        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-amber-300 flex items-center justify-center">
-          <Lock className="w-9 h-9 text-amber-600" />
+        <div className="w-20 h-20 mx-auto mb-6 rounded-full bg-gradient-to-br from-amber-100 to-amber-200 border-2 border-[#D9F99D] flex items-center justify-center">
+          <Lock className="w-9 h-9 text-[#3F6212]" />
         </div>
-        <div className="inline-flex items-center gap-1.5 bg-amber-100 text-amber-800 text-xs font-semibold px-3 py-1 rounded-full border border-amber-300 mb-4">
+        <div className="inline-flex items-center gap-1.5 bg-[#ECFCCB] text-[#3F6212] text-xs font-semibold px-3 py-1 rounded-full border border-[#D9F99D] mb-4">
           <Crown className="w-3.5 h-3.5" />
           PRO Feature
         </div>
-        <h1 className="text-2xl font-bold text-zinc-900 mb-3">Loyalty Points Program</h1>
-        <p className="text-zinc-500 text-sm leading-relaxed mb-6">
+        <h1 className="text-2xl font-bold text-[#1A2E05] mb-3">Loyalty Points Program</h1>
+        <p className="text-[#656D5E] text-sm leading-relaxed mb-6">
           Reward your repeat customers with loyalty points! Automatically earn points on every order,
           let customers redeem them on future visits, and watch your retention soar.
         </p>
-        <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 text-left space-y-2">
+        <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl p-4 mb-6 text-left space-y-2">
           {[
             'Auto earn points on every order',
             'Redeem points at POS checkout',
@@ -78,14 +78,14 @@ function UpgradeLocked() {
             'Full loyalty analytics dashboard',
           ].map((f) => (
             <div key={f} className="flex items-center gap-2 text-sm text-zinc-700">
-              <CheckCircle2 className="w-4 h-4 text-amber-600 shrink-0" />
+              <CheckCircle2 className="w-4 h-4 text-[#3F6212] shrink-0" />
               {f}
             </div>
           ))}
         </div>
         <a
           href="/subscription"
-          className="inline-flex items-center gap-2 bg-[#7A242B] hover:bg-[#6a1f26] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-md"
+          className="inline-flex items-center gap-2 bg-[#3F6212] hover:bg-[#6a1f26] text-white px-6 py-3 rounded-xl font-semibold text-sm transition-all shadow-md"
         >
           <Crown className="w-4 h-4" />
           Upgrade to Pro Plan
@@ -150,9 +150,9 @@ export default function LoyaltyPage() {
   // ── Tier helper ──────────────────────────────────────────────────────────
   const getTier = (pts: number): { label: string; color: string; bg: string; icon: React.ReactNode } => {
     if (pts >= 1000) return { label: 'Platinum', color: 'text-purple-700', bg: 'bg-purple-100', icon: <Crown className="w-3.5 h-3.5" /> };
-    if (pts >= 500) return { label: 'Gold', color: 'text-amber-700', bg: 'bg-amber-100', icon: <Medal className="w-3.5 h-3.5" /> };
-    if (pts >= 100) return { label: 'Silver', color: 'text-zinc-600', bg: 'bg-zinc-100', icon: <Star className="w-3.5 h-3.5" /> };
-    return { label: 'Bronze', color: 'text-orange-700', bg: 'bg-orange-100', icon: <Award className="w-3.5 h-3.5" /> };
+    if (pts >= 500) return { label: 'Gold', color: 'text-[#3F6212]', bg: 'bg-[#ECFCCB]', icon: <Medal className="w-3.5 h-3.5" /> };
+    if (pts >= 100) return { label: 'Silver', color: 'text-[#656D5E]', bg: 'bg-zinc-100', icon: <Star className="w-3.5 h-3.5" /> };
+    return { label: 'Bronze', color: 'text-[#3F6212]', bg: 'bg-orange-100', icon: <Award className="w-3.5 h-3.5" /> };
   };
 
   // ── Save settings ────────────────────────────────────────────────────────
@@ -173,7 +173,7 @@ export default function LoyaltyPage() {
   if (planLoading) {
     return (
       <div className="flex items-center justify-center min-h-[70vh]">
-        <RefreshCw className="w-6 h-6 animate-spin text-amber-500" />
+        <RefreshCw className="w-6 h-6 animate-spin text-[#4D7C0F]" />
       </div>
     );
   }
@@ -189,30 +189,30 @@ export default function LoyaltyPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <h1 className="text-xl font-bold text-zinc-900">Loyalty Points Program</h1>
-            <span className="inline-flex items-center gap-1 bg-amber-100 text-amber-800 text-[10px] font-bold px-2 py-0.5 rounded-full border border-amber-300">
+            <h1 className="text-xl font-bold text-[#1A2E05]">Loyalty Points Program</h1>
+            <span className="inline-flex items-center gap-1 bg-[#ECFCCB] text-[#3F6212] text-[10px] font-bold px-2 py-0.5 rounded-full border border-[#D9F99D]">
               <Crown className="w-3 h-3" /> PRO
             </span>
-            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${loyaltyEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-zinc-100 text-zinc-500 border-zinc-300'}`}>
+            <span className={`inline-flex items-center gap-1 text-[10px] font-semibold px-2 py-0.5 rounded-full border ${loyaltyEnabled ? 'bg-emerald-50 text-emerald-700 border-emerald-300' : 'bg-zinc-100 text-[#656D5E] border-zinc-300'}`}>
               <span className={`w-1.5 h-1.5 rounded-full ${loyaltyEnabled ? 'bg-emerald-500' : 'bg-zinc-400'}`} />
               {loyaltyEnabled ? 'Active' : 'Paused'}
             </span>
           </div>
-          <p className="text-sm text-zinc-500">Reward loyal customers — earn points, redeem at checkout</p>
+          <p className="text-sm text-[#656D5E]">Reward loyal customers — earn points, redeem at checkout</p>
         </div>
 
         {/* Tab switcher */}
         <div className="flex items-center gap-1 bg-zinc-100 rounded-lg p-1">
           <button
             onClick={() => setActiveTab('dashboard')}
-            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${activeTab === 'dashboard' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+            className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${activeTab === 'dashboard' ? 'bg-white text-[#1A2E05] shadow-sm' : 'text-[#656D5E] hover:text-zinc-700'}`}
           >
             <BarChart3 className="w-3.5 h-3.5" /> Dashboard
           </button>
           {isAdmin && (
             <button
               onClick={() => setActiveTab('settings')}
-              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${activeTab === 'settings' ? 'bg-white text-zinc-900 shadow-sm' : 'text-zinc-500 hover:text-zinc-700'}`}
+              className={`flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold transition-all ${activeTab === 'settings' ? 'bg-white text-[#1A2E05] shadow-sm' : 'text-[#656D5E] hover:text-zinc-700'}`}
             >
               <Settings2 className="w-3.5 h-3.5" /> Settings
             </button>
@@ -225,46 +225,46 @@ export default function LoyaltyPage() {
         <>
           {/* Stat Cards */}
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-            <Card className="border-amber-100">
+            <Card className="border-[#E3E7DF]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-zinc-500 font-medium">Total Points Issued</span>
-                  <Sparkles className="w-4 h-4 text-amber-500" />
+                  <span className="text-xs text-[#656D5E] font-medium">Total Points Issued</span>
+                  <Sparkles className="w-4 h-4 text-[#4D7C0F]" />
                 </div>
-                <p className="text-2xl font-bold text-zinc-900">{stats.totalPoints.toLocaleString()}</p>
+                <p className="text-2xl font-bold text-[#1A2E05]">{stats.totalPoints.toLocaleString()}</p>
                 <p className="text-xs text-zinc-400 mt-1">≈ {formatCurrency(stats.pointsValue)} value</p>
               </CardContent>
             </Card>
 
-            <Card className="border-amber-100">
+            <Card className="border-[#E3E7DF]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-zinc-500 font-medium">Loyalty Members</span>
+                  <span className="text-xs text-[#656D5E] font-medium">Loyalty Members</span>
                   <Users className="w-4 h-4 text-blue-500" />
                 </div>
-                <p className="text-2xl font-bold text-zinc-900">{stats.activeMembers}</p>
+                <p className="text-2xl font-bold text-[#1A2E05]">{stats.activeMembers}</p>
                 <p className="text-xs text-zinc-400 mt-1">of {customers.length} total customers</p>
               </CardContent>
             </Card>
 
-            <Card className="border-amber-100">
+            <Card className="border-[#E3E7DF]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-zinc-500 font-medium">Earn Rate</span>
+                  <span className="text-xs text-[#656D5E] font-medium">Earn Rate</span>
                   <Zap className="w-4 h-4 text-emerald-500" />
                 </div>
-                <p className="text-2xl font-bold text-zinc-900">{settings.loyalty_points_per_100 ?? 10}</p>
+                <p className="text-2xl font-bold text-[#1A2E05]">{settings.loyalty_points_per_100 ?? 10}</p>
                 <p className="text-xs text-zinc-400 mt-1">pts per ₹100 spent</p>
               </CardContent>
             </Card>
 
-            <Card className="border-amber-100">
+            <Card className="border-[#E3E7DF]">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between mb-2">
-                  <span className="text-xs text-zinc-500 font-medium">Redeem Rate</span>
+                  <span className="text-xs text-[#656D5E] font-medium">Redeem Rate</span>
                   <IndianRupee className="w-4 h-4 text-purple-500" />
                 </div>
-                <p className="text-2xl font-bold text-zinc-900">₹{settings.loyalty_redemption_value ?? 0.5}</p>
+                <p className="text-2xl font-bold text-[#1A2E05]">₹{settings.loyalty_redemption_value ?? 0.5}</p>
                 <p className="text-xs text-zinc-400 mt-1">per point redeemed</p>
               </CardContent>
             </Card>
@@ -274,27 +274,27 @@ export default function LoyaltyPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               { label: 'Platinum', count: stats.platinum, threshold: '1000+', color: 'bg-purple-50 border-purple-200', badge: 'text-purple-700', icon: <Crown className="w-5 h-5 text-purple-500" /> },
-              { label: 'Gold', count: stats.gold, threshold: '500–999', color: 'bg-amber-50 border-amber-200', badge: 'text-amber-700', icon: <Medal className="w-5 h-5 text-amber-500" /> },
-              { label: 'Silver', count: stats.silver, threshold: '100–499', color: 'bg-zinc-50 border-zinc-200', badge: 'text-zinc-600', icon: <Star className="w-5 h-5 text-zinc-400" /> },
-              { label: 'Bronze', count: stats.bronze, threshold: '1–99', color: 'bg-orange-50 border-orange-200', badge: 'text-orange-700', icon: <Award className="w-5 h-5 text-orange-400" /> },
+              { label: 'Gold', count: stats.gold, threshold: '500–999', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Medal className="w-5 h-5 text-[#4D7C0F]" /> },
+              { label: 'Silver', count: stats.silver, threshold: '100–499', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#656D5E]', icon: <Star className="w-5 h-5 text-zinc-400" /> },
+              { label: 'Bronze', count: stats.bronze, threshold: '1–99', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Award className="w-5 h-5 text-orange-400" /> },
             ].map((tier) => (
               <div key={tier.label} className={`rounded-xl border p-4 ${tier.color} flex items-center gap-3`}>
                 {tier.icon}
                 <div>
                   <p className={`text-lg font-bold ${tier.badge}`}>{tier.count}</p>
-                  <p className="text-xs text-zinc-500">{tier.label} ({tier.threshold} pts)</p>
+                  <p className="text-xs text-[#656D5E]">{tier.label} ({tier.threshold} pts)</p>
                 </div>
               </div>
             ))}
           </div>
 
           {/* Leaderboard */}
-          <Card className="border-amber-100">
+          <Card className="border-[#E3E7DF]">
             <CardHeader className="pb-3">
               <div className="flex items-center justify-between flex-wrap gap-3">
                 <div>
-                  <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                    <TrendingUp className="w-4 h-4 text-amber-600" />
+                  <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
+                    <TrendingUp className="w-4 h-4 text-[#3F6212]" />
                     Top Loyalty Members
                   </CardTitle>
                   <CardDescription className="text-xs mt-0.5">Ranked by points balance</CardDescription>
@@ -305,7 +305,7 @@ export default function LoyaltyPage() {
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Search customer..."
-                    className="pl-8 h-8 text-xs border-zinc-200"
+                    className="pl-8 h-8 text-xs border-[#E3E7DF]"
                   />
                 </div>
               </div>
@@ -322,21 +322,21 @@ export default function LoyaltyPage() {
                     const tier = getTier(customer.loyalty_points || 0);
                     const pointsValue = (customer.loyalty_points || 0) * (settings.loyalty_redemption_value ?? 0.5);
                     return (
-                      <div key={customer.id} className="flex items-center gap-3 px-4 py-3 hover:bg-zinc-50/80 transition-colors">
+                      <div key={customer.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[#F7F8F5]/80 transition-colors">
                         {/* Rank */}
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${idx === 0 ? 'bg-amber-500 text-white' : idx === 1 ? 'bg-zinc-400 text-white' : idx === 2 ? 'bg-orange-400 text-white' : 'bg-zinc-100 text-zinc-500'}`}>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${idx === 0 ? 'bg-[#F7F8F5]0 text-white' : idx === 1 ? 'bg-zinc-400 text-white' : idx === 2 ? 'bg-orange-400 text-white' : 'bg-zinc-100 text-[#656D5E]'}`}>
                           {idx + 1}
                         </div>
 
                         {/* Avatar */}
-                        <div className="w-8 h-8 rounded-full bg-amber-100 flex items-center justify-center text-amber-800 font-bold text-sm shrink-0">
+                        <div className="w-8 h-8 rounded-full bg-[#ECFCCB] flex items-center justify-center text-[#3F6212] font-bold text-sm shrink-0">
                           {customer.name.charAt(0).toUpperCase()}
                         </div>
 
                         {/* Info */}
                         <div className="flex-1 min-w-0">
                           <div className="flex items-center gap-1.5">
-                            <p className="text-sm font-semibold text-zinc-900 truncate">{customer.name}</p>
+                            <p className="text-sm font-semibold text-[#1A2E05] truncate">{customer.name}</p>
                             <span className={`inline-flex items-center gap-0.5 text-[10px] font-semibold px-1.5 py-0.5 rounded-full ${tier.bg} ${tier.color}`}>
                               {tier.icon} {tier.label}
                             </span>
@@ -346,7 +346,7 @@ export default function LoyaltyPage() {
 
                         {/* Points */}
                         <div className="text-right shrink-0">
-                          <p className="text-sm font-bold text-amber-700">{(customer.loyalty_points || 0).toLocaleString()} pts</p>
+                          <p className="text-sm font-bold text-[#3F6212]">{(customer.loyalty_points || 0).toLocaleString()} pts</p>
                           <p className="text-[10px] text-zinc-400">≈ {formatCurrency(pointsValue)}</p>
                         </div>
                       </div>
@@ -358,10 +358,10 @@ export default function LoyaltyPage() {
           </Card>
 
           {/* How it works */}
-          <Card className="border-amber-100 bg-gradient-to-br from-amber-50/50 to-orange-50/30">
+          <Card className="border-[#E3E7DF] bg-gradient-to-br from-amber-50/50 to-orange-50/30">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                <Gift className="w-4 h-4 text-amber-600" /> How Loyalty Points Work
+              <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
+                <Gift className="w-4 h-4 text-[#3F6212]" /> How Loyalty Points Work
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -371,23 +371,23 @@ export default function LoyaltyPage() {
                     step: '1',
                     title: 'Customer Orders',
                     desc: `Customer places an order at POS. Points are automatically calculated based on bill amount.`,
-                    icon: <IndianRupee className="w-5 h-5 text-amber-600" />,
+                    icon: <IndianRupee className="w-5 h-5 text-[#3F6212]" />,
                   },
                   {
                     step: '2',
                     title: 'Points Earned',
                     desc: `${settings.loyalty_points_per_100 ?? 10} points per ₹100 spent. Points credited instantly to customer profile.`,
-                    icon: <Sparkles className="w-5 h-5 text-amber-600" />,
+                    icon: <Sparkles className="w-5 h-5 text-[#3F6212]" />,
                   },
                   {
                     step: '3',
                     title: 'Redeem at POS',
                     desc: `Customer redeems points at next visit. 1 pt = ₹${settings.loyalty_redemption_value ?? 0.5}. Discount applied to bill.`,
-                    icon: <Gift className="w-5 h-5 text-amber-600" />,
+                    icon: <Gift className="w-5 h-5 text-[#3F6212]" />,
                   },
                 ].map((item) => (
                   <div key={item.step} className="flex gap-3">
-                    <div className="w-8 h-8 rounded-full bg-amber-100 border border-amber-200 flex items-center justify-center text-amber-800 font-bold text-sm shrink-0">
+                    <div className="w-8 h-8 rounded-full bg-[#ECFCCB] border border-[#E3E7DF] flex items-center justify-center text-[#3F6212] font-bold text-sm shrink-0">
                       {item.step}
                     </div>
                     <div>
@@ -395,7 +395,7 @@ export default function LoyaltyPage() {
                         {item.icon}
                         <p className="text-xs font-bold text-zinc-800">{item.title}</p>
                       </div>
-                      <p className="text-xs text-zinc-500 leading-relaxed">{item.desc}</p>
+                      <p className="text-xs text-[#656D5E] leading-relaxed">{item.desc}</p>
                     </div>
                   </div>
                 ))}
@@ -409,12 +409,12 @@ export default function LoyaltyPage() {
       {activeTab === 'settings' && isAdmin && (
         <div className="space-y-5">
           {/* Enable toggle */}
-          <Card className="border-amber-100">
+          <Card className="border-[#E3E7DF]">
             <CardContent className="p-5">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="font-semibold text-zinc-900 text-sm">Enable Loyalty Program</p>
-                  <p className="text-xs text-zinc-500 mt-0.5">Customers earn & redeem points on every order</p>
+                  <p className="font-semibold text-[#1A2E05] text-sm">Enable Loyalty Program</p>
+                  <p className="text-xs text-[#656D5E] mt-0.5">Customers earn & redeem points on every order</p>
                 </div>
                 <button
                   onClick={() => setLoyaltyEnabled(!loyaltyEnabled)}
@@ -427,9 +427,9 @@ export default function LoyaltyPage() {
           </Card>
 
           {/* Points Config */}
-          <Card className="border-amber-100">
+          <Card className="border-[#E3E7DF]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-zinc-900">Points Configuration</CardTitle>
+              <CardTitle className="text-sm font-bold text-[#1A2E05]">Points Configuration</CardTitle>
               <CardDescription className="text-xs">Define how customers earn and redeem points</CardDescription>
             </CardHeader>
             <CardContent className="space-y-5">
@@ -446,9 +446,9 @@ export default function LoyaltyPage() {
                       max={100}
                       value={pointsPer100}
                       onChange={(e) => setPointsPer100(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">pts / ₹100</span>
+                    <span className="text-xs text-[#656D5E]">pts / ₹100</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-1">Customer spends ₹500 → earns {Math.round(pointsPer100 * 5)} pts</p>
                 </div>
@@ -465,9 +465,9 @@ export default function LoyaltyPage() {
                       max={10}
                       value={redemptionValue}
                       onChange={(e) => setRedemptionValue(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">₹ per pt</span>
+                    <span className="text-xs text-[#656D5E]">₹ per pt</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-1">100 pts = ₹{(100 * redemptionValue).toFixed(0)} off</p>
                 </div>
@@ -482,9 +482,9 @@ export default function LoyaltyPage() {
                       min={1}
                       value={minRedemption}
                       onChange={(e) => setMinRedemption(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">pts minimum</span>
+                    <span className="text-xs text-[#656D5E]">pts minimum</span>
                   </div>
                 </div>
 
@@ -499,9 +499,9 @@ export default function LoyaltyPage() {
                       max={100}
                       value={maxRedemptionPct}
                       onChange={(e) => setMaxRedemptionPct(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">% of bill max</span>
+                    <span className="text-xs text-[#656D5E]">% of bill max</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-1">Prevents 100% bill payment via points</p>
                 </div>
@@ -516,9 +516,9 @@ export default function LoyaltyPage() {
                       min={0}
                       value={expiryDays}
                       onChange={(e) => setExpiryDays(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">{expiryDays === 0 ? '(Never expires)' : 'days'}</span>
+                    <span className="text-xs text-[#656D5E]">{expiryDays === 0 ? '(Never expires)' : 'days'}</span>
                   </div>
                   <p className="text-[11px] text-zinc-400 mt-1">Set 0 for no expiry</p>
                 </div>
@@ -533,19 +533,19 @@ export default function LoyaltyPage() {
                       min={0}
                       value={welcomeBonus}
                       onChange={(e) => setWelcomeBonus(Number(e.target.value))}
-                      className="w-24 h-9 text-sm border-zinc-200"
+                      className="w-24 h-9 text-sm border-[#E3E7DF]"
                     />
-                    <span className="text-xs text-zinc-500">pts on first visit</span>
+                    <span className="text-xs text-[#656D5E]">pts on first visit</span>
                   </div>
                 </div>
               </div>
 
               {/* Preview summary */}
-              <div className="bg-amber-50 border border-amber-200 rounded-xl p-4">
-                <p className="text-xs font-bold text-amber-900 mb-2 flex items-center gap-1.5">
+              <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl p-4">
+                <p className="text-xs font-bold text-[#1A2E05] mb-2 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Program Preview
                 </p>
-                <div className="text-xs text-amber-800 space-y-1 leading-relaxed">
+                <div className="text-xs text-[#3F6212] space-y-1 leading-relaxed">
                   <p>✅ Customer spends <strong>₹1,000</strong> → earns <strong>{Math.round(pointsPer100 * 10)} points</strong></p>
                   <p>✅ <strong>100 points</strong> redeemed → <strong>₹{(100 * redemptionValue).toFixed(0)}</strong> discount</p>
                   <p>✅ Minimum to redeem: <strong>{minRedemption} points</strong> (≈ ₹{(minRedemption * redemptionValue).toFixed(0)})</p>
@@ -558,18 +558,18 @@ export default function LoyaltyPage() {
           </Card>
 
           {/* Tier thresholds info */}
-          <Card className="border-amber-100">
+          <Card className="border-[#E3E7DF]">
             <CardHeader className="pb-3">
-              <CardTitle className="text-sm font-bold text-zinc-900 flex items-center gap-2">
-                <Crown className="w-4 h-4 text-amber-600" /> Customer Tiers
+              <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
+                <Crown className="w-4 h-4 text-[#3F6212]" /> Customer Tiers
               </CardTitle>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: 'Bronze', range: '1–99 pts', color: 'bg-orange-50 border-orange-200 text-orange-700' },
-                  { label: 'Silver', range: '100–499 pts', color: 'bg-zinc-50 border-zinc-200 text-zinc-700' },
-                  { label: 'Gold', range: '500–999 pts', color: 'bg-amber-50 border-amber-200 text-amber-700' },
+                  { label: 'Bronze', range: '1–99 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-[#3F6212]' },
+                  { label: 'Silver', range: '100–499 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700' },
+                  { label: 'Gold', range: '500–999 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-[#3F6212]' },
                   { label: 'Platinum', range: '1000+ pts', color: 'bg-purple-50 border-purple-200 text-purple-700' },
                 ].map((t) => (
                   <div key={t.label} className={`rounded-lg border p-3 text-center ${t.color}`}>
@@ -586,7 +586,7 @@ export default function LoyaltyPage() {
           <div className="flex justify-end">
             <Button
               onClick={handleSaveSettings}
-              className="bg-[#7A242B] hover:bg-[#6a1f26] text-white gap-2"
+              className="bg-[#3F6212] hover:bg-[#6a1f26] text-white gap-2"
             >
               {settingsSaved ? (
                 <><CheckCircle2 className="w-4 h-4" /> Saved!</>

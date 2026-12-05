@@ -46,8 +46,8 @@ const TYPE_META: Record<
   },
   warning: {
     label: 'Alert / Maintenance',
-    badgeClass: 'bg-amber-50 text-amber-800 border-amber-300',
-    bannerClass: 'bg-amber-50 border-amber-300 text-amber-950',
+    badgeClass: 'bg-[#F7F8F5] text-[#3F6212] border-[#D9F99D]',
+    bannerClass: 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05]',
     Icon: AlertTriangle,
   },
 };
@@ -133,10 +133,10 @@ export default function AdminNotificationsPage() {
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-black tracking-tight text-zinc-950">
+          <h1 className="text-2xl font-black tracking-tight text-[#1A2E05]">
             Notifications &amp; Announcements
           </h1>
-          <p className="text-xs text-zinc-600 mt-0.5">
+          <p className="text-xs text-[#656D5E] mt-0.5">
             Broadcast product updates, offers, or maintenance alerts to cafe subscribers
           </p>
         </div>
@@ -144,23 +144,23 @@ export default function AdminNotificationsPage() {
         <button
           onClick={loadAnnouncements}
           disabled={loading}
-          className="px-4 py-2.5 rounded-xl bg-white border border-zinc-200 hover:bg-zinc-50 text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
         >
-          <RefreshCw className={`w-3.5 h-3.5 text-amber-700 ${loading ? 'animate-spin' : ''}`} />
+          <RefreshCw className={`w-3.5 h-3.5 text-[#3F6212] ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
         </button>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* Left: Compose Form */}
-        <div className="lg:col-span-2 rounded-2xl border border-amber-200/80 bg-white p-5 shadow-xs space-y-4">
-          <div className="flex items-center gap-2 border-b border-amber-100 pb-3">
-            <div className="w-8 h-8 rounded-lg bg-[#7A242B] text-white flex items-center justify-center">
+        <div className="lg:col-span-2 rounded-2xl border border-[#E3E7DF] bg-white p-5 shadow-xs space-y-4">
+          <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-3">
+            <div className="w-8 h-8 rounded-lg bg-[#3F6212] text-white flex items-center justify-center">
               <Megaphone className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-extrabold text-zinc-950">New Announcement</h2>
-              <p className="text-[11px] text-zinc-500">Appears in subscriber dashboards &amp; notification bell</p>
+              <h2 className="text-sm font-extrabold text-[#1A2E05]">New Announcement</h2>
+              <p className="text-[11px] text-[#656D5E]">Appears in subscriber dashboards &amp; notification bell</p>
             </div>
           </div>
 
@@ -185,7 +185,7 @@ export default function AdminNotificationsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., New Kitchen Display Sounds Released!"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -197,7 +197,7 @@ export default function AdminNotificationsPage() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write a concise announcement for your cafe owners..."
-                className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-amber-500/30 focus:border-amber-400 resize-none"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
               />
             </div>
 
@@ -207,7 +207,7 @@ export default function AdminNotificationsPage() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as PlatformAnnouncement['type'])}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
                 >
                   <option value="feature">New Feature</option>
                   <option value="offer">Offer / Promo</option>
@@ -221,7 +221,7 @@ export default function AdminNotificationsPage() {
                 <select
                   value={audience}
                   onChange={(e) => setAudience(e.target.value as PlatformAnnouncement['target_audience'])}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
                 >
                   <option value="all">All Subscribers</option>
                   <option value="active">Active Paid Only</option>
@@ -241,14 +241,14 @@ export default function AdminNotificationsPage() {
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-zinc-200 bg-[#FDFBF7] focus:outline-none focus:ring-2 focus:ring-amber-500/30"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
               />
             </div>
 
             {/* Live Subscriber Preview */}
             {(title || message) && (
               <div className="space-y-1.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#656D5E]">
                   Subscriber Preview
                 </span>
                 <div className={`p-3 rounded-xl border text-xs flex items-start gap-2.5 ${previewMeta.bannerClass}`}>
@@ -264,7 +264,7 @@ export default function AdminNotificationsPage() {
             <button
               type="submit"
               disabled={sending}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#7A242B] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-amber-950/15 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#3F6212] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-black/5 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Send className="w-3.5 h-3.5" />
               <span>{sending ? 'Publishing...' : 'Send Announcement'}</span>
@@ -273,9 +273,9 @@ export default function AdminNotificationsPage() {
         </div>
 
         {/* Right: Sent Announcements History */}
-        <div className="lg:col-span-3 rounded-2xl border border-amber-200/80 bg-white p-5 shadow-xs space-y-4">
-          <div className="flex items-center justify-between border-b border-amber-100 pb-3">
-            <h2 className="text-sm font-extrabold text-zinc-950">
+        <div className="lg:col-span-3 rounded-2xl border border-[#E3E7DF] bg-white p-5 shadow-xs space-y-4">
+          <div className="flex items-center justify-between border-b border-[#E3E7DF] pb-3">
+            <h2 className="text-sm font-extrabold text-[#1A2E05]">
               Published Announcements ({announcements.length})
             </h2>
             <span className="text-[11px] font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full">
@@ -284,12 +284,12 @@ export default function AdminNotificationsPage() {
           </div>
 
           {loading ? (
-            <div className="py-12 text-center text-xs text-zinc-500">
-              <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-amber-700" />
+            <div className="py-12 text-center text-xs text-[#656D5E]">
+              <RefreshCw className="w-5 h-5 animate-spin mx-auto mb-2 text-[#3F6212]" />
               Loading announcements...
             </div>
           ) : announcements.length === 0 ? (
-            <div className="py-12 text-center text-xs text-zinc-500">
+            <div className="py-12 text-center text-xs text-[#656D5E]">
               No announcements published yet. Create your first one on the left!
             </div>
           ) : (
@@ -302,8 +302,8 @@ export default function AdminNotificationsPage() {
                     key={item.id}
                     className={`rounded-xl border p-4 transition-all ${
                       item.is_active
-                        ? 'border-amber-200/80 bg-[#FDFBF7]'
-                        : 'border-zinc-200 bg-zinc-50/70 opacity-70'
+                        ? 'border-[#E3E7DF] bg-[#F7F8F5]'
+                        : 'border-[#E3E7DF] bg-[#F7F8F5]/70 opacity-70'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -313,21 +313,21 @@ export default function AdminNotificationsPage() {
                         </div>
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-2">
-                            <h3 className="text-xs font-extrabold text-zinc-950">{item.title}</h3>
+                            <h3 className="text-xs font-extrabold text-[#1A2E05]">{item.title}</h3>
                             <span
                               className={`text-[10px] font-bold px-2 py-0.5 rounded-full border ${
                                 item.is_active
                                   ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-                                  : 'bg-zinc-100 text-zinc-600 border-zinc-200'
+                                  : 'bg-zinc-100 text-[#656D5E] border-[#E3E7DF]'
                               }`}
                             >
                               {item.is_active ? 'Live' : 'Paused'}
                             </span>
                           </div>
                           <p className="text-xs text-zinc-700 mt-1 break-words">{item.message}</p>
-                          <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-zinc-500">
+                          <div className="flex flex-wrap items-center gap-3 mt-2.5 text-[11px] text-[#656D5E]">
                             <span className="inline-flex items-center gap-1 font-semibold">
-                              <Users className="w-3 h-3 text-amber-700" />
+                              <Users className="w-3 h-3 text-[#3F6212]" />
                               {AUDIENCE_LABELS[item.target_audience] || item.target_audience}
                             </span>
                             <span className="inline-flex items-center gap-1">
@@ -339,7 +339,7 @@ export default function AdminNotificationsPage() {
                               })}
                             </span>
                             {item.expires_at && (
-                              <span className="text-amber-700 font-medium">
+                              <span className="text-[#3F6212] font-medium">
                                 Expires:{' '}
                                 {new Date(item.expires_at).toLocaleDateString('en-IN', {
                                   day: '2-digit',
@@ -357,7 +357,7 @@ export default function AdminNotificationsPage() {
                           title={item.is_active ? 'Pause announcement' : 'Activate announcement'}
                           className={`p-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
                             item.is_active
-                              ? 'border-amber-200 bg-white text-amber-800 hover:bg-amber-50'
+                              ? 'border-[#E3E7DF] bg-white text-[#3F6212] hover:bg-[#F7F8F5]'
                               : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                           }`}
                         >

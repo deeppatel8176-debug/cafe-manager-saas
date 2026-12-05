@@ -4,48 +4,48 @@
 
 @layer base {
   :root {
-    --background: 40 33% 98%;
-    --foreground: 24 10% 10%;
+    --background: 80 18% 97%;
+    --foreground: 89 80% 10%;
     --card: 0 0% 100%;
-    --card-foreground: 24 10% 10%;
+    --card-foreground: 89 80% 10%;
     --popover: 0 0% 100%;
-    --popover-foreground: 24 10% 10%;
-    --primary: 32 95% 44%;
-    --primary-foreground: 60 9.1% 97.8%;
-    --secondary: 40 40% 94%;
-    --secondary-foreground: 24 9.8% 10%;
-    --muted: 40 20% 93%;
-    --muted-foreground: 25 5.3% 45%;
-    --accent: 40 40% 94%;
-    --accent-foreground: 24 9.8% 10%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 60 9.1% 97.8%;
-    --border: 38 25% 88%;
-    --input: 38 25% 88%;
-    --ring: 32 95% 44%;
+    --popover-foreground: 89 80% 10%;
+    --primary: 86 69% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 84 85% 89%;
+    --secondary-foreground: 89 80% 10%;
+    --muted: 85 20% 94%;
+    --muted-foreground: 92 7% 40%;
+    --accent: 84 85% 89%;
+    --accent-foreground: 86 69% 23%;
+    --destructive: 0 72% 51%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 90 14% 89%;
+    --input: 90 14% 89%;
+    --ring: 86 69% 23%;
     --radius: 0.625rem;
   }
 
   .dark {
-    --background: 24 10% 8%;
-    --foreground: 40 20% 96%;
-    --card: 24 10% 11%;
-    --card-foreground: 40 20% 96%;
-    --popover: 24 10% 11%;
-    --popover-foreground: 40 20% 96%;
-    --primary: 35 90% 50%;
-    --primary-foreground: 24 10% 8%;
-    --secondary: 24 8% 18%;
-    --secondary-foreground: 40 20% 96%;
-    --muted: 24 8% 18%;
-    --muted-foreground: 40 10% 65%;
-    --accent: 24 8% 18%;
-    --accent-foreground: 40 20% 96%;
+    --background: 90 15% 6%;
+    --foreground: 80 18% 96%;
+    --card: 90 12% 9%;
+    --card-foreground: 80 18% 96%;
+    --popover: 90 12% 9%;
+    --popover-foreground: 80 18% 96%;
+    --primary: 84 65% 42%;
+    --primary-foreground: 89 80% 10%;
+    --secondary: 90 10% 16%;
+    --secondary-foreground: 80 18% 96%;
+    --muted: 90 10% 16%;
+    --muted-foreground: 90 10% 62%;
+    --accent: 90 10% 16%;
+    --accent-foreground: 80 18% 96%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 24 8% 22%;
-    --input: 24 8% 22%;
-    --ring: 35 90% 50%;
+    --border: 90 10% 18%;
+    --input: 90 10% 18%;
+    --ring: 84 65% 42%;
   }
 }
 
@@ -66,12 +66,12 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #d4c5b3;
+  background: #cfd6c8;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #b8a088;
+  background: #aab59f;
 }
 
 /* Thermal printer print media queries */
