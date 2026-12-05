@@ -45,6 +45,7 @@ interface TableMenuModalProps {
   onClose: () => void;
   onSendKot: (items: ModalCartItem[], notes?: string) => void;
   onProceedToSettlement: (orderToSettle: Order, newItems?: ModalCartItem[]) => void;
+  hideSettlement?: boolean;
 }
 
 export function TableMenuModal({
@@ -57,6 +58,7 @@ export function TableMenuModal({
   onClose,
   onSendKot,
   onProceedToSettlement,
+  hideSettlement = false,
 }: TableMenuModalProps) {
   const [searchQuery, setSearchQuery] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('all');
@@ -677,28 +679,30 @@ export function TableMenuModal({
               </div>
 
               {/* PRIMARY ACTION BUTTONS: Send KOT vs Settle & Bill */}
-              <div className="grid grid-cols-2 gap-2 pt-1">
+              <div className={hideSettlement ? 'grid grid-cols-1 pt-1' : 'grid grid-cols-2 gap-2 pt-1'}>
                 <Button
-                  variant="secondary"
+                  variant={hideSettlement ? 'primary' : 'secondary'}
                   size="md"
                   onClick={handleSendKotClick}
                   disabled={cartItems.length === 0}
                   className="text-xs font-bold border border-[#D9F99D]"
                 >
-                  <ChefHat className="w-4 h-4 mr-1.5 text-[#3F6212]" />
+                  <ChefHat className={hideSettlement ? 'w-4 h-4 mr-1.5 text-white' : 'w-4 h-4 mr-1.5 text-[#3F6212]'} />
                   {existingOrder ? '+ Add KOT' : 'Send KOT'}
                 </Button>
 
-                <Button
-                  variant="primary"
-                  size="md"
-                  onClick={handleSettleClick}
-                  disabled={cartItems.length === 0 && !existingOrder}
-                  className="text-xs font-bold shadow-md shadow-amber-600/20 bg-gradient-to-r from-amber-600 to-amber-700 hover:from-amber-700 hover:to-amber-800"
-                >
-                  <Receipt className="w-4 h-4 mr-1.5" />
-                  Settle & Bill
-                </Button>
+                {!hideSettlement && (
+                  <Button
+                    variant="primary"
+                    size="md"
+                    onClick={handleSettleClick}
+                    disabled={cartItems.length === 0 && !existingOrder}
+                    className="text-xs font-bold"
+                  >
+                    <Receipt className="w-4 h-4 mr-1.5" />
+                    Settle & Bill
+                  </Button>
+                )}
               </div>
             </div>
           </div>

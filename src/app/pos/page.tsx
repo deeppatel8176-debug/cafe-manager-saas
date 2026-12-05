@@ -102,6 +102,7 @@ export default function PosPage() {
     updateOrderStatus,
   } = useCafeStore();
   const { currentProfile } = useAuthStore();
+  const isWaiter = currentProfile?.role === 'waiter';
   const cart = usePosCartStore();
 
   // Currently active running order for the selected table (if occupied)
@@ -545,21 +546,23 @@ export default function PosPage() {
           />
         </div>
 
-        {/* Right: Bill Settlement & Active Orders Dock */}
-        <BillSettlementDock
-          orders={orders}
-          tables={tables}
-          onSettleOrder={handlePrintTableBill}
-          onAddItemsToOrder={handleAddItemsToTable}
-          onPrintOrder={handlePrintTableBill}
-          onQuickBill={handleQuickBill}
-          isOpenOnMobile={showMobileBillsDrawer}
-          onCloseMobile={() => setShowMobileBillsDrawer(false)}
-        />
+        {/* Right: Bill Settlement & Active Orders Dock (hidden for waiter role) */}
+        {!isWaiter && (
+          <BillSettlementDock
+            orders={orders}
+            tables={tables}
+            onSettleOrder={handlePrintTableBill}
+            onAddItemsToOrder={handleAddItemsToTable}
+            onPrintOrder={handlePrintTableBill}
+            onQuickBill={handleQuickBill}
+            isOpenOnMobile={showMobileBillsDrawer}
+            onCloseMobile={() => setShowMobileBillsDrawer(false)}
+          />
+        )}
       </div>
 
       {/* Floating Bottom Bar for Mobile (< lg) when there are active bills */}
-      {pendingOrders.length > 0 && !showMobileBillsDrawer && (
+      {!isWaiter && pendingOrders.length > 0 && !showMobileBillsDrawer && (
         <div className="lg:hidden fixed bottom-3 left-3 right-3 z-30 pointer-events-none">
           <button
             onClick={() => setShowMobileBillsDrawer(true)}
@@ -595,6 +598,7 @@ export default function PosPage() {
           }}
           onSendKot={handleSendKotFromModal}
           onProceedToSettlement={handleProceedToSettlementFromModal}
+          hideSettlement={isWaiter}
         />
       )}
 
