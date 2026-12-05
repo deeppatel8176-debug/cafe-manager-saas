@@ -134,17 +134,17 @@ export default function RegisterPage() {
           <Link href="/" className="inline-flex items-center justify-center">
             <img
               src="/icon.png"
-              alt="Cafe OS"
+              alt="CafeSync"
               className="h-14 w-14 rounded-full shadow-sm"
             />
           </Link>
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-[#1A2E05]">
               {rzpPaymentId
-                ? 'Activate your Cafe OS account'
+                ? 'Activate your CafeSync account'
                 : freeTrialEnabled
                 ? 'Start your 14-day free trial'
-                : 'Create your Cafe OS account'}
+                : 'Create your CafeSync account'}
             </h1>
             <p className="text-xs text-[#656D5E] mt-1">
               Setup your cafe POS, tables &amp; menu in under 2 minutes

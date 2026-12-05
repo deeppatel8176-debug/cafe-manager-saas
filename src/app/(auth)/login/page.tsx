@@ -75,7 +75,7 @@ export default function LoginPage() {
           <Link href="/" className="inline-flex items-center justify-center">
             <img
               src="/icon.png"
-              alt="Cafe OS"
+              alt="CafeSync"
               className="h-14 w-14 rounded-full shadow-sm"
             />
           </Link>
@@ -84,7 +84,7 @@ export default function LoginPage() {
               Welcome back
             </h1>
             <p className="text-xs text-[#656D5E] mt-1">
-              Sign in to your <span className="font-semibold text-zinc-700">Cafe OS</span> dashboard
+              Sign in to your <span className="font-semibold text-zinc-700">CafeSync</span> dashboard
             </p>
           </div>
         </div>
@@ -221,7 +221,7 @@ export default function LoginPage() {
       </div>
 
       <p className="text-center text-[11px] text-zinc-400 mt-5">
-        © {new Date().getFullYear()} Cafe OS SaaS. All rights reserved.
+        © {new Date().getFullYear()} CafeSync SaaS. All rights reserved.
       </p>
     </div>
   );

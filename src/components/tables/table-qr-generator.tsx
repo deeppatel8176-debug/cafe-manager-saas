@@ -473,7 +473,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               )}
 
               <div className="text-[8px] text-zinc-400 mt-2 tracking-wider uppercase">
-                Powered by Cafe OS Smart Engine
+                Powered by CafeSync Smart Engine
               </div>
             </div>
           </div>

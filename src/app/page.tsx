@@ -121,7 +121,7 @@ export default function LandingPage() {
     support_email: 'support@cafemanager.io',
     support_phone: '+91 98765 43210',
     support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
-    company_name: 'Cafe OS Hospitality Technologies',
+    company_name: 'CafeSync Hospitality Technologies',
     office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
   });
 
@@ -250,7 +250,7 @@ export default function LandingPage() {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
-        name: 'Cafe OS SaaS',
+        name: 'CafeSync SaaS',
         description: `${orderData.planName} (${billingCycle === 'yearly' ? 'Annual' : 'Monthly'})`,
         order_id: orderData.orderId,
         theme: { color: '#7A242B' },
@@ -285,7 +285,7 @@ export default function LandingPage() {
     {
       question: 'Do I need special hardware or expensive POS machines to use this?',
       answer:
-        'No! Cafe OS is 100% cloud-based. You can run it on any existing laptop, desktop PC, Mac, iPad, or Android tablet through a standard web browser. It natively pairs with standard 80mm or 58mm USB, Bluetooth, and Network thermal receipt printers.',
+        'No! CafeSync is 100% cloud-based. You can run it on any existing laptop, desktop PC, Mac, iPad, or Android tablet through a standard web browser. It natively pairs with standard 80mm or 58mm USB, Bluetooth, and Network thermal receipt printers.',
     },
     {
       question: 'How does the Dual Station (Kitchen KDS + Barista Bar) work?',
@@ -322,7 +322,7 @@ export default function LandingPage() {
               <div className="h-11 w-11 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Cafe OS Logo"
+                  alt="CafeSync Logo"
                   className="h-full w-full object-cover"
                 />
               </div>
@@ -537,7 +537,7 @@ export default function LandingPage() {
                       <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
                       <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
                     </div>
-                    <span className="font-semibold text-xs tracking-wide">Cafe OS — Live POS Terminal</span>
+                    <span className="font-semibold text-xs tracking-wide">CafeSync — Live POS Terminal</span>
                   </div>
                   <div className="flex items-center gap-2 text-[11px] bg-black/20 px-3 py-1 rounded-full font-mono">
                     <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
@@ -566,7 +566,7 @@ export default function LandingPage() {
               Everything Your Cafe Needs to Run Flawlessly
             </h2>
             <p className="text-sm sm:text-base text-[#656D5E]">
-              Stop juggling paper slips, slow desktop software, and missed orders. Here is how Cafe OS transforms your daily operations.
+              Stop juggling paper slips, slow desktop software, and missed orders. Here is how CafeSync transforms your daily operations.
             </p>
           </div>
 
@@ -1118,11 +1118,11 @@ export default function LandingPage() {
               <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
                 <img
                   src="/logo.png"
-                  alt="Cafe OS Logo"
+                  alt="CafeSync Logo"
                   className="h-full w-full object-cover"
                 />
               </div>
-              <span className="font-bold text-base text-white">Cafe OS</span>
+              <span className="font-bold text-base text-white">CafeSync</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-6 text-zinc-400">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
@@ -1138,7 +1138,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#656D5E]">
-            <p>© {new Date().getFullYear()} Cafe OS SaaS. Built for high-volume modern hospitality.</p>
+            <p>© {new Date().getFullYear()} CafeSync SaaS. Built for high-volume modern hospitality.</p>
             <div className="flex items-center gap-4">
               <span>GST & FSSAI Ready</span>
               <span>•</span>
@@ -1163,9 +1163,9 @@ export default function LandingPage() {
             </button>
 
             <div className="flex items-center gap-3">
-              <img src="/icon.png" alt="Cafe OS" className="h-12 w-12 rounded-full shadow-xs" />
+              <img src="/icon.png" alt="CafeSync" className="h-12 w-12 rounded-full shadow-xs" />
               <div>
-                <h3 className="text-lg font-extrabold text-[#1A2E05]">Cafe OS Desktop App</h3>
+                <h3 className="text-lg font-extrabold text-[#1A2E05]">CafeSync Desktop App</h3>
                 <p className="text-xs text-[#656D5E]">
                   Runs live over internet • Active subscription required to login
                 </p>
@@ -1175,12 +1175,12 @@ export default function LandingPage() {
             <div className="space-y-3">
               <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2.5">
                 <p className="text-xs font-extrabold text-[#1A2E05]">
-                  Install Cafe OS Desktop App (Windows &amp; Mac)
+                  Install CafeSync Desktop App (Windows &amp; Mac)
                 </p>
                 <p className="text-[11px] text-[#656D5E] leading-relaxed">
                   {deferredPrompt
-                    ? 'Install Cafe OS directly as a standalone desktop window with a Desktop & Start Menu icon.'
-                    : 'Click the Install icon (⊕ / 🖥️) in the top-right of your Chrome or Edge address bar to install Cafe OS as a standalone Desktop App.'}
+                    ? 'Install CafeSync directly as a standalone desktop window with a Desktop & Start Menu icon.'
+                    : 'Click the Install icon (⊕ / 🖥️) in the top-right of your Chrome or Edge address bar to install CafeSync as a standalone Desktop App.'}
                 </p>
                 {deferredPrompt && (
                   <button

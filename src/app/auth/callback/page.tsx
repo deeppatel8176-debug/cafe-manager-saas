@@ -87,7 +87,7 @@ export default function AuthCallbackPage() {
           <>
             <Loader2 className="w-8 h-8 animate-spin text-[#3F6212] mx-auto" />
             <h2 className="text-base font-bold text-[#1A2E05]">Signing you in with Google...</h2>
-            <p className="text-xs text-[#656D5E]">Connecting to your Cafe OS workspace</p>
+            <p className="text-xs text-[#656D5E]">Connecting to your CafeSync workspace</p>
           </>
         )}
       </div>

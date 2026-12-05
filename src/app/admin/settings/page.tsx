@@ -25,7 +25,7 @@ export default function AdminSupportSettingsPage() {
     support_email: 'support@cafemanager.io',
     support_phone: '+91 98765 43210',
     support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
-    company_name: 'Cafe OS Hospitality Technologies',
+    company_name: 'CafeSync Hospitality Technologies',
     office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
   });
   const [inquiries, setInquiries] = useState<SupportInquiryRecord[]>([]);
@@ -168,7 +168,7 @@ export default function AdminSupportSettingsPage() {
                 required
                 value={form.company_name}
                 onChange={(e) => setForm({ ...form, company_name: e.target.value })}
-                placeholder="Cafe OS Hospitality Technologies"
+                placeholder="CafeSync Hospitality Technologies"
                 className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>

@@ -251,7 +251,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
               </p>
 
               <div className="footer text-[9px] text-zinc-400 border-t border-dashed border-[#E3E7DF] pt-2 mt-2">
-                Powered by Cafe OS Smart Engine
+                Powered by CafeSync Smart Engine
               </div>
             </div>
           </div>

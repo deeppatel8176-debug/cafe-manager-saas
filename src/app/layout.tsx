@@ -6,7 +6,7 @@ import { BottomNav } from '@/components/layout/bottom-nav';
 import { ToastContainer } from '@/components/ui/toast';
 
 export const metadata: Metadata = {
-  title: 'Cafe OS — Management & POS Suite',
+  title: 'CafeSync — Management & POS Suite',
   description: 'Enterprise Indian Cafe Management, GST Invoicing, KDS & Point of Sale System',
   manifest: '/manifest.json',
   icons: {

@@ -41,7 +41,7 @@ export default async function PrivacyPolicyPage() {
           <section className="space-y-2">
             <h2 className="text-base font-extrabold text-[#1A2E05]">1. Information We Collect</h2>
             <p>
-              When you register for {contact.company_name} (&ldquo;Cafe OS&rdquo;), we collect the business and
+              When you register for {contact.company_name} (&ldquo;CafeSync&rdquo;), we collect the business and
               account information you provide, such as your name, cafe name, email address, phone number, GSTIN/FSSAI
               details, menu items, table setup, and order/invoice records necessary to operate your POS and cloud
               dashboard.

@@ -41,7 +41,7 @@ export default async function TermsOfServicePage() {
           <section className="space-y-2">
             <h2 className="text-base font-extrabold text-[#1A2E05]">1. Acceptance of Terms</h2>
             <p>
-              By creating an account or using the Cafe OS platform operated by <strong>{contact.company_name}</strong>,
+              By creating an account or using the CafeSync platform operated by <strong>{contact.company_name}</strong>,
               you agree to be bound by these Terms of Service and our{' '}
               <Link href="/privacy-policy" className="text-[#3F6212] font-bold underline">
                 Privacy Policy

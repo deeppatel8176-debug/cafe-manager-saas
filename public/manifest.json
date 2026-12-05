@@ -1,6 +1,6 @@
 {
-  "name": "Cafe OS — Management & POS Suite",
-  "short_name": "Cafe OS",
+  "name": "CafeSync — Management & POS Suite",
+  "short_name": "CafeSync",
   "description": "Cloud SaaS POS, KDS, Table QR Ordering & GST Billing for Cafes",
   "start_url": "/login",
   "scope": "/",

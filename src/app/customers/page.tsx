@@ -485,7 +485,7 @@ export default function CustomersPage() {
                     .toUpperCase();
 
                   const whatsappMessage = encodeURIComponent(
-                    `Hello ${cust.name}! Greetings from ${settings.cafe_name || 'Cafe OS'} ☕\nThank you for choosing us. Your loyalty points balance is: ${cust.loyalty_points || 0} pts.\nWe look forward to serving you again soon!`
+                    `Hello ${cust.name}! Greetings from ${settings.cafe_name || 'CafeSync'} ☕\nThank you for choosing us. Your loyalty points balance is: ${cust.loyalty_points || 0} pts.\nWe look forward to serving you again soon!`
                   );
 
                   return (

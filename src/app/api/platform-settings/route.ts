@@ -7,7 +7,7 @@ const DEFAULT_SUPPORT_CONTACT = {
   support_email: 'support@cafemanager.io',
   support_phone: '+91 98765 43210',
   support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
-  company_name: 'Cafe OS Hospitality Technologies',
+  company_name: 'CafeSync Hospitality Technologies',
   office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
 };
 

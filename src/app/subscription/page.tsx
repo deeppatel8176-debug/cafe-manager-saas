@@ -120,7 +120,7 @@ export default function SubscriptionPage() {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
-        name: 'Cafe OS SaaS',
+        name: 'CafeSync SaaS',
         description: `${orderData.planName} (${billingCycle === 'yearly' ? 'Annual' : 'Monthly'})`,
         order_id: orderData.orderId,
         prefill: {
@@ -203,10 +203,10 @@ export default function SubscriptionPage() {
       {isPaywall && (
         <div className="flex items-center justify-between pb-4 border-b border-[#E3E7DF]/70">
           <div className="flex items-center gap-3">
-            <img src="/icon.png" alt="Cafe OS" className="h-10 w-10 rounded-full shadow-xs" />
+            <img src="/icon.png" alt="CafeSync" className="h-10 w-10 rounded-full shadow-xs" />
             <div>
               <span className="font-extrabold text-base text-[#1A2E05] block leading-tight">
-                Cafe OS — Activate Your Plan
+                CafeSync — Activate Your Plan
               </span>
               <span className="text-xs text-[#656D5E]">
                 Signed in as {currentProfile?.email || tenantInfo?.name}
@@ -272,7 +272,7 @@ export default function SubscriptionPage() {
           <div className="text-xs">
             <p className="font-extrabold text-sm">Complete Your Subscription to Unlock Dashboard</p>
             <p className="text-[#3F6212] mt-0.5">
-              Choose a plan below and complete your payment via Razorpay to start using Cafe OS POS.
+              Choose a plan below and complete your payment via Razorpay to start using CafeSync POS.
             </p>
           </div>
         </div>
