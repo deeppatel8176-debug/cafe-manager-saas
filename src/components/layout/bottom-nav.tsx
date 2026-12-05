@@ -12,7 +12,7 @@ import { cn } from '@/lib/utils';
 export function BottomNav() {
   const pathname = usePathname();
   const { orders } = useCafeStore();
-  const { tenant } = useAuthStore();
+  const { tenant, currentProfile } = useAuthStore();
   const { toggleMobileSidebar } = useUiStore();
 
   const isOnboardingPaywall =
@@ -45,12 +45,15 @@ export function BottomNav() {
     (o) => o.payment_status === 'unpaid' && o.order_status !== 'cancelled'
   ).length;
 
+  const role = currentProfile?.role || 'cashier';
+
   const navItems = [
     {
       title: 'POS',
       href: '/pos',
       icon: Coffee,
       highlight: true,
+      roles: ['super_admin', 'manager', 'cashier', 'waiter'],
     },
     {
       title: 'Orders',
@@ -58,6 +61,7 @@ export function BottomNav() {
       icon: UtensilsCrossed,
       badge: unpaidCount > 0 ? unpaidCount : undefined,
       badgeColor: 'bg-[#3F6212]',
+      roles: ['super_admin', 'manager', 'cashier'],
     },
     {
       title: 'Kitchen',
@@ -65,13 +69,15 @@ export function BottomNav() {
       icon: ChefHat,
       badge: preparingCount > 0 ? preparingCount : undefined,
       badgeColor: 'bg-rose-500',
+      roles: ['super_admin', 'manager', 'cashier', 'kitchen_staff'],
     },
     {
       title: 'Tables',
       href: '/tables',
       icon: Grid,
+      roles: ['super_admin', 'manager', 'cashier'],
     },
-  ];
+  ].filter((item) => item.roles.includes(role));
 
   return (
     <nav className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white/95 backdrop-blur-md border-t border-[#E3E7DF] px-2 py-1 flex items-center justify-around select-none">

@@ -2,7 +2,7 @@
 // CAFE MANAGEMENT & POS SOFTWARE - TYPESCRIPT DATA CONTRACTS
 // ==============================================================================
 
-export type UserRole = 'super_admin' | 'manager' | 'cashier' | 'kitchen_staff';
+export type UserRole = 'super_admin' | 'manager' | 'cashier' | 'kitchen_staff' | 'waiter';
 
 export type OrderType = 'dine_in' | 'takeaway' | 'delivery';
 

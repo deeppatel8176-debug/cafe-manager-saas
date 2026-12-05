@@ -70,7 +70,7 @@ export function Sidebar() {
       href: '/pos',
       icon: Coffee,
       shortcut: 'F2',
-      roles: ['super_admin', 'manager', 'cashier'],
+      roles: ['super_admin', 'manager', 'cashier', 'waiter'],
       highlight: true,
     },
     {
@@ -161,6 +161,7 @@ export function Sidebar() {
     manager: { label: 'Store Manager', badgeClass: 'bg-blue-100 text-blue-800 border-blue-300' },
     cashier: { label: 'Cashier Staff', badgeClass: 'bg-emerald-100 text-emerald-800 border-emerald-300' },
     kitchen_staff: { label: 'Kitchen Chef', badgeClass: 'bg-amber-100 text-amber-800 border-amber-300' },
+    waiter: { label: 'Waiter (POS)', badgeClass: 'bg-[#ECFCCB] text-[#3F6212] border-[#D9F99D]' },
   };
 
   return (
@@ -216,35 +217,35 @@ export function Sidebar() {
           </button>
         </div>
 
-      {/* Role Switcher Pill */}
+      {/* Current Session / Role Pill */}
       <div className="px-3 pt-3 pb-2">
         <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg p-2.5">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-[10px] font-semibold tracking-wider text-[#656D5E] uppercase">
               Current Session
             </span>
-            <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded border', roleLabels[role].badgeClass)}>
-              {roleLabels[role].label}
+            <span className={cn('text-[10px] font-medium px-1.5 py-0.5 rounded border', roleLabels[role]?.badgeClass || roleLabels.cashier.badgeClass)}>
+              {roleLabels[role]?.label || role}
             </span>
           </div>
-          <p className="text-xs font-semibold text-[#1A2E05] truncate mb-2">
+          <p className="text-xs font-semibold text-[#1A2E05] truncate mb-1.5">
             {currentProfile?.full_name || 'Staff Member'}
           </p>
 
-          <div className="flex items-center gap-1 text-[11px] text-[#656D5E]">
-            <ArrowRightLeft className="w-3 h-3 text-[#3F6212]" />
-            <span className="text-[10px] text-[#656D5E]">Fast switch:</span>
-            <select
-              value={role}
-              onChange={(e) => switchUser(e.target.value as UserRole)}
-              className="text-xs bg-white border border-[#E3E7DF] rounded px-1.5 py-0.5 text-[#1A2E05] focus:outline-none focus:ring-1 focus:ring-[#3F6212] cursor-pointer"
+          {(role === 'super_admin' || role === 'manager') ? (
+            <Link
+              href="/settings?tab=staff"
+              onClick={closeMobileSidebar}
+              className="flex items-center justify-between text-[11px] font-medium text-[#3F6212] hover:underline pt-1 border-t border-[#E3E7DF]"
             >
-              <option value="super_admin">Admin</option>
-              <option value="manager">Manager</option>
-              <option value="cashier">Cashier</option>
-              <option value="kitchen_staff">Kitchen Chef</option>
-            </select>
-          </div>
+              <span>Manage Staff Logins</span>
+              <span>→</span>
+            </Link>
+          ) : (
+            <p className="text-[10px] text-[#656D5E] pt-1 border-t border-[#E3E7DF]">
+              Role-locked login session
+            </p>
+          )}
         </div>
       </div>
 

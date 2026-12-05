@@ -39,7 +39,7 @@ export const useAuthStore = create<AuthState>()(
               currentProfile: res.profile,
               tenant: res.tenant || null,
               isAuthenticated: true,
-              allStaff: [res.profile],
+              allStaff: Array.isArray(res.staff) && res.staff.length > 0 ? res.staff : [res.profile],
             });
           }
         } catch (err) {

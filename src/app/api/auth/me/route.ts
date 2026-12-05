@@ -42,10 +42,23 @@ export async function GET() {
     const tenantRes = await query(`SELECT * FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]);
     const settingsRes = await query(`SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`, [tenantId]);
 
+    let staffRows = profile ? [profile] : [];
+    if (profile && (profile.role === 'super_admin' || profile.role === 'manager')) {
+      const staffRes = await query(
+        `SELECT id, full_name, email, phone, role, is_active, pin_code, created_at
+         FROM profiles WHERE tenant_id = $1 ORDER BY created_at ASC`,
+        [tenantId]
+      );
+      if (staffRes.rows.length > 0) {
+        staffRows = staffRes.rows;
+      }
+    }
+
     return NextResponse.json({
       profile,
       tenant: tenantRes.rows[0] || null,
       settings: settingsRes.rows[0] || null,
+      staff: staffRows,
     });
   } catch (err: any) {
     console.error('Error in /api/auth/me:', err);

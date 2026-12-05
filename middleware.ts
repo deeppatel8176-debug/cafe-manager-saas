@@ -56,9 +56,20 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // If authenticated and on login/register -> Redirect to /dashboard
+  // If authenticated and on login/register -> Redirect to role home
   if (sessionUser && isPublic && pathname !== '/') {
-    return NextResponse.redirect(new URL('/dashboard', request.url));
+    const roleHome =
+      sessionUser.role === 'waiter' || sessionUser.role === 'cashier'
+        ? '/pos'
+        : sessionUser.role === 'kitchen_staff'
+        ? '/kitchen'
+        : '/dashboard';
+    return NextResponse.redirect(new URL(roleHome, request.url));
+  }
+
+  // Waiter role restriction: POS Terminal (/pos) ONLY — all other pages hidden/blocked
+  if (sessionUser?.role === 'waiter' && !isPublic && pathname !== '/pos' && !pathname.startsWith('/pos/')) {
+    return NextResponse.redirect(new URL('/pos', request.url));
   }
 
   return NextResponse.next();

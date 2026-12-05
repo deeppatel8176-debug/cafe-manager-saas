@@ -73,6 +73,10 @@ export async function loginAction(formData: FormData) {
 
     if (isSubInactive) {
       redirectTarget = '/subscription?onboarding=1';
+    } else if (user.role === 'waiter' || user.role === 'cashier') {
+      redirectTarget = '/pos';
+    } else if (user.role === 'kitchen_staff') {
+      redirectTarget = '/kitchen';
     }
   } catch (err: any) {
     console.error('Login error:', err);
