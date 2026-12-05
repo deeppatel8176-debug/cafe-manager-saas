@@ -22,25 +22,47 @@ export async function generateInvoicePdf({
   const element = document.getElementById(elementId);
 
   if (element) {
-    // Render the receipt DOM element to a high-res canvas (scale 2 for sharpness)
+    if (typeof document !== 'undefined' && document.fonts?.ready) {
+      await document.fonts.ready;
+    }
+
+    // Render the receipt DOM element to a high-res canvas (scale 2.5 for sharpness)
     const canvas = await html2canvas(element, {
       scale: 2.5,
       useCORS: true,
       backgroundColor: '#ffffff',
       logging: false,
+      scrollX: 0,
+      scrollY: 0,
+      width: element.offsetWidth,
+      height: element.scrollHeight,
+      onclone: (clonedDoc) => {
+        const clonedEl = clonedDoc.getElementById(elementId);
+        if (clonedEl) {
+          clonedEl.style.overflow = 'visible';
+          clonedEl.style.boxShadow = 'none';
+          clonedEl.style.borderRadius = '0';
+          clonedEl.querySelectorAll('.truncate').forEach((node) => {
+            node.classList.remove('truncate');
+            (node as HTMLElement).style.whiteSpace = 'normal';
+            (node as HTMLElement).style.overflow = 'visible';
+          });
+        }
+      },
     });
 
     const imgData = canvas.toDataURL('image/png');
     const pdfWidthMm = 80; // Standard 80mm thermal paper width
-    const pdfHeightMm = (canvas.height * pdfWidthMm) / canvas.width;
+    const innerWidthMm = pdfWidthMm - 4;
+    const innerHeightMm = (canvas.height * innerWidthMm) / canvas.width;
 
     const pdf = new jsPDF({
       orientation: 'portrait',
       unit: 'mm',
-      format: [pdfWidthMm, Math.max(100, pdfHeightMm)],
+      format: [pdfWidthMm, Math.max(100, innerHeightMm + 6)],
     });
 
-    pdf.addImage(imgData, 'PNG', 0, 0, pdfWidthMm, pdfHeightMm, '', 'FAST');
+    pdf.addImage(imgData, 'PNG', 2, 2, innerWidthMm, innerHeightMm, '', 'FAST');
 
     const blob = pdf.output('blob');
     const file = new File([blob], filename, { type: 'application/pdf' });

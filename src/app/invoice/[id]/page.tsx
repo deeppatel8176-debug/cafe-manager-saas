@@ -54,7 +54,7 @@ export default function InvoicePublicPage() {
     setIsGeneratingPdf(true);
     try {
       const { pdf, filename } = await generateInvoicePdf({
-        elementId: 'digital-thermal-receipt',
+        elementId: 'thermal-receipt-print-area',
         order,
         settings,
       });
@@ -125,8 +125,8 @@ export default function InvoicePublicPage() {
 
       {/* 80mm Thermal Receipt */}
       <div
-        id="digital-thermal-receipt"
-        className="w-[85mm] max-w-full bg-white border border-zinc-300 shadow-lg rounded-xl p-5 font-mono text-[11px] leading-tight text-black"
+        id="thermal-receipt-print-area"
+        className="w-[85mm] max-w-full bg-white border border-zinc-300 shadow-lg rounded-xl p-5 font-mono text-[11px] leading-[1.45] text-black"
       >
         {/* Header / Cafe Info */}
         <div className="text-center pb-2 border-b border-black">
@@ -188,8 +188,8 @@ export default function InvoicePublicPage() {
           <div className="divide-y divide-dotted divide-zinc-300">
             {(order.items || []).map((item) => (
               <div key={item.id} className="py-1">
-                <div className="flex justify-between text-[10px]">
-                  <span className="w-1/2 font-semibold truncate">
+                <div className="flex justify-between items-start text-[10px]">
+                  <span className="w-1/2 font-semibold break-words pr-1">
                     {item.item_name}
                     {item.variant_name ? ` (${item.variant_name})` : ''}
                   </span>
