@@ -4,6 +4,7 @@ import { Sidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { ToastContainer } from '@/components/ui/toast';
+import { ThemeToggle } from '@/components/ui/theme-toggle';
 
 export const metadata: Metadata = {
   title: 'CafeSync — Management & POS Suite',
@@ -40,6 +41,9 @@ export default function RootLayout({
 
         {/* Global Toast Notifications */}
         <ToastContainer />
+
+        {/* Floating Light / Dark Mode Toggle */}
+        <ThemeToggle />
       </body>
     </html>
   );
