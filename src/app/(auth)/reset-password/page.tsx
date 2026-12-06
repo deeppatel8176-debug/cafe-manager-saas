@@ -1,10 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
-import { Lock, Eye, EyeOff, Loader2, Coffee } from 'lucide-react';
+import React, { Suspense, useState } from 'react';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Lock, Eye, EyeOff, Loader2, Coffee, ArrowLeft } from 'lucide-react';
 import { resetPasswordAction } from '../actions';
 
-export default function ResetPasswordPage() {
+function ResetPasswordForm() {
+  const searchParams = useSearchParams();
+  const token = searchParams.get('token') || '';
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
@@ -33,63 +37,91 @@ export default function ResetPasswordPage() {
 
   return (
     <div className="w-full max-w-md">
-      <div className="bg-white/90 backdrop-blur-sm rounded-3xl shadow-2xl shadow-amber-200/40 border border-[#E3E7DF] overflow-hidden">
-        <div className="bg-gradient-to-br from-amber-600 to-orange-600 px-8 py-7 text-white text-center">
+      <div className="bg-white rounded-3xl shadow-xl border border-[#E3E7DF] overflow-hidden">
+        <div className="bg-[#3F6212] px-8 py-7 text-white text-center">
           <div className="flex items-center justify-center mb-2">
-            <div className="h-12 w-12 rounded-2xl bg-white/20 flex items-center justify-center border border-white/30">
+            <div className="h-12 w-12 rounded-2xl bg-white/15 flex items-center justify-center border border-white/25">
               <Coffee className="w-7 h-7 text-white" />
             </div>
           </div>
           <h1 className="text-2xl font-bold">Set New Password</h1>
-          <p className="text-[#ECFCCB] text-sm mt-1">Choose a strong password</p>
+          <p className="text-[#ECFCCB] text-sm mt-1">Choose a strong password (min 6 characters)</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
-          {error && (
-            <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
-          )}
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700">New Password</label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="password"
-                type={showPassword ? 'text' : 'password'}
-                required
-                minLength={6}
-                placeholder="Min 6 characters"
-                className="w-full pl-10 pr-11 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
-              />
-              <button type="button" onClick={() => setShowPassword(!showPassword)} className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400">
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
+        {!token ? (
+          <div className="px-8 py-7 text-center space-y-4">
+            <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
+              Invalid or missing password reset link. Please verify your account again.
+            </p>
+            <Link
+              href="/forgot-password"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#3F6212] hover:underline"
+            >
+              <ArrowLeft className="w-4 h-4" /> Go to Forgot Password
+            </Link>
           </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
+            <input type="hidden" name="token" value={token} />
 
-          <div className="space-y-1.5">
-            <label className="text-xs font-semibold text-zinc-700">Confirm Password</label>
-            <div className="relative">
-              <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-              <input
-                name="confirm_password"
-                type="password"
-                required
-                placeholder="Repeat password"
-                className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
-              />
+            {error && (
+              <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>
+            )}
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1A2E05]">New Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="password"
+                  type={showPassword ? 'text' : 'password'}
+                  required
+                  minLength={6}
+                  placeholder="Min 6 characters"
+                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  className="absolute right-3.5 top-1/2 -translate-y-1/2 text-zinc-400"
+                >
+                  {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                </button>
+              </div>
             </div>
-          </div>
 
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-700 hover:to-orange-700 text-white font-semibold py-3 rounded-xl transition-all shadow-md disabled:opacity-60 flex items-center justify-center gap-2"
-          >
-            {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Update Password'}
-          </button>
-        </form>
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-[#1A2E05]">Confirm Password</label>
+              <div className="relative">
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                <input
+                  name="confirm_password"
+                  type="password"
+                  required
+                  placeholder="Repeat password"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-semibold py-3 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+            >
+              {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Saving...</> : 'Update Password'}
+            </button>
+          </form>
+        )}
       </div>
     </div>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<div className="text-xs text-[#656D5E]">Loading...</div>}>
+      <ResetPasswordForm />
+    </Suspense>
   );
 }

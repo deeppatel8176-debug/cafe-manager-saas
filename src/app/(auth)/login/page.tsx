@@ -11,10 +11,14 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
   const [error, setError] = useState('');
+  const [resetSuccess, setResetSuccess] = useState(false);
 
   // Clear any leftover tenant data from previous sessions
   React.useEffect(() => {
     try {
+      if (new URLSearchParams(window.location.search).get('reset') === '1') {
+        setResetSuccess(true);
+      }
       localStorage.removeItem('saas-cafe-management-store-v2');
       localStorage.removeItem('saas-cafe-auth-session-v2');
       localStorage.removeItem('petpooja-cart-store-v2');
@@ -88,6 +92,12 @@ export default function LoginPage() {
             </p>
           </div>
         </div>
+
+        {resetSuccess && (
+          <div className="bg-[#ECFCCB] border border-[#D9F99D] rounded-xl px-4 py-3 text-sm text-[#3F6212] font-medium mb-4">
+            Password updated successfully! Please sign in with your new password.
+          </div>
+        )}
 
         {error && (
           <div className="bg-red-50 border border-red-200 rounded-xl px-3.5 py-2.5 text-xs text-red-700 font-medium flex items-center gap-2">

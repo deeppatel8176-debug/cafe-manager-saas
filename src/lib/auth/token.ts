@@ -68,3 +68,44 @@ export async function verifyTableQrToken(
   const expected = await signTableQrToken(tenantId, tableNumber);
   return token.trim() === expected;
 }
+
+export interface PasswordResetPayload {
+  id: string;
+  email: string;
+  hp: string; // prefix of current password_hash so token becomes invalid once password changes
+  exp: number;
+}
+
+export async function signPasswordResetToken(
+  userId: string,
+  email: string,
+  passwordHashPrefix: string
+): Promise<string> {
+  const payload: PasswordResetPayload = {
+    id: userId,
+    email: email.toLowerCase(),
+    hp: passwordHashPrefix,
+    exp: Date.now() + 30 * 60 * 1000, // 30 minutes
+  };
+  const encoded = base64UrlEncode(JSON.stringify(payload));
+  const signature = await sign(encoded);
+  return `${encoded}.${signature}`;
+}
+
+export async function verifyPasswordResetToken(token: string): Promise<PasswordResetPayload | null> {
+  try {
+    const parts = token.split('.');
+    if (parts.length !== 2) return null;
+    const [encodedPayload, receivedSignature] = parts;
+    const expectedSignature = await sign(encodedPayload);
+    if (receivedSignature !== expectedSignature) return null;
+
+    const parsed = JSON.parse(base64UrlDecode(encodedPayload)) as PasswordResetPayload;
+    if (!parsed?.id || !parsed?.email || !parsed?.exp || Date.now() > parsed.exp) {
+      return null;
+    }
+    return parsed;
+  } catch {
+    return null;
+  }
+}

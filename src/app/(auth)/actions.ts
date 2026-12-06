@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import crypto from 'crypto';
 import { query } from '@/lib/db';
 import { createSession, deleteSession } from '@/lib/auth/session';
+import { signPasswordResetToken, verifyPasswordResetToken } from '@/lib/auth/token';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
 
 // ─── LOGIN ────────────────────────────────────────────────────────────────────
@@ -382,30 +383,144 @@ export async function adminLoginAction(formData: FormData) {
 // ─── FORGOT PASSWORD ──────────────────────────────────────────────────────────
 export async function forgotPasswordAction(formData: FormData) {
   const identifier = (formData.get('email') as string || '').trim().toLowerCase();
+  const phoneInput = (formData.get('phone') as string || '').replace(/\D/g, '');
 
-  const res = await query(
-    `SELECT id, email FROM profiles WHERE lower(email) = lower($1) LIMIT 1`,
-    [identifier]
-  );
-
-  if (res.rows.length === 0) {
-    return { error: 'No account found with this username or email.' };
+  if (!identifier) {
+    return { error: 'Please enter your registered email address.' };
   }
 
-  return {
-    success: true,
-    message: 'Password reset request received. Please contact your system administrator to reset your password.',
-  };
+  const rl = checkRateLimit(`forgot:${identifier}`, 5, 60_000);
+  if (!rl.allowed) {
+    return { error: `Too many attempts. Please wait ${rl.retryAfterSeconds}s and try again.` };
+  }
+
+  try {
+    const res = await query(
+      `SELECT id, full_name, email, phone, is_active, password_hash
+       FROM profiles
+       WHERE lower(email) = lower($1)
+          OR lower(COALESCE(username, '')) = lower($1)
+       LIMIT 1`,
+      [identifier]
+    );
+
+    if (res.rows.length === 0) {
+      return { error: 'No account found with this email address.' };
+    }
+
+    const user = res.rows[0];
+    if (!user.is_active) {
+      return { error: 'This account is deactivated. Please contact your store owner or support.' };
+    }
+
+    const hp = String(user.password_hash || '').slice(0, 16);
+    const resetToken = await signPasswordResetToken(user.id, user.email, hp);
+    const appUrl =
+      process.env.NEXT_PUBLIC_APP_URL ||
+      (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://cafe-manager-saas.vercel.app');
+    const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
+
+    // If Resend email API is configured and phone wasn't explicitly used, send reset email
+    const resendKey = process.env.RESEND_API_KEY;
+    if (resendKey && !phoneInput) {
+      const emailRes = await fetch('https://api.resend.com/emails', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${resendKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          from: process.env.RESEND_FROM_EMAIL || 'CafeSync <onboarding@resend.dev>',
+          to: [user.email],
+          subject: 'Reset your CafeSync password',
+          html: `<p>Hi ${user.full_name || 'Cafe Owner'},</p><p>Click the link below to reset your CafeSync password (valid for 30 minutes):</p><p><a href="${resetLink}">${resetLink}</a></p>`,
+        }),
+      });
+      if (emailRes.ok) {
+        return {
+          success: true,
+          mode: 'email' as const,
+          message: `Password reset link sent to ${user.email}.`,
+        };
+      }
+    }
+
+    // Instant self-service verification using registered phone number
+    const cleanStoredPhone = String(user.phone || '').replace(/\D/g, '');
+    if (!phoneInput || phoneInput.length < 10) {
+      return {
+        error: 'Please enter your registered 10-digit mobile number to verify your account.',
+      };
+    }
+
+    if (!cleanStoredPhone || cleanStoredPhone.slice(-10) !== phoneInput.slice(-10)) {
+      return {
+        error: 'Registered mobile number does not match this email account.',
+      };
+    }
+
+    return {
+      success: true,
+      mode: 'instant' as const,
+      resetToken,
+      message: 'Account verified! Redirecting you to set a new password...',
+    };
+  } catch (err: any) {
+    console.error('Forgot password error:', err);
+    return { error: 'Could not process password reset. Please try again.' };
+  }
 }
 
 // ─── RESET PASSWORD ───────────────────────────────────────────────────────────
 export async function resetPasswordAction(formData: FormData) {
+  const token = (formData.get('token') as string || '').trim();
   const password = formData.get('password') as string;
+  const confirm = formData.get('confirm_password') as string;
+
+  if (!token) {
+    return { error: 'Missing or invalid reset token. Please request a new password reset.' };
+  }
 
   if (!password || password.length < 6) {
     return { error: 'Password must be at least 6 characters long.' };
   }
 
+  if (confirm !== undefined && confirm !== null && password !== confirm) {
+    return { error: 'Passwords do not match.' };
+  }
+
+  const payload = await verifyPasswordResetToken(token);
+  if (!payload) {
+    return { error: 'This reset link has expired or is invalid. Please request a new one.' };
+  }
+
+  try {
+    const userRes = await query(
+      `SELECT id, email, password_hash, is_active FROM profiles WHERE id = $1 AND lower(email) = lower($2) LIMIT 1`,
+      [payload.id, payload.email]
+    );
+
+    if (userRes.rows.length === 0 || !userRes.rows[0].is_active) {
+      return { error: 'Account not found or inactive.' };
+    }
+
+    const currentHp = String(userRes.rows[0].password_hash || '').slice(0, 16);
+    if (currentHp !== payload.hp) {
+      return { error: 'This reset link has already been used. Please request a new one.' };
+    }
+
+    await query(
+      `UPDATE profiles
+       SET password_hash = crypt($1, gen_salt('bf', 10)),
+           updated_at = timezone('utc'::text, now())
+       WHERE id = $2`,
+      [password, payload.id]
+    );
+  } catch (err: any) {
+    console.error('Reset password error:', err);
+    return { error: 'Failed to update password. Please try again.' };
+  }
+
   revalidatePath('/', 'layout');
-  redirect('/dashboard');
+  redirect('/login?reset=1');
 }
