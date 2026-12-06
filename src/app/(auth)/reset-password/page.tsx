@@ -21,10 +21,26 @@ function ResetPasswordForm() {
   useEffect(() => {
     async function resolveVerifiedSession() {
       try {
+        try {
+          localStorage.removeItem('cafesync_pending_reset');
+        } catch {}
+
         if (hmacToken) {
           setCheckingSession(false);
           return;
         }
+
+        // Check URL hash directly (#access_token=...&type=magiclink/recovery)
+        if (typeof window !== 'undefined' && window.location.hash) {
+          const hashParams = new URLSearchParams(window.location.hash.replace(/^#/, ''));
+          const hashAccess = hashParams.get('access_token');
+          if (hashAccess) {
+            setAccessToken(hashAccess);
+            setCheckingSession(false);
+            return;
+          }
+        }
+
         if (supabase) {
           if (code) {
             await supabase.auth.exchangeCodeForSession(code).catch(() => {});

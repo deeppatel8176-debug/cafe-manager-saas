@@ -148,7 +148,7 @@ export default function LoginPage() {
         </div>
 
         {/* Email / Password Form */}
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form onSubmit={handleSubmit} autoComplete="off" className="space-y-4">
           <div className="space-y-1.5">
             <label className="text-xs font-semibold text-zinc-700 block">
               Username or Email
@@ -159,6 +159,7 @@ export default function LoginPage() {
                 name="email"
                 type="text"
                 required
+                autoComplete="off"
                 placeholder="owner@mycafe.in"
                 className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />
@@ -181,6 +182,7 @@ export default function LoginPage() {
                 name="password"
                 type={showPassword ? 'text' : 'password'}
                 required
+                autoComplete="new-password"
                 placeholder="••••••••"
                 className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />

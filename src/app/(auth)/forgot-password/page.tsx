@@ -2,19 +2,14 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import { Mail, KeyRound, ArrowLeft, Loader2, CheckCircle2, Coffee } from 'lucide-react';
+import { Mail, ArrowLeft, Loader2, CheckCircle2, Coffee } from 'lucide-react';
 import { forgotPasswordAction } from '../actions';
-import { supabase } from '@/lib/supabase/client';
 
 export default function ForgotPasswordPage() {
-  const router = useRouter();
   const [loading, setLoading] = useState(false);
-  const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [error, setError] = useState('');
   const [sentEmail, setSentEmail] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-  const [otp, setOtp] = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -26,34 +21,13 @@ export default function ForgotPasswordPage() {
     if (result?.error) {
       setError(result.error);
     } else if (result?.success) {
+      try {
+        localStorage.setItem('cafesync_pending_reset', '1');
+      } catch {}
       setSentEmail(result.email || '');
       setSuccessMsg(result.message || 'Verification email sent!');
     }
     setLoading(false);
-  }
-
-  async function handleVerifyOtp(e: React.FormEvent) {
-    e.preventDefault();
-    if (!supabase || !sentEmail || !otp.trim()) return;
-    setVerifyingOtp(true);
-    setError('');
-
-    try {
-      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
-        email: sentEmail,
-        token: otp.trim(),
-        type: 'email',
-      });
-      if (verifyErr || !data?.session?.access_token) {
-        setError(verifyErr?.message || 'Invalid or expired 6-digit code. Please check your email.');
-        setVerifyingOtp(false);
-        return;
-      }
-      router.push('/reset-password');
-    } catch {
-      setError('Failed to verify code. Please try again.');
-      setVerifyingOtp(false);
-    }
   }
 
   return (
@@ -66,56 +40,28 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
           <h1 className="text-2xl font-bold">Reset Password</h1>
-          <p className="text-[#ECFCCB] text-sm mt-1">We&apos;ll send a verification email to your inbox</p>
+          <p className="text-[#ECFCCB] text-sm mt-1">We&apos;ll send a verification link to your inbox</p>
         </div>
 
         <div className="px-8 py-7">
           {sentEmail ? (
-            <div className="space-y-4">
-              <div className="text-center space-y-2">
-                <div className="flex items-center justify-center">
-                  <div className="w-14 h-14 rounded-full bg-[#ECFCCB] flex items-center justify-center">
-                    <CheckCircle2 className="w-7 h-7 text-[#3F6212]" />
-                  </div>
+            <div className="text-center space-y-4">
+              <div className="flex items-center justify-center">
+                <div className="w-16 h-16 rounded-full bg-[#ECFCCB] flex items-center justify-center">
+                  <CheckCircle2 className="w-8 h-8 text-[#3F6212]" />
                 </div>
-                <p className="text-sm font-semibold text-[#1A2E05]">{successMsg}</p>
-                <p className="text-xs text-[#656D5E]">
-                  Click the link in your email, or enter the 6-digit verification code below:
+              </div>
+              <div className="space-y-1.5">
+                <p className="text-sm font-semibold text-[#1A2E05]">
+                  Verification link sent to <span className="text-[#3F6212]">{sentEmail}</span>
+                </p>
+                <p className="text-xs text-[#656D5E] leading-relaxed">
+                  Open the email (&quot;Your sign-in link&quot;) in your inbox or spam folder and click the <strong>Sign in</strong> link to set your new password.
                 </p>
               </div>
-
-              {error && (
-                <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-xs text-red-700">
-                  {error}
-                </div>
-              )}
-
-              <form onSubmit={handleVerifyOtp} className="space-y-3">
-                <div className="relative">
-                  <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                  <input
-                    type="text"
-                    inputMode="numeric"
-                    maxLength={8}
-                    value={otp}
-                    onChange={(e) => setOtp(e.target.value)}
-                    placeholder="Enter 6-digit code from email"
-                    required
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm font-mono tracking-widest text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212]"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  disabled={verifyingOtp || otp.trim().length < 6}
-                  className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-semibold py-3 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  {verifyingOtp ? <><Loader2 className="w-4 h-4 animate-spin" /> Verifying Code...</> : 'Verify Code & Continue'}
-                </button>
-              </form>
-
-              <div className="text-center pt-1">
-                <Link href="/login" className="inline-flex items-center gap-2 text-[#3F6212] font-semibold hover:text-[#1A2E05] text-xs">
-                  <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
+              <div className="pt-2">
+                <Link href="/login" className="inline-flex items-center gap-2 text-[#3F6212] font-semibold hover:text-[#1A2E05] text-sm">
+                  <ArrowLeft className="w-4 h-4" /> Back to Login
                 </Link>
               </div>
             </div>
@@ -146,7 +92,7 @@ export default function ForgotPasswordPage() {
                 disabled={loading}
                 className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-semibold py-3 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
               >
-                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending Email...</> : 'Send Verification Email'}
+                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending Email...</> : 'Send Verification Link'}
               </button>
 
               <div className="text-center">
