@@ -1,17 +1,45 @@
 'use client';
 
-import React, { Suspense, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Lock, Eye, EyeOff, Loader2, Coffee, ArrowLeft } from 'lucide-react';
 import { resetPasswordAction } from '../actions';
+import { supabase } from '@/lib/supabase/client';
 
 function ResetPasswordForm() {
   const searchParams = useSearchParams();
-  const token = searchParams.get('token') || '';
+  const hmacToken = searchParams.get('token') || '';
+  const code = searchParams.get('code') || '';
+
+  const [accessToken, setAccessToken] = useState('');
+  const [checkingSession, setCheckingSession] = useState(true);
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    async function resolveVerifiedSession() {
+      try {
+        if (hmacToken) {
+          setCheckingSession(false);
+          return;
+        }
+        if (supabase) {
+          if (code) {
+            await supabase.auth.exchangeCodeForSession(code).catch(() => {});
+          }
+          const { data } = await supabase.auth.getSession();
+          if (data?.session?.access_token) {
+            setAccessToken(data.session.access_token);
+          }
+        }
+      } finally {
+        setCheckingSession(false);
+      }
+    }
+    resolveVerifiedSession();
+  }, [hmacToken, code]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -35,6 +63,8 @@ function ResetPasswordForm() {
     }
   }
 
+  const isVerified = Boolean(accessToken || hmacToken);
+
   return (
     <div className="w-full max-w-md">
       <div className="bg-white rounded-3xl shadow-xl border border-[#E3E7DF] overflow-hidden">
@@ -48,10 +78,15 @@ function ResetPasswordForm() {
           <p className="text-[#ECFCCB] text-sm mt-1">Choose a strong password (min 6 characters)</p>
         </div>
 
-        {!token ? (
+        {checkingSession ? (
+          <div className="px-8 py-10 text-center space-y-2">
+            <Loader2 className="w-6 h-6 animate-spin text-[#3F6212] mx-auto" />
+            <p className="text-xs text-[#656D5E]">Verifying email reset session...</p>
+          </div>
+        ) : !isVerified ? (
           <div className="px-8 py-7 text-center space-y-4">
             <p className="text-sm text-red-700 bg-red-50 border border-red-200 rounded-xl px-4 py-3">
-              Invalid or missing password reset link. Please verify your account again.
+              Email verification required. Please request a verification email first and click the link or enter the 6-digit code.
             </p>
             <Link
               href="/forgot-password"
@@ -62,7 +97,8 @@ function ResetPasswordForm() {
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="px-8 py-7 space-y-5">
-            <input type="hidden" name="token" value={token} />
+            {accessToken && <input type="hidden" name="access_token" value={accessToken} />}
+            {hmacToken && <input type="hidden" name="token" value={hmacToken} />}
 
             {error && (
               <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">{error}</div>

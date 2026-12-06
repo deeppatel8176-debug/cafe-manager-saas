@@ -3,14 +3,18 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Mail, Phone, ArrowLeft, Loader2, CheckCircle2, Coffee } from 'lucide-react';
+import { Mail, KeyRound, ArrowLeft, Loader2, CheckCircle2, Coffee } from 'lucide-react';
 import { forgotPasswordAction } from '../actions';
+import { supabase } from '@/lib/supabase/client';
 
 export default function ForgotPasswordPage() {
   const router = useRouter();
   const [loading, setLoading] = useState(false);
+  const [verifyingOtp, setVerifyingOtp] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
+  const [sentEmail, setSentEmail] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
+  const [otp, setOtp] = useState('');
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -21,17 +25,34 @@ export default function ForgotPasswordPage() {
 
     if (result?.error) {
       setError(result.error);
-      setLoading(false);
     } else if (result?.success) {
-      if (result.mode === 'instant' && result.resetToken) {
-        setSuccess(result.message || 'Verified! Redirecting...');
-        router.push(`/reset-password?token=${encodeURIComponent(result.resetToken)}`);
+      setSentEmail(result.email || '');
+      setSuccessMsg(result.message || 'Verification email sent!');
+    }
+    setLoading(false);
+  }
+
+  async function handleVerifyOtp(e: React.FormEvent) {
+    e.preventDefault();
+    if (!supabase || !sentEmail || !otp.trim()) return;
+    setVerifyingOtp(true);
+    setError('');
+
+    try {
+      const { data, error: verifyErr } = await supabase.auth.verifyOtp({
+        email: sentEmail,
+        token: otp.trim(),
+        type: 'email',
+      });
+      if (verifyErr || !data?.session?.access_token) {
+        setError(verifyErr?.message || 'Invalid or expired 6-digit code. Please check your email.');
+        setVerifyingOtp(false);
         return;
       }
-      setSuccess(result.message || 'Email sent!');
-      setLoading(false);
-    } else {
-      setLoading(false);
+      router.push('/reset-password');
+    } catch {
+      setError('Failed to verify code. Please try again.');
+      setVerifyingOtp(false);
     }
   }
 
@@ -45,25 +66,61 @@ export default function ForgotPasswordPage() {
             </div>
           </div>
           <h1 className="text-2xl font-bold">Reset Password</h1>
-          <p className="text-[#ECFCCB] text-sm mt-1">Verify your cafe owner details to set a new password</p>
+          <p className="text-[#ECFCCB] text-sm mt-1">We&apos;ll send a verification email to your inbox</p>
         </div>
 
         <div className="px-8 py-7">
-          {success ? (
-            <div className="text-center space-y-4">
-              <div className="flex items-center justify-center">
-                <div className="w-16 h-16 rounded-full bg-[#ECFCCB] flex items-center justify-center">
-                  <CheckCircle2 className="w-8 h-8 text-[#3F6212]" />
+          {sentEmail ? (
+            <div className="space-y-4">
+              <div className="text-center space-y-2">
+                <div className="flex items-center justify-center">
+                  <div className="w-14 h-14 rounded-full bg-[#ECFCCB] flex items-center justify-center">
+                    <CheckCircle2 className="w-7 h-7 text-[#3F6212]" />
+                  </div>
                 </div>
+                <p className="text-sm font-semibold text-[#1A2E05]">{successMsg}</p>
+                <p className="text-xs text-[#656D5E]">
+                  Click the link in your email, or enter the 6-digit verification code below:
+                </p>
               </div>
-              <p className="text-[#1A2E05] font-medium">{success}</p>
-              <p className="text-[#656D5E] text-sm">Follow the prompt to set your new password.</p>
-              <Link href="/login" className="inline-flex items-center gap-2 text-[#3F6212] font-semibold hover:text-[#1A2E05] text-sm">
-                <ArrowLeft className="w-4 h-4" /> Back to Login
-              </Link>
+
+              {error && (
+                <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-xs text-red-700">
+                  {error}
+                </div>
+              )}
+
+              <form onSubmit={handleVerifyOtp} className="space-y-3">
+                <div className="relative">
+                  <KeyRound className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
+                  <input
+                    type="text"
+                    inputMode="numeric"
+                    maxLength={8}
+                    value={otp}
+                    onChange={(e) => setOtp(e.target.value)}
+                    placeholder="Enter 6-digit code from email"
+                    required
+                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm font-mono tracking-widest text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  disabled={verifyingOtp || otp.trim().length < 6}
+                  className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-semibold py-3 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  {verifyingOtp ? <><Loader2 className="w-4 h-4 animate-spin" /> Verifying Code...</> : 'Verify Code & Continue'}
+                </button>
+              </form>
+
+              <div className="text-center pt-1">
+                <Link href="/login" className="inline-flex items-center gap-2 text-[#3F6212] font-semibold hover:text-[#1A2E05] text-xs">
+                  <ArrowLeft className="w-3.5 h-3.5" /> Back to Login
+                </Link>
+              </div>
             </div>
           ) : (
-            <form onSubmit={handleSubmit} className="space-y-4">
+            <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
                 <div className="bg-red-50 border border-red-200 rounded-xl px-4 py-3 text-sm text-red-700">
                   {error}
@@ -84,26 +141,12 @@ export default function ForgotPasswordPage() {
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-[#1A2E05] tracking-wide">Registered Mobile Number *</label>
-                <div className="relative">
-                  <Phone className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400" />
-                  <input
-                    name="phone"
-                    type="tel"
-                    required
-                    placeholder="10-digit phone used at registration"
-                    className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
-                  />
-                </div>
-              </div>
-
               <button
                 type="submit"
                 disabled={loading}
                 className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-semibold py-3 rounded-xl transition-all shadow-sm disabled:opacity-60 flex items-center justify-center gap-2 cursor-pointer"
               >
-                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Verifying...</> : 'Verify & Reset Password'}
+                {loading ? <><Loader2 className="w-4 h-4 animate-spin" /> Sending Email...</> : 'Send Verification Email'}
               </button>
 
               <div className="text-center">

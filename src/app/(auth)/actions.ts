@@ -4,9 +4,18 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import crypto from 'crypto';
 import { query } from '@/lib/db';
+import { createClient } from '@supabase/supabase-js';
 import { createSession, deleteSession } from '@/lib/auth/session';
 import { signPasswordResetToken, verifyPasswordResetToken } from '@/lib/auth/token';
 import { checkRateLimit } from '@/lib/auth/rate-limit';
+
+function getSupabaseAuthClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL || 'https://ljpyhufcvvxgkmszohpw.supabase.co';
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+  return createClient(url, key, {
+    auth: { persistSession: false, autoRefreshToken: false },
+  });
+}
 
 // ─── LOGIN ────────────────────────────────────────────────────────────────────
 export async function loginAction(formData: FormData) {
@@ -383,10 +392,9 @@ export async function adminLoginAction(formData: FormData) {
 // ─── FORGOT PASSWORD ──────────────────────────────────────────────────────────
 export async function forgotPasswordAction(formData: FormData) {
   const identifier = (formData.get('email') as string || '').trim().toLowerCase();
-  const phoneInput = (formData.get('phone') as string || '').replace(/\D/g, '');
 
-  if (!identifier) {
-    return { error: 'Please enter your registered email address.' };
+  if (!identifier || !identifier.includes('@')) {
+    return { error: 'Please enter a valid registered email address.' };
   }
 
   const rl = checkRateLimit(`forgot:${identifier}`, 5, 60_000);
@@ -396,16 +404,15 @@ export async function forgotPasswordAction(formData: FormData) {
 
   try {
     const res = await query(
-      `SELECT id, full_name, email, phone, is_active, password_hash
+      `SELECT id, full_name, email, is_active, password_hash
        FROM profiles
        WHERE lower(email) = lower($1)
-          OR lower(COALESCE(username, '')) = lower($1)
        LIMIT 1`,
       [identifier]
     );
 
     if (res.rows.length === 0) {
-      return { error: 'No account found with this email address.' };
+      return { error: 'No cafe account found with this email address.' };
     }
 
     const user = res.rows[0];
@@ -413,16 +420,16 @@ export async function forgotPasswordAction(formData: FormData) {
       return { error: 'This account is deactivated. Please contact your store owner or support.' };
     }
 
-    const hp = String(user.password_hash || '').slice(0, 16);
-    const resetToken = await signPasswordResetToken(user.id, user.email, hp);
     const appUrl =
       process.env.NEXT_PUBLIC_APP_URL ||
       (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : 'https://cafe-manager-saas.vercel.app');
-    const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
 
-    // If Resend email API is configured and phone wasn't explicitly used, send reset email
+    // Optional Resend email if configured
     const resendKey = process.env.RESEND_API_KEY;
-    if (resendKey && !phoneInput) {
+    if (resendKey) {
+      const hp = String(user.password_hash || '').slice(0, 16);
+      const resetToken = await signPasswordResetToken(user.id, user.email, hp);
+      const resetLink = `${appUrl}/reset-password?token=${encodeURIComponent(resetToken)}`;
       const emailRes = await fetch('https://api.resend.com/emails', {
         method: 'POST',
         headers: {
@@ -439,47 +446,43 @@ export async function forgotPasswordAction(formData: FormData) {
       if (emailRes.ok) {
         return {
           success: true,
-          mode: 'email' as const,
-          message: `Password reset link sent to ${user.email}.`,
+          email: user.email,
+          message: `Password reset link sent to ${user.email}. Please check your inbox.`,
         };
       }
     }
 
-    // Instant self-service verification using registered phone number
-    const cleanStoredPhone = String(user.phone || '').replace(/\D/g, '');
-    if (!phoneInput || phoneInput.length < 10) {
-      return {
-        error: 'Please enter your registered 10-digit mobile number to verify your account.',
-      };
-    }
+    // Send real verification email (6-digit OTP + clickable link) via Supabase Auth
+    const sb = getSupabaseAuthClient();
+    const { error: otpError } = await sb.auth.signInWithOtp({
+      email: user.email,
+      options: {
+        shouldCreateUser: true,
+        emailRedirectTo: `${appUrl}/reset-password`,
+      },
+    });
 
-    if (!cleanStoredPhone || cleanStoredPhone.slice(-10) !== phoneInput.slice(-10)) {
-      return {
-        error: 'Registered mobile number does not match this email account.',
-      };
+    if (otpError) {
+      return { error: otpError.message || 'Could not send verification email. Please try again.' };
     }
 
     return {
       success: true,
-      mode: 'instant' as const,
-      resetToken,
-      message: 'Account verified! Redirecting you to set a new password...',
+      email: user.email,
+      message: `Verification email sent to ${user.email}. Check your inbox (and spam) for the 6-digit code or reset link.`,
     };
   } catch (err: any) {
     console.error('Forgot password error:', err);
-    return { error: 'Could not process password reset. Please try again.' };
+    return { error: 'Could not send verification email. Please try again.' };
   }
 }
 
 // ─── RESET PASSWORD ───────────────────────────────────────────────────────────
 export async function resetPasswordAction(formData: FormData) {
+  const accessToken = (formData.get('access_token') as string || '').trim();
   const token = (formData.get('token') as string || '').trim();
   const password = formData.get('password') as string;
   const confirm = formData.get('confirm_password') as string;
-
-  if (!token) {
-    return { error: 'Missing or invalid reset token. Please request a new password reset.' };
-  }
 
   if (!password || password.length < 6) {
     return { error: 'Password must be at least 6 characters long.' };
@@ -489,33 +492,57 @@ export async function resetPasswordAction(formData: FormData) {
     return { error: 'Passwords do not match.' };
   }
 
-  const payload = await verifyPasswordResetToken(token);
-  if (!payload) {
-    return { error: 'This reset link has expired or is invalid. Please request a new one.' };
-  }
-
   try {
-    const userRes = await query(
-      `SELECT id, email, password_hash, is_active FROM profiles WHERE id = $1 AND lower(email) = lower($2) LIMIT 1`,
-      [payload.id, payload.email]
-    );
+    if (accessToken) {
+      // Verify Supabase recovery / OTP session token
+      const sb = getSupabaseAuthClient();
+      const { data, error: authErr } = await sb.auth.getUser(accessToken);
+      const verifiedEmail = data?.user?.email?.toLowerCase();
+      if (authErr || !verifiedEmail) {
+        return { error: 'Email verification expired or invalid. Please request a new reset email.' };
+      }
 
-    if (userRes.rows.length === 0 || !userRes.rows[0].is_active) {
-      return { error: 'Account not found or inactive.' };
+      const upd = await query(
+        `UPDATE profiles
+         SET password_hash = crypt($1, gen_salt('bf', 10)),
+             updated_at = timezone('utc'::text, now())
+         WHERE lower(email) = lower($2)
+         RETURNING id`,
+        [password, verifiedEmail]
+      );
+      if (upd.rows.length === 0) {
+        return { error: 'No CafeSync profile found for this verified email.' };
+      }
+    } else if (token) {
+      const payload = await verifyPasswordResetToken(token);
+      if (!payload) {
+        return { error: 'This reset link has expired or is invalid. Please request a new one.' };
+      }
+
+      const userRes = await query(
+        `SELECT id, email, password_hash, is_active FROM profiles WHERE id = $1 AND lower(email) = lower($2) LIMIT 1`,
+        [payload.id, payload.email]
+      );
+
+      if (userRes.rows.length === 0 || !userRes.rows[0].is_active) {
+        return { error: 'Account not found or inactive.' };
+      }
+
+      const currentHp = String(userRes.rows[0].password_hash || '').slice(0, 16);
+      if (currentHp !== payload.hp) {
+        return { error: 'This reset link has already been used. Please request a new one.' };
+      }
+
+      await query(
+        `UPDATE profiles
+         SET password_hash = crypt($1, gen_salt('bf', 10)),
+             updated_at = timezone('utc'::text, now())
+         WHERE id = $2`,
+        [password, payload.id]
+      );
+    } else {
+      return { error: 'Email verification is required before setting a new password.' };
     }
-
-    const currentHp = String(userRes.rows[0].password_hash || '').slice(0, 16);
-    if (currentHp !== payload.hp) {
-      return { error: 'This reset link has already been used. Please request a new one.' };
-    }
-
-    await query(
-      `UPDATE profiles
-       SET password_hash = crypt($1, gen_salt('bf', 10)),
-           updated_at = timezone('utc'::text, now())
-       WHERE id = $2`,
-      [password, payload.id]
-    );
   } catch (err: any) {
     console.error('Reset password error:', err);
     return { error: 'Failed to update password. Please try again.' };
