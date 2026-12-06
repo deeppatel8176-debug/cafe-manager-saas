@@ -16,7 +16,18 @@ export default function LoginPage() {
   // Clear any leftover tenant data from previous sessions
   React.useEffect(() => {
     try {
-      if (new URLSearchParams(window.location.search).get('reset') === '1') {
+      const search = window.location.search || '';
+      const hash = window.location.hash || '';
+      if (
+        hash.includes('access_token=') ||
+        search.includes('code=') ||
+        search.includes('token_hash=')
+      ) {
+        window.location.replace(`/reset-password${search}${hash}`);
+        return;
+      }
+
+      if (new URLSearchParams(search).get('reset') === '1') {
         setResetSuccess(true);
       }
       localStorage.removeItem('saas-cafe-management-store-v2');

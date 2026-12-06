@@ -158,16 +158,10 @@ export default function LandingPage() {
     // If Supabase email reset link landed on root (/) instead of /reset-password, forward to /reset-password
     const hash = window.location.hash || '';
     const search = window.location.search || '';
-    const isPendingReset = (() => {
-      try {
-        return localStorage.getItem('cafesync_pending_reset') === '1';
-      } catch {
-        return false;
-      }
-    })();
     if (
-      (hash.includes('access_token=') && (hash.includes('type=magiclink') || hash.includes('type=recovery'))) ||
-      (search.includes('code=') && isPendingReset)
+      hash.includes('access_token=') ||
+      search.includes('code=') ||
+      search.includes('token_hash=')
     ) {
       window.location.replace(`/reset-password${search}${hash}`);
       return;

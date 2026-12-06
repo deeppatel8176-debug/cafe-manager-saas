@@ -11,6 +11,8 @@ function ResetPasswordForm() {
   const searchParams = useSearchParams();
   const hmacToken = searchParams.get('token') || '';
   const code = searchParams.get('code') || '';
+  const tokenHash = searchParams.get('token_hash') || '';
+  const otpType = (searchParams.get('type') || 'magiclink') as 'magiclink' | 'recovery' | 'email';
 
   const [accessToken, setAccessToken] = useState('');
   const [checkingSession, setCheckingSession] = useState(true);
@@ -42,7 +44,9 @@ function ResetPasswordForm() {
         }
 
         if (supabase) {
-          if (code) {
+          if (tokenHash) {
+            await supabase.auth.verifyOtp({ token_hash: tokenHash, type: otpType }).catch(() => {});
+          } else if (code) {
             await supabase.auth.exchangeCodeForSession(code).catch(() => {});
           }
           const { data } = await supabase.auth.getSession();
@@ -55,7 +59,7 @@ function ResetPasswordForm() {
       }
     }
     resolveVerifiedSession();
-  }, [hmacToken, code]);
+  }, [hmacToken, code, tokenHash, otpType]);
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
