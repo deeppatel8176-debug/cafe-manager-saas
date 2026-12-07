@@ -48,6 +48,9 @@ export default function SettingsPage() {
   const [creatingStaff, setCreatingStaff] = useState(false);
   const [resetPwdId, setResetPwdId] = useState<string | null>(null);
   const [resetPwdValue, setResetPwdValue] = useState('');
+  const [pwdForm, setPwdForm] = useState({ current_password: '', new_password: '', confirm_password: '' });
+  const [pwdLoading, setPwdLoading] = useState(false);
+  const [pwdMsg, setPwdMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [formData, setFormData] = useState({
     ...settings,
     enable_dual_kot_printer: settings.enable_dual_kot_printer ?? true,
@@ -159,6 +162,37 @@ export default function SettingsPage() {
       }
     } catch {
       setStaffError('Network error while removing staff');
+    }
+  };
+
+  const handleChangeOwnPassword = async () => {
+    setPwdMsg(null);
+    if (!pwdForm.new_password || pwdForm.new_password.length < 6) {
+      setPwdMsg({ type: 'error', text: 'New password must be at least 6 characters.' });
+      return;
+    }
+    if (pwdForm.new_password !== pwdForm.confirm_password) {
+      setPwdMsg({ type: 'error', text: 'New password and confirm password do not match.' });
+      return;
+    }
+    setPwdLoading(true);
+    try {
+      const res = await fetch('/api/auth/change-password', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(pwdForm),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        setPwdMsg({ type: 'error', text: data.error || 'Could not update password.' });
+      } else {
+        setPwdMsg({ type: 'success', text: data.message || 'Password updated successfully!' });
+        setPwdForm({ current_password: '', new_password: '', confirm_password: '' });
+      }
+    } catch {
+      setPwdMsg({ type: 'error', text: 'Network error while updating password.' });
+    } finally {
+      setPwdLoading(false);
     }
   };
 
@@ -486,6 +520,85 @@ export default function SettingsPage() {
                     onChange={(e) => setFormData({ ...formData, tagline: e.target.value })}
                     placeholder="e.g. Specialty Coffee, Fresh Sourdough & Comfort Food"
                   />
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* Change Account Password */}
+            <Card className="border-[#E3E7DF]">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <KeyRound className="w-4 h-4 text-[#3F6212]" />
+                  Change Account Password
+                </CardTitle>
+                <CardDescription>
+                  Update your login password anytime (Google-linked accounts can leave Current Password blank to set one)
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                {pwdMsg && (
+                  <div
+                    className={`p-3 rounded-lg text-xs font-medium border ${
+                      pwdMsg.type === 'success'
+                        ? 'bg-[#ECFCCB] border-[#D9F99D] text-[#3F6212]'
+                        : 'bg-red-50 border-red-200 text-red-700'
+                    }`}
+                  >
+                    {pwdMsg.text}
+                  </div>
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                      Current Password
+                    </label>
+                    <Input
+                      type="password"
+                      autoComplete="current-password"
+                      placeholder="Current password"
+                      value={pwdForm.current_password}
+                      onChange={(e) => setPwdForm({ ...pwdForm, current_password: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                      New Password *
+                    </label>
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Min 6 characters"
+                      value={pwdForm.new_password}
+                      onChange={(e) => setPwdForm({ ...pwdForm, new_password: e.target.value })}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
+                      Confirm New Password *
+                    </label>
+                    <Input
+                      type="password"
+                      autoComplete="new-password"
+                      placeholder="Repeat new password"
+                      value={pwdForm.confirm_password}
+                      onChange={(e) => setPwdForm({ ...pwdForm, confirm_password: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    disabled={pwdLoading}
+                    onClick={handleChangeOwnPassword}
+                    className="border-[#D9F99D] bg-[#F7F8F5] text-[#3F6212] hover:bg-[#ECFCCB]"
+                  >
+                    <KeyRound className="w-3.5 h-3.5 mr-1.5" />
+                    {pwdLoading ? 'Updating...' : 'Update Password'}
+                  </Button>
                 </div>
               </CardContent>
             </Card>
