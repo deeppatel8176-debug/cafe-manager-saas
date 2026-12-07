@@ -24,7 +24,30 @@ export const useAuthStore = create<AuthState>()(
 
       fetchCurrentSession: async () => {
         try {
-          const res = await fetch('/api/auth/me').then((r) => r.json());
+          const httpRes = await fetch('/api/auth/me');
+          const res = await httpRes.json();
+
+          if (
+            httpRes.status === 403 ||
+            res.suspended ||
+            res.tenant?.is_active === false ||
+            res.profile?.is_active === false
+          ) {
+            const { useCafeStore } = await import('@/lib/store/cafe-store');
+            useCafeStore.getState().resetStore();
+            set({ currentProfile: null, tenant: null, isAuthenticated: false, allStaff: [] });
+            try {
+              localStorage.removeItem('saas-cafe-management-store-v2');
+              localStorage.removeItem('saas-cafe-auth-session-v2');
+              localStorage.removeItem('petpooja-cart-store-v2');
+              localStorage.removeItem('tenant_plan');
+            } catch {}
+            if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+              window.location.replace('/login?suspended=1');
+            }
+            return;
+          }
+
           if (res.profile) {
             const previousTenantId = get().tenant?.id;
             const newTenantId = res.tenant?.id;

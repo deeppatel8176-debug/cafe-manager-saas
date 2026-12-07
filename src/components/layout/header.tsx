@@ -100,6 +100,16 @@ export function Header() {
           }
         })
         .catch(() => {});
+
+      const checkActiveStatus = () => {
+        useAuthStore.getState().fetchCurrentSession();
+      };
+      var statusPoll = setInterval(checkActiveStatus, 15000);
+      window.addEventListener('focus', checkActiveStatus);
+      var cleanupStatusPoll = () => {
+        clearInterval(statusPoll);
+        window.removeEventListener('focus', checkActiveStatus);
+      };
     }
 
     const update = () => {
@@ -114,7 +124,10 @@ export function Header() {
     };
     update();
     const interval = setInterval(update, 1000);
-    return () => clearInterval(interval);
+    return () => {
+      clearInterval(interval);
+      if (cleanupStatusPoll) cleanupStatusPoll();
+    };
   }, [syncWithSupabase, pathname]);
 
   // Redirect unsubscribed / paused accounts to /subscription before allowing Dashboard/POS access

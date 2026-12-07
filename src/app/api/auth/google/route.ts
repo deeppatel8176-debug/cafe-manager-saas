@@ -44,7 +44,7 @@ export async function POST(req: NextRequest) {
     // Check if profile already exists
     const existingRes = await query(
       `SELECT p.id, p.full_name, p.email, p.role, p.is_active, p.tenant_id,
-              t.subscription_status, t.trial_ends_at
+              t.is_active AS tenant_active, t.subscription_status, t.trial_ends_at
        FROM profiles p
        JOIN tenants t ON t.id = p.tenant_id
        WHERE lower(p.email) = lower($1)
@@ -57,6 +57,12 @@ export async function POST(req: NextRequest) {
       if (!user.is_active) {
         return NextResponse.json(
           { error: 'This account has been deactivated. Please contact support.' },
+          { status: 403 }
+        );
+      }
+      if (user.tenant_active === false) {
+        return NextResponse.json(
+          { error: 'This cafe account has been suspended. Please contact support to reactivate.' },
           { status: 403 }
         );
       }

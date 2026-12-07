@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSession } from '@/lib/auth/session';
+import { deleteSession, getSession } from '@/lib/auth/session';
 import { query } from '@/lib/db';
 
 export const dynamic = 'force-dynamic';
@@ -42,6 +42,19 @@ export async function GET() {
     const tenantId = profile?.tenant_id || session.tenant_id;
 
     const tenantRes = await query(`SELECT * FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]);
+    const tenant = tenantRes.rows[0] || null;
+
+    if (profile?.is_active === false || tenant?.is_active === false) {
+      await deleteSession();
+      return NextResponse.json(
+        {
+          suspended: true,
+          error: 'This cafe account has been suspended. Please contact support.',
+        },
+        { status: 403 }
+      );
+    }
+
     const settingsRes = await query(`SELECT * FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`, [tenantId]);
 
     let staffRows = profile ? [profile] : [];
@@ -58,7 +71,7 @@ export async function GET() {
 
     return NextResponse.json({
       profile,
-      tenant: tenantRes.rows[0] || null,
+      tenant,
       settings: settingsRes.rows[0] || null,
       staff: staffRows,
     });

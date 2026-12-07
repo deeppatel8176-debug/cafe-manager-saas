@@ -42,6 +42,9 @@ export default function LoginPage() {
       if (new URLSearchParams(search).get('reset') === '1') {
         setResetSuccess(true);
       }
+      if (new URLSearchParams(search).get('suspended') === '1') {
+        setError('Your cafe account has been suspended by the administrator. Please contact support to reactivate.');
+      }
       localStorage.removeItem('saas-cafe-management-store-v2');
       localStorage.removeItem('saas-cafe-auth-session-v2');
       localStorage.removeItem('petpooja-cart-store-v2');
