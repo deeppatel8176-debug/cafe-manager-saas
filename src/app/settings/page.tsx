@@ -188,6 +188,7 @@ export default function SettingsPage() {
       } else {
         setPwdMsg({ type: 'success', text: data.message || 'Password updated successfully!' });
         setPwdForm({ current_password: '', new_password: '', confirm_password: '' });
+        await fetchCurrentSession();
       }
     } catch {
       setPwdMsg({ type: 'error', text: 'Network error while updating password.' });

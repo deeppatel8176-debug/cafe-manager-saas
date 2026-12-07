@@ -32,7 +32,9 @@ export async function GET() {
 
     // Fetch user's profile and settings from DB
     const profileRes = await query(
-      `SELECT id, full_name, email, phone, role, is_active, tenant_id FROM profiles WHERE id = $1 LIMIT 1`,
+      `SELECT id, full_name, email, phone, role, is_active, tenant_id,
+              (password_hash IS NOT NULL AND password_hash <> '') AS has_password
+       FROM profiles WHERE id = $1 LIMIT 1`,
       [session.id]
     );
 

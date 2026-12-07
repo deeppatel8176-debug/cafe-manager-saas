@@ -25,6 +25,7 @@ export interface Profile {
   is_active: boolean;
   pin_code?: string;
   avatar_url?: string;
+  has_password?: boolean;
 }
 
 export interface LoyaltySettings {

@@ -609,7 +609,11 @@ export function Header() {
     </header>
     {(currentProfile?.role === 'super_admin' || currentProfile?.role === 'manager') &&
       pathname !== '/subscription' &&
-      (!settings.gstin?.trim() || !settings.fssai_lic_no?.trim() || !settings.address?.trim() || !settings.phone?.trim()) && (
+      (!settings.gstin?.trim() ||
+        !settings.fssai_lic_no?.trim() ||
+        !settings.address?.trim() ||
+        !settings.phone?.trim() ||
+        currentProfile?.has_password === false) && (
         <div className="bg-amber-600 text-white px-4 py-2 text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-100" />
@@ -622,10 +626,11 @@ export function Header() {
                   !settings.gstin?.trim() ? 'GSTIN' : null,
                   !settings.fssai_lic_no?.trim() ? 'FSSAI Number' : null,
                   !settings.address?.trim() ? 'Store Address' : null,
+                  currentProfile?.has_password === false ? 'Login Password' : null,
                 ]
                   .filter(Boolean)
                   .join(', ')}{' '}
-                for official GST invoices.
+                for official GST invoices &amp; email login.
               </span>
             </p>
           </div>
