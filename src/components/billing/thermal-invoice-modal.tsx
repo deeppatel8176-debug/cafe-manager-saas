@@ -57,16 +57,18 @@ export function ThermalInvoiceModal({
   const isProPlan = tenant?.plan === 'pro' || tenant?.plan === 'enterprise';
   const loyaltyEnabled = isProPlan && (settings.loyalty_enabled ?? true);
   const pointsPer100 = settings.loyalty_points_per_100 ?? 10;
-  const redemptionValue = settings.loyalty_redemption_value ?? 0.5;
-  const minRedemption = settings.loyalty_min_redemption ?? 50;
+  const redemptionValue = settings.loyalty_redemption_value ?? 0.1; // 10 points = ₹1
+  const minRedemption = settings.loyalty_min_redemption ?? 1000;   // 1000 points minimum
   const maxRedemptionPct = settings.loyalty_max_redemption_pct ?? 50;
 
-  // Find existing customer by phone
-  const existingCustomer = customerPhone
-    ? customers.find((c) => c.phone.replace(/\D/g, '').endsWith(customerPhone.replace(/\D/g, '')))
-    : order.customer
-    ? customers.find((c) => c.id === order.customer?.id)
-    : null;
+  // Find existing customer by 10-digit phone or linked order customer
+  const cleanTypedPhone = customerPhone.replace(/\D/g, '');
+  const existingCustomer =
+    cleanTypedPhone.length >= 10
+      ? customers.find((c) => c.phone.replace(/\D/g, '').endsWith(cleanTypedPhone.slice(-10)))
+      : order.customer
+      ? customers.find((c) => c.id === order.customer?.id)
+      : null;
 
   const availablePoints = existingCustomer?.loyalty_points || 0;
   const [redeemPoints, setRedeemPoints] = useState(false);
@@ -76,8 +78,9 @@ export function ThermalInvoiceModal({
     availablePoints,
     Math.floor((order.total_amount * maxRedemptionPct) / (100 * redemptionValue))
   );
-  const pointsDiscount = redeemPoints ? Math.min(pointsToRedeem, maxRedeemablePoints) * redemptionValue : 0;
-  const finalAmount = Math.max(0, order.total_amount - pointsDiscount);
+  const appliedPoints = redeemPoints && availablePoints >= minRedemption ? Math.min(pointsToRedeem, maxRedeemablePoints) : 0;
+  const pointsDiscount = Math.round(appliedPoints * redemptionValue * 100) / 100;
+  const finalAmount = Math.max(0, Math.round((order.total_amount - pointsDiscount) * 100) / 100);
   const pointsEarned = loyaltyEnabled ? Math.round((finalAmount / 100) * pointsPer100) : 0;
 
   // Keep state synchronized with incoming order prop
@@ -94,7 +97,7 @@ export function ThermalInvoiceModal({
   if (!isOpen) return null;
 
   const cashGiven = parseFloat(cashTendered) || 0;
-  const changeDue = Math.max(0, cashGiven - order.total_amount);
+  const changeDue = Math.max(0, cashGiven - finalAmount);
 
   const handlePrint = async () => {
     const rollWidth = settings.cashier_printer_paper_width || settings.thermal_printer_paper_width || 80;
@@ -159,6 +162,8 @@ export function ThermalInvoiceModal({
             order_status: 'completed',
             customer_phone: cleanPhone,
             customer_name: customerName,
+            discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
+            total_amount: finalAmount,
           }),
         }).catch(console.error);
       }
@@ -304,10 +309,16 @@ export function ThermalInvoiceModal({
               <p className="text-xs text-[#ECFCCB] uppercase tracking-wider font-medium">
                 Total Payable Amount
               </p>
-              <div className="text-3xl font-black mt-1">{formatCurrency(order.total_amount)}</div>
-              <p className="text-[11px] text-[#ECFCCB] mt-1">
-                Incl. CGST {settings.default_cgst_rate}% + SGST {settings.default_sgst_rate}%
-              </p>
+              <div className="text-3xl font-black mt-1">{formatCurrency(finalAmount)}</div>
+              {pointsDiscount > 0 ? (
+                <p className="text-[11px] text-[#ECFCCB] mt-1 font-medium">
+                  Original {formatCurrency(order.total_amount)} − {formatCurrency(pointsDiscount)} Loyalty ({appliedPoints} pts)
+                </p>
+              ) : (
+                <p className="text-[11px] text-[#ECFCCB] mt-1">
+                  Incl. CGST {settings.default_cgst_rate}% + SGST {settings.default_sgst_rate}%
+                </p>
+              )}
             </div>
 
             {/* Customer Details for WhatsApp Bill */}
@@ -360,17 +371,21 @@ export function ThermalInvoiceModal({
               <div className="p-3 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF] space-y-2 mb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#1A2E05]">
-                    <Gift className="w-3.5 h-3.5" />
-                    Loyalty Points
+                    <Gift className="w-3.5 h-3.5 text-[#3F6212]" />
+                    <span>Loyalty Points</span>
+                    <span className="text-[10px] font-normal text-[#656D5E]">
+                      ({Math.round(1 / redemptionValue)} pts = ₹1)
+                    </span>
                   </div>
-                  {availablePoints >= minRedemption && (
+                  {availablePoints >= minRedemption && maxRedeemablePoints >= 10 && (
                     <button
+                      type="button"
                       onClick={() => {
-                        setRedeemPoints(!redeemPoints);
-                        if (!redeemPoints) setPointsToRedeem(maxRedeemablePoints);
-                        else setPointsToRedeem(0);
+                        const next = !redeemPoints;
+                        setRedeemPoints(next);
+                        setPointsToRedeem(next ? maxRedeemablePoints : 0);
                       }}
-                      className={`text-[10px] font-bold px-2 py-0.5 rounded-full border transition-all ${redeemPoints ? 'bg-[#3F6212] text-white border-amber-700' : 'bg-white text-[#3F6212] border-[#D9F99D] hover:bg-[#ECFCCB]'}`}
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border transition-all cursor-pointer ${redeemPoints ? 'bg-[#3F6212] text-white border-[#3F6212]' : 'bg-white text-[#3F6212] border-[#D9F99D] hover:bg-[#ECFCCB]'}`}
                     >
                       {redeemPoints ? '✓ Redeeming' : 'Redeem Points'}
                     </button>
@@ -378,27 +393,50 @@ export function ThermalInvoiceModal({
                 </div>
 
                 {existingCustomer ? (
-                  <div className="text-xs text-[#3F6212] space-y-1">
+                  <div className="text-xs text-[#3F6212] space-y-1.5">
                     <div className="flex justify-between">
                       <span>Available balance</span>
-                      <span className="font-bold">{availablePoints.toLocaleString()} pts</span>
+                      <span className="font-bold">
+                        {availablePoints.toLocaleString()} pts (≈ {formatCurrency(availablePoints * redemptionValue)})
+                      </span>
                     </div>
                     {redeemPoints && availablePoints >= minRedemption && (
-                      <div className="flex items-center gap-2 pt-1">
-                        <span className="shrink-0">Redeem:</span>
-                        <input
-                          type="number"
-                          min={minRedemption}
-                          max={maxRedeemablePoints}
-                          value={pointsToRedeem}
-                          onChange={(e) => setPointsToRedeem(Math.min(maxRedeemablePoints, Math.max(0, Number(e.target.value))))}
-                          className="w-20 h-7 text-xs text-center border border-[#D9F99D] rounded-lg bg-white font-mono font-bold"
-                        />
-                        <span className="text-[#3F6212]">pts = <strong>−{formatCurrency(pointsDiscount)}</strong></span>
+                      <div className="space-y-1.5 pt-1">
+                        <div className="flex items-center gap-2">
+                          <span className="shrink-0">Use pts:</span>
+                          <input
+                            type="number"
+                            step={10}
+                            min={0}
+                            max={maxRedeemablePoints}
+                            value={pointsToRedeem}
+                            onChange={(e) => setPointsToRedeem(Math.min(maxRedeemablePoints, Math.max(0, Number(e.target.value))))}
+                            className="w-24 h-7 text-xs text-center border border-[#D9F99D] rounded-lg bg-white font-mono font-bold text-[#1A2E05]"
+                          />
+                          <span className="text-[#3F6212]">= <strong>−{formatCurrency(pointsDiscount)}</strong></span>
+                        </div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {[
+                            { label: 'Max', val: maxRedeemablePoints },
+                            ...(maxRedeemablePoints >= 1000 ? [{ label: '1,000 pts (₹100)', val: 1000 }] : []),
+                            ...(maxRedeemablePoints >= 500 ? [{ label: '500 pts (₹50)', val: 500 }] : []),
+                          ].map((preset) => (
+                            <button
+                              key={preset.label}
+                              type="button"
+                              onClick={() => setPointsToRedeem(preset.val)}
+                              className="text-[10px] px-2 py-0.5 rounded bg-white border border-[#E3E7DF] hover:bg-[#ECFCCB] text-[#1A2E05] font-medium cursor-pointer"
+                            >
+                              {preset.label}
+                            </button>
+                          ))}
+                        </div>
                       </div>
                     )}
                     {availablePoints < minRedemption && (
-                      <p className="text-[11px] text-[#3F6212]">{minRedemption - availablePoints} more pts needed to redeem</p>
+                      <p className="text-[11px] text-[#656D5E]">
+                        {(minRedemption - availablePoints).toLocaleString()} more pts needed to redeem (min {minRedemption.toLocaleString()} pts)
+                      </p>
                     )}
                     <div className="flex justify-between pt-1 border-t border-[#E3E7DF]">
                       <span>Will earn this order</span>
@@ -638,10 +676,10 @@ export function ThermalInvoiceModal({
                 <span>Subtotal:</span>
                 <span>₹{Number(order.subtotal || 0).toFixed(2)}</span>
               </div>
-              {Number(order.discount_amount || 0) > 0 && (
+              {(Number(order.discount_amount || 0) + pointsDiscount) > 0 && (
                 <div className="flex justify-between text-[#656D5E]">
-                  <span>Discount:</span>
-                  <span>-₹{Number(order.discount_amount || 0).toFixed(2)}</span>
+                  <span>Discount{pointsDiscount > 0 ? ` (Loyalty ${appliedPoints} pts)` : ''}:</span>
+                  <span>-₹{(Number(order.discount_amount || 0) + pointsDiscount).toFixed(2)}</span>
                 </div>
               )}
               <div className="flex justify-between text-[9px] text-zinc-700">
@@ -662,7 +700,7 @@ export function ThermalInvoiceModal({
               {/* NET TOTAL with safe vertical margins & borders */}
               <div className="mt-3 pt-2 pb-2 border-t border-b border-black flex justify-between font-black text-xs">
                 <span>NET TOTAL:</span>
-                <span>₹{Number(order.total_amount || 0).toFixed(2)}</span>
+                <span>₹{finalAmount.toFixed(2)}</span>
               </div>
             </div>
 

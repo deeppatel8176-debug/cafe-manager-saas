@@ -30,8 +30,8 @@ export interface Profile {
 export interface LoyaltySettings {
   loyalty_enabled: boolean;
   points_per_100: number;        // points earned per ₹100 spent (default 10)
-  redemption_value: number;      // 1 point = ₹X (default 0.5)
-  min_redemption_points: number; // minimum points to redeem (default 50)
+  redemption_value: number;      // 1 point = ₹X (default 0.1 -> 10 points = ₹1)
+  min_redemption_points: number; // minimum points to redeem (default 1000)
   max_redemption_pct: number;    // max % of bill redeemable (default 50)
   points_expiry_days: number;    // 0 = no expiry (default 365)
   welcome_bonus_points: number;  // points on first visit (default 20)

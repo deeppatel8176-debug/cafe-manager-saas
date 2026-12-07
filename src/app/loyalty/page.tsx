@@ -110,8 +110,8 @@ export default function LoyaltyPage() {
   // Loyalty config (from settings or defaults)
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(settings.loyalty_enabled ?? true);
   const [pointsPer100, setPointsPer100] = useState(settings.loyalty_points_per_100 ?? 10);
-  const [redemptionValue, setRedemptionValue] = useState(settings.loyalty_redemption_value ?? 0.5);
-  const [minRedemption, setMinRedemption] = useState(settings.loyalty_min_redemption ?? 50);
+  const [redemptionValue, setRedemptionValue] = useState(settings.loyalty_redemption_value ?? 0.1);
+  const [minRedemption, setMinRedemption] = useState(settings.loyalty_min_redemption ?? 1000);
   const [maxRedemptionPct, setMaxRedemptionPct] = useState(settings.loyalty_max_redemption_pct ?? 50);
   const [expiryDays, setExpiryDays] = useState(settings.loyalty_expiry_days ?? 365);
   const [welcomeBonus, setWelcomeBonus] = useState(settings.loyalty_welcome_bonus ?? 20);
@@ -122,7 +122,7 @@ export default function LoyaltyPage() {
     const activeMembers = customers.filter((c) => (c.loyalty_points || 0) > 0).length;
     const paidOrders = orders.filter((o) => o.payment_status === 'paid');
     const totalRevenue = paidOrders.reduce((s, o) => s + o.total_amount, 0);
-    const pointsValue = totalPoints * (settings.loyalty_redemption_value ?? 0.5);
+    const pointsValue = totalPoints * (settings.loyalty_redemption_value ?? 0.1);
 
     // Tier breakdown
     const platinum = customers.filter((c) => (c.loyalty_points || 0) >= 1000).length;
@@ -460,8 +460,8 @@ export default function LoyaltyPage() {
                   <div className="flex items-center gap-2">
                     <Input
                       type="number"
-                      step={0.1}
-                      min={0.1}
+                      step={0.05}
+                      min={0.05}
                       max={10}
                       value={redemptionValue}
                       onChange={(e) => setRedemptionValue(Number(e.target.value))}
@@ -469,7 +469,9 @@ export default function LoyaltyPage() {
                     />
                     <span className="text-xs text-[#656D5E]">₹ per pt</span>
                   </div>
-                  <p className="text-[11px] text-zinc-400 mt-1">100 pts = ₹{(100 * redemptionValue).toFixed(0)} off</p>
+                  <p className="text-[11px] text-zinc-400 mt-1">
+                    10 pts = ₹{(10 * redemptionValue).toFixed(2).replace(/\.00$/, '')} off (1,000 pts = ₹{(1000 * redemptionValue).toFixed(0)} off)
+                  </p>
                 </div>
 
                 <div>

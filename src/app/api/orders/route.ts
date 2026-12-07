@@ -333,6 +333,7 @@ export async function PATCH(req: Request) {
       payment_status,
       notes,
       subtotal,
+      discount_amount,
       tax_amount,
       cgst_amount,
       sgst_amount,
@@ -363,6 +364,7 @@ export async function PATCH(req: Request) {
         cgst_amount = COALESCE($7, cgst_amount),
         sgst_amount = COALESCE($8, sgst_amount),
         total_amount = COALESCE($9, total_amount),
+        discount_amount = COALESCE($10, discount_amount),
         updated_at = now()
       WHERE ${whereClause}
       RETURNING *;
@@ -377,6 +379,7 @@ export async function PATCH(req: Request) {
         cgst_amount !== undefined ? Number(cgst_amount) : null,
         sgst_amount !== undefined ? Number(sgst_amount) : null,
         total_amount !== undefined ? Number(total_amount) : null,
+        discount_amount !== undefined ? Number(discount_amount) : null,
       ]
     );
 
