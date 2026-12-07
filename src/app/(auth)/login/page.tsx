@@ -222,7 +222,7 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading || googleLoading}
-            className="w-full bg-[#3F6212] hover:bg-[#631D23] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-black/5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
+            className="w-full bg-[#3F6212] hover:bg-[#365314] text-white font-bold text-sm py-3 rounded-xl transition-all shadow-md shadow-black/5 disabled:opacity-60 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer mt-1"
           >
             {loading ? (
               <>
@@ -244,15 +244,6 @@ export default function LoginPage() {
             Create your account
           </Link>
         </p>
-
-        <div className="pt-2 border-t border-[#E3E7DF] text-center">
-          <Link
-            href="/admin/login"
-            className="text-[11px] font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors"
-          >
-            Platform Super Admin Login →
-          </Link>
-        </div>
       </div>
 
       <p className="text-center text-[11px] text-zinc-400 mt-5">
