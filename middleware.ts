@@ -57,8 +57,10 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(redirectUrl);
   }
 
-  // If authenticated and on login/register -> Redirect to role home
-  if (sessionUser && isPublic && pathname !== '/') {
+  // If authenticated and on login/register/forgot-password -> Redirect to role home
+  // (Never redirect away from /reset-password, /auth/callback, /privacy-policy, /terms)
+  const authEntryRoutes = ['/login', '/register', '/forgot-password'];
+  if (sessionUser && authEntryRoutes.includes(pathname)) {
     const roleHome =
       sessionUser.role === 'waiter' || sessionUser.role === 'cashier'
         ? '/pos'

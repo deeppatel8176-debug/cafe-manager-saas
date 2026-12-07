@@ -11,6 +11,27 @@ export default function AuthCallbackPage() {
   useEffect(() => {
     async function finishGoogleLogin() {
       try {
+        const search = window.location.search || '';
+        const hash = window.location.hash || '';
+        const isPendingReset = (() => {
+          try {
+            return localStorage.getItem('cafesync_pending_reset') === '1';
+          } catch {
+            return false;
+          }
+        })();
+
+        if (
+          isPendingReset ||
+          hash.includes('type=magiclink') ||
+          hash.includes('type=recovery') ||
+          search.includes('type=magiclink') ||
+          search.includes('type=recovery')
+        ) {
+          window.location.replace(`/reset-password${search}${hash}`);
+          return;
+        }
+
         if (!isSupabaseConfigured() || !supabase) {
           setError('Google Login is not configured.');
           return;
