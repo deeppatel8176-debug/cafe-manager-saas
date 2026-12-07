@@ -6,6 +6,19 @@ export const dynamic = 'force-dynamic';
 
 const ALLOWED_STAFF_ROLES = ['manager', 'cashier', 'kitchen_staff', 'waiter'] as const;
 
+function getRoleLimit(plan: string | null | undefined, role: string): number {
+  const normalizedPlan = (plan || 'starter').toLowerCase();
+  if (role === 'waiter') {
+    if (normalizedPlan === 'enterprise') return 999;
+    if (normalizedPlan === 'pro') return 5;
+    return 2; // starter / basic
+  }
+  if (role === 'cashier' || role === 'kitchen_staff' || role === 'manager') {
+    return 1;
+  }
+  return 1;
+}
+
 async function requireSubscriberAdmin() {
   const session = await getSession();
   if (!session?.id) {
@@ -84,20 +97,33 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: 'Invalid staff role selected.' }, { status: 400 });
     }
 
-    // Check max_staff limit on tenant
+    // Check per-role plan limit (Starter: 2 waiters; Pro: 5 waiters; Cashier/Kitchen/Manager: 1 each)
     const tenantRes = await query(
-      `SELECT max_staff FROM tenants WHERE id = $1 LIMIT 1`,
+      `SELECT plan FROM tenants WHERE id = $1 LIMIT 1`,
       [auth.tenantId]
     );
-    const maxStaff = Number(tenantRes.rows[0]?.max_staff) || 5;
-    const countRes = await query(
-      `SELECT COUNT(*)::int AS cnt FROM profiles WHERE tenant_id = $1`,
-      [auth.tenantId]
+    const plan = tenantRes.rows[0]?.plan || 'starter';
+    const roleLimit = getRoleLimit(plan, role);
+    const roleCountRes = await query(
+      `SELECT COUNT(*)::int AS cnt FROM profiles WHERE tenant_id = $1 AND role = $2::user_role`,
+      [auth.tenantId, role]
     );
-    const currentCount = Number(countRes.rows[0]?.cnt) || 0;
-    if (currentCount >= maxStaff) {
+    const currentRoleCount = Number(roleCountRes.rows[0]?.cnt) || 0;
+    if (currentRoleCount >= roleLimit) {
+      const roleLabel =
+        role === 'waiter'
+          ? 'Waiter'
+          : role === 'kitchen_staff'
+          ? 'Kitchen Chef'
+          : role === 'manager'
+          ? 'Store Manager'
+          : 'Cashier';
+      const upgradeHint =
+        role === 'waiter' && plan === 'starter'
+          ? ' Upgrade to Pro for up to 5 waiter logins.'
+          : '';
       return NextResponse.json(
-        { error: `Staff limit reached (${maxStaff} users on current plan). Upgrade your plan to add more staff.` },
+        { error: `${roleLabel} limit reached (${roleLimit} max on ${plan} plan).${upgradeHint}` },
         { status: 403 }
       );
     }
@@ -164,6 +190,21 @@ export async function PATCH(req: NextRequest) {
       }
       if (![...ALLOWED_STAFF_ROLES, 'super_admin'].includes(nextRole)) {
         return NextResponse.json({ error: 'Invalid role.' }, { status: 400 });
+      }
+      if (nextRole !== targetRes.rows[0].role && nextRole !== 'super_admin') {
+        const tenantRes = await query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [auth.tenantId]);
+        const plan = tenantRes.rows[0]?.plan || 'starter';
+        const roleLimit = getRoleLimit(plan, nextRole);
+        const roleCountRes = await query(
+          `SELECT COUNT(*)::int AS cnt FROM profiles WHERE tenant_id = $1 AND role = $2::user_role AND id <> $3`,
+          [auth.tenantId, nextRole, id]
+        );
+        if ((Number(roleCountRes.rows[0]?.cnt) || 0) >= roleLimit) {
+          return NextResponse.json(
+            { error: `Limit reached for ${nextRole.replace('_', ' ')} (${roleLimit} max on ${plan} plan).` },
+            { status: 403 }
+          );
+        }
       }
       updates.push(`role = $${idx++}::user_role`);
       params.push(nextRole);

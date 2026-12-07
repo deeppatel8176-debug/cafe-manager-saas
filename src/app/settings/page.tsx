@@ -32,7 +32,7 @@ import { printThermalDocument } from '@/lib/thermal-printer';
 
 export default function SettingsPage() {
   const { settings, updateSettings } = useCafeStore();
-  const { allStaff, currentProfile, fetchCurrentSession } = useAuthStore();
+  const { allStaff, currentProfile, tenant, fetchCurrentSession } = useAuthStore();
   const [staffList, setStaffList] = useState(allStaff);
   const [staffLoading, setStaffLoading] = useState(false);
   const [staffError, setStaffError] = useState<string | null>(null);
@@ -848,12 +848,37 @@ export default function SettingsPage() {
                 <CardDescription>
                   Create dedicated login credentials for Waiters (POS order-only), Cashiers, Kitchen Chefs, or Managers. Staff sign in on the main login page using their email/username and password.
                 </CardDescription>
+                {(() => {
+                  const plan = (tenant?.plan || 'starter').toLowerCase();
+                  const waiterMax = plan === 'enterprise' ? '∞' : plan === 'pro' ? 5 : 2;
+                  const waiterCnt = staffList.filter((s) => s.role === 'waiter').length;
+                  const cashierCnt = staffList.filter((s) => s.role === 'cashier').length;
+                  const kitchenCnt = staffList.filter((s) => s.role === 'kitchen_staff').length;
+                  const managerCnt = staffList.filter((s) => s.role === 'manager').length;
+                  return (
+                    <div className="flex flex-wrap gap-2 pt-2 text-[11px]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#ECFCCB] text-[#3F6212] font-semibold border border-[#D9F99D]">
+                        Waiters: {waiterCnt} / {waiterMax}
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                        Cashier: {cashierCnt} / 1
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                        Kitchen Chef: {kitchenCnt} / 1
+                      </span>
+                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                        Store Manager: {managerCnt} / 1
+                      </span>
+                    </div>
+                  );
+                })()}
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
                   <div>
                     <label className="text-[11px] font-medium text-[#656D5E] block mb-1">Full Name *</label>
                     <Input
+                      autoComplete="off"
                       placeholder="e.g. Rahul Sharma"
                       value={newStaff.full_name}
                       onChange={(e) => setNewStaff({ ...newStaff, full_name: e.target.value })}
@@ -862,6 +887,7 @@ export default function SettingsPage() {
                   <div>
                     <label className="text-[11px] font-medium text-[#656D5E] block mb-1">Login Email / Username *</label>
                     <Input
+                      autoComplete="off"
                       placeholder="e.g. waiter1@cafe.com"
                       value={newStaff.email}
                       onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
@@ -870,6 +896,7 @@ export default function SettingsPage() {
                   <div>
                     <label className="text-[11px] font-medium text-[#656D5E] block mb-1">Phone (optional)</label>
                     <Input
+                      autoComplete="off"
                       placeholder="10-digit mobile"
                       value={newStaff.phone}
                       onChange={(e) => setNewStaff({ ...newStaff, phone: e.target.value })}
@@ -879,6 +906,7 @@ export default function SettingsPage() {
                     <label className="text-[11px] font-medium text-[#656D5E] block mb-1">Password * (min 6 chars)</label>
                     <Input
                       type="password"
+                      autoComplete="new-password"
                       placeholder="Set login password"
                       value={newStaff.password}
                       onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })}
