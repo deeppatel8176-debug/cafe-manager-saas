@@ -219,7 +219,7 @@ export default function SettingsPage() {
     const content =
       type === 'cashier'
         ? `
-      <div style="text-align: center; font-weight: bold; font-size: 14px;">${formData.cafe_name || 'PIE CAFE'}</div>
+      <div style="text-align: center; font-weight: bold; font-size: 14px;">${formData.cafe_name || 'CAFESYNC MANAGER'}</div>
       <div style="text-align: center; font-size: 11px; margin-top: 2px;">*** CASHIER PRINTER TEST ***</div>
       <div style="border-top: 1px dashed #000; margin: 6px 0;"></div>
       <div style="display: flex; justify-content: space-between; font-size: 11px;">

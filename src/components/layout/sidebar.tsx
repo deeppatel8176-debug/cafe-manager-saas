@@ -50,6 +50,7 @@ export function Sidebar() {
     pathname === '/t' ||
     pathname?.startsWith('/m/') ||
     pathname?.startsWith('/admin') ||
+    pathname?.startsWith('/auth/') ||
     pathname === '/login' ||
     pathname === '/register' ||
     pathname === '/forgot-password' ||
@@ -198,7 +199,7 @@ export function Sidebar() {
             </div>
             <div className="overflow-hidden">
               <h1 className="font-semibold text-sm tracking-tight text-[#1A2E05] truncate">
-                {settings.cafe_name || 'Pie Cafe'}
+                {settings.cafe_name || 'CafeSync Manager'}
               </h1>
               <p className="text-[11px] text-[#656D5E] flex items-center gap-1">
                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#65A30D]" />

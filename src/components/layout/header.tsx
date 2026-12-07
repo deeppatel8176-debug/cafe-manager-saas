@@ -72,6 +72,7 @@ export function Header() {
       pathname === '/t' ||
       pathname?.startsWith('/m/') ||
       pathname?.startsWith('/admin') ||
+      pathname?.startsWith('/auth/') ||
       pathname === '/login' ||
       pathname === '/register' ||
       pathname === '/forgot-password' ||
@@ -190,6 +191,7 @@ export function Header() {
       pathname === '/t' ||
       pathname?.startsWith('/m/') ||
       pathname?.startsWith('/admin') ||
+      pathname?.startsWith('/auth/') ||
       pathname === '/login' ||
       pathname === '/register' ||
       pathname === '/forgot-password' ||
@@ -381,7 +383,7 @@ export function Header() {
             <img src={settings.logo_url || '/logo.png'} alt={settings.cafe_name || 'Cafe Logo'} className="h-full w-full object-cover" />
           </div>
           <span className="font-semibold text-xs text-[#1A2E05] sm:hidden truncate max-w-[80px]">
-            {settings.cafe_name || 'Pie Cafe'}
+            {settings.cafe_name || 'CafeSync Manager'}
           </span>
         </div>
 

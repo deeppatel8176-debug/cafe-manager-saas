@@ -506,7 +506,7 @@ export function generateKitchenKotHtml({
   return `
     <!-- Cafe Header -->
     <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
-      ${settings.cafe_name || 'PIE CAFE'}
+      ${settings.cafe_name || 'CAFESYNC MANAGER'}
     </div>
     <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
       KITCHEN ORDER TICKET
@@ -641,7 +641,7 @@ export function generateBarKotHtml({
   return `
     <!-- Cafe Header -->
     <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
-      ${settings.cafe_name || 'PIE CAFE'}
+      ${settings.cafe_name || 'CAFESYNC MANAGER'}
     </div>
     <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
       BAR / BEVERAGE TICKET
@@ -801,7 +801,7 @@ export function generateCashierKotHtml({
 
   return `
     <div class="center bold" style="font-size: 16px; text-transform: uppercase; letter-spacing: 0.5px;">
-      ${settings.cafe_name || 'PIE CAFE'}
+      ${settings.cafe_name || 'CAFESYNC MANAGER'}
     </div>
     <div class="center bold" style="font-size: 12px; margin: 3px 0 4px 0; padding: 3px 0; background: #000; color: #fff; letter-spacing: 1px; white-space: nowrap;">
       COUNTER AUDIT KOT

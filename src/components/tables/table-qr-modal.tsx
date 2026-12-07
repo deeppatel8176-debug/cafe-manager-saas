@@ -225,7 +225,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
                 className="logo-img w-12 h-12 rounded-full object-cover mx-auto mb-1.5 border border-[#E3E7DF]"
               />
               <h2 className="cafe-name font-black text-xs uppercase tracking-wide text-[#1A2E05]">
-                {settings.cafe_name || 'Pie Cafe'}
+                {settings.cafe_name || 'CafeSync Manager'}
               </h2>
 
               {/* Table Number Pill */}

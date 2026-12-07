@@ -435,11 +435,11 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               {/* Brand Logo & Name */}
               <img
                 src={settings.logo_url || '/logo.png'}
-                alt="Pie Cafe Logo"
+                alt="CafeSync Manager Logo"
                 className="w-14 h-14 rounded-full object-cover mx-auto mb-2 border border-[#E3E7DF] shadow-xs"
               />
               <h3 className="font-black text-sm uppercase tracking-wider text-[#1A2E05]">
-                {settings.cafe_name || 'Pie Cafe'}
+                {settings.cafe_name || 'CafeSync Manager'}
               </h3>
               {settings.tagline && (
                 <p className="text-[10px] text-[#656D5E] mt-0.5">{settings.tagline}</p>
@@ -527,7 +527,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                 }}
               />
               <div style={{ fontWeight: 900, fontSize: '14px', textTransform: 'uppercase' }}>
-                {settings.cafe_name || 'Pie Cafe'}
+                {settings.cafe_name || 'CafeSync Manager'}
               </div>
               <div
                 style={{

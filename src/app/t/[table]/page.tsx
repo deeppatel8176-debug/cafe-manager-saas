@@ -455,7 +455,7 @@ export default function CustomerTableMenuPage() {
           <img src={settings?.logo_url || '/logo.png'} alt="Logo" className="h-12 w-12 object-cover rounded-full" />
         </div>
         <h2 className="text-base font-bold text-zinc-800">Opening Digital Menu...</h2>
-        <p className="text-xs text-[#656D5E] mt-1">Connecting to Pie Cafe live kitchen</p>
+        <p className="text-xs text-[#656D5E] mt-1">Connecting to CafeSync Manager live kitchen</p>
       </div>
     );
   }
@@ -611,7 +611,7 @@ export default function CustomerTableMenuPage() {
             </div>
             <div>
               <h1 className="text-sm font-black text-[#1A2E05] leading-tight">
-                {settings?.cafe_name || 'Pie Cafe'}
+                {settings?.cafe_name || 'CafeSync Manager'}
               </h1>
               <p className="text-[11px] text-[#656D5E]">
                 {settings?.tagline || 'Specialty Coffee & Handcrafted Comfort Food'}
