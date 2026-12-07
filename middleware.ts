@@ -41,6 +41,7 @@ export async function middleware(request: NextRequest) {
     '/register',
     '/forgot-password',
     '/reset-password',
+    '/auth/callback',
     '/verify-email',
     '/privacy-policy',
     '/terms',

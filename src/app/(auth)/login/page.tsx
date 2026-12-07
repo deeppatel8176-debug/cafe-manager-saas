@@ -18,10 +18,22 @@ export default function LoginPage() {
     try {
       const search = window.location.search || '';
       const hash = window.location.hash || '';
+      const isOAuthCallback = search.includes('redirectTo=%2Fauth%2Fcallback') || search.includes('redirectTo=/auth/callback');
+      const isPasswordReset =
+        hash.includes('type=magiclink') ||
+        hash.includes('type=recovery') ||
+        search.includes('type=magiclink') ||
+        search.includes('type=recovery') ||
+        localStorage.getItem('cafesync_pending_reset') === '1';
+
+      if (isOAuthCallback) {
+        window.location.replace(`/auth/callback${search}${hash}`);
+        return;
+      }
+
       if (
-        hash.includes('access_token=') ||
-        search.includes('code=') ||
-        search.includes('token_hash=')
+        isPasswordReset &&
+        (hash.includes('access_token=') || search.includes('code=') || search.includes('token_hash='))
       ) {
         window.location.replace(`/reset-password${search}${hash}`);
         return;
