@@ -29,7 +29,10 @@ export const useAuthStore = create<AuthState>()(
 
           if (
             httpRes.status === 403 ||
+            res.deleted ||
             res.suspended ||
+            !res.profile ||
+            !res.tenant ||
             res.tenant?.is_active === false ||
             res.profile?.is_active === false
           ) {
@@ -43,7 +46,7 @@ export const useAuthStore = create<AuthState>()(
               localStorage.removeItem('tenant_plan');
             } catch {}
             if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
-              window.location.replace('/login?suspended=1');
+              window.location.replace(res.suspended ? '/login?suspended=1' : '/login?deleted=1');
             }
             return;
           }

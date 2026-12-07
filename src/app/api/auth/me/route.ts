@@ -41,10 +41,23 @@ export async function GET() {
     const profile = profileRes.rows[0] || null;
     const tenantId = profile?.tenant_id || session.tenant_id;
 
-    const tenantRes = await query(`SELECT * FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]);
+    const tenantRes = tenantId
+      ? await query(`SELECT * FROM tenants WHERE id = $1 LIMIT 1`, [tenantId])
+      : { rows: [] as any[] };
     const tenant = tenantRes.rows[0] || null;
 
-    if (profile?.is_active === false || tenant?.is_active === false) {
+    if (!profile || !tenant) {
+      await deleteSession();
+      return NextResponse.json(
+        {
+          deleted: true,
+          error: 'Your cafe account no longer exists.',
+        },
+        { status: 403 }
+      );
+    }
+
+    if (profile.is_active === false || tenant.is_active === false) {
       await deleteSession();
       return NextResponse.json(
         {
