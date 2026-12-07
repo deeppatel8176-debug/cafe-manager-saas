@@ -609,7 +609,7 @@ export function Header() {
     </header>
     {(currentProfile?.role === 'super_admin' || currentProfile?.role === 'manager') &&
       pathname !== '/subscription' &&
-      (!settings.gstin?.trim() || !settings.fssai_lic_no?.trim() || !settings.address?.trim()) && (
+      (!settings.gstin?.trim() || !settings.fssai_lic_no?.trim() || !settings.address?.trim() || !settings.phone?.trim()) && (
         <div className="bg-amber-600 text-white px-4 py-2 text-xs flex items-center justify-between gap-3">
           <div className="flex items-center gap-2 min-w-0">
             <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-100" />
@@ -618,6 +618,7 @@ export function Header() {
               <span className="text-white/95">
                 Please add your{' '}
                 {[
+                  !settings.phone?.trim() ? 'Phone Number' : null,
                   !settings.gstin?.trim() ? 'GSTIN' : null,
                   !settings.fssai_lic_no?.trim() ? 'FSSAI Number' : null,
                   !settings.address?.trim() ? 'Store Address' : null,

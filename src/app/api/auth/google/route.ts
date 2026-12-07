@@ -130,8 +130,8 @@ export async function POST(req: NextRequest) {
 
     await query(
       `INSERT INTO cafe_settings (
-        tenant_id, cafe_name, email, gstin, fssai_lic_no, address, tagline, currency, currency_code, tax_type, default_cgst_rate, default_sgst_rate
-      ) VALUES ($1, $2, $3, '', '', '', '', '₹', 'INR', 'GST', 2.5, 2.5)
+        tenant_id, cafe_name, phone, email, gstin, fssai_lic_no, address, tagline, currency, currency_code, tax_type, default_cgst_rate, default_sgst_rate
+      ) VALUES ($1, $2, '', $3, '', '', '', '', '₹', 'INR', 'GST', 2.5, 2.5)
       ON CONFLICT DO NOTHING`,
       [tenantId, cafeName, email]
     );
