@@ -454,36 +454,58 @@ export default function SettingsPage() {
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                      GSTIN (15-digit GST Number) *
+                    <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                      <span>GSTIN (15-digit GST Number)</span>
+                      <span className="text-rose-600 font-bold">*</span>
+                      {!formData.gstin?.trim() && (
+                        <span className="ml-1 text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.2 rounded">
+                          Remaining
+                        </span>
+                      )}
                     </label>
                     <Input
                       value={formData.gstin}
                       onChange={(e) => setFormData({ ...formData, gstin: e.target.value.toUpperCase() })}
                       placeholder="e.g. 27AABCT3518Q1ZV"
+                      className={!formData.gstin?.trim() ? 'border-rose-400 bg-rose-50/40 focus-visible:ring-rose-400' : ''}
                       required
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                      FSSAI Food License Number
+                    <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                      <span>FSSAI Food License Number</span>
+                      <span className="text-rose-600 font-bold">*</span>
+                      {!formData.fssai_lic_no?.trim() && (
+                        <span className="ml-1 text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.2 rounded">
+                          Remaining
+                        </span>
+                      )}
                     </label>
                     <Input
                       value={formData.fssai_lic_no || ''}
                       onChange={(e) => setFormData({ ...formData, fssai_lic_no: e.target.value })}
                       placeholder="e.g. 11521018000452"
+                      className={!formData.fssai_lic_no?.trim() ? 'border-rose-400 bg-rose-50/40 focus-visible:ring-rose-400' : ''}
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
-                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                      Official Phone / WhatsApp *
+                    <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                      <span>Official Phone / WhatsApp</span>
+                      <span className="text-rose-600 font-bold">*</span>
+                      {!formData.phone?.trim() && (
+                        <span className="ml-1 text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.2 rounded">
+                          Remaining
+                        </span>
+                      )}
                     </label>
                     <Input
                       value={formData.phone}
                       onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                      placeholder="10-digit mobile number"
+                      className={!formData.phone?.trim() ? 'border-rose-400 bg-rose-50/40 focus-visible:ring-rose-400' : ''}
                       required
                     />
                   </div>
@@ -500,12 +522,23 @@ export default function SettingsPage() {
                 </div>
 
                 <div>
-                  <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                    Store Address (Printable on Invoices) *
+                  <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                    <span>Store Address (Printable on Invoices)</span>
+                    <span className="text-rose-600 font-bold">*</span>
+                    {!formData.address?.trim() && (
+                      <span className="ml-1 text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-1.5 py-0.2 rounded">
+                        Remaining
+                      </span>
+                    )}
                   </label>
                   <textarea
                     rows={3}
-                    className="w-full text-xs rounded-lg border border-[#E3E7DF] p-2.5 focus:outline-none focus:ring-2 focus:ring-[#3F6212]"
+                    placeholder="Enter full cafe street address, city, state & pincode"
+                    className={`w-full text-xs rounded-lg border p-2.5 focus:outline-none focus:ring-2 ${
+                      !formData.address?.trim()
+                        ? 'border-rose-400 bg-rose-50/40 focus:ring-rose-400'
+                        : 'border-[#E3E7DF] focus:ring-[#3F6212]'
+                    }`}
                     value={formData.address}
                     onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                     required
@@ -526,11 +559,16 @@ export default function SettingsPage() {
             </Card>
 
             {/* Change Account Password */}
-            <Card className="border-[#E3E7DF]">
+            <Card className={currentProfile?.has_password === false ? 'border-rose-300 bg-rose-50/20' : 'border-[#E3E7DF]'}>
               <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <KeyRound className="w-4 h-4 text-[#3F6212]" />
-                  Change Account Password
+                <CardTitle className="flex items-center gap-2 flex-wrap">
+                  <KeyRound className={`w-4 h-4 ${currentProfile?.has_password === false ? 'text-rose-600' : 'text-[#3F6212]'}`} />
+                  <span>Change Account Password</span>
+                  {currentProfile?.has_password === false && (
+                    <span className="text-[10px] font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-2 py-0.5 rounded-full">
+                      Remaining *
+                    </span>
+                  )}
                 </CardTitle>
                 <CardDescription>
                   Update your login password anytime (Google-linked accounts can leave Current Password blank to set one)
@@ -563,25 +601,29 @@ export default function SettingsPage() {
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                      New Password *
+                    <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                      <span>New Password</span>
+                      <span className="text-rose-600 font-bold">*</span>
                     </label>
                     <Input
                       type="password"
                       autoComplete="new-password"
                       placeholder="Min 6 characters"
+                      className={currentProfile?.has_password === false && !pwdForm.new_password ? 'border-rose-400 bg-rose-50/40 focus-visible:ring-rose-400' : ''}
                       value={pwdForm.new_password}
                       onChange={(e) => setPwdForm({ ...pwdForm, new_password: e.target.value })}
                     />
                   </div>
                   <div>
-                    <label className="text-xs font-semibold text-zinc-700 block mb-1">
-                      Confirm New Password *
+                    <label className="text-xs font-semibold text-zinc-700 flex items-center gap-1 mb-1">
+                      <span>Confirm New Password</span>
+                      <span className="text-rose-600 font-bold">*</span>
                     </label>
                     <Input
                       type="password"
                       autoComplete="new-password"
                       placeholder="Repeat new password"
+                      className={currentProfile?.has_password === false && !pwdForm.confirm_password ? 'border-rose-400 bg-rose-50/40 focus-visible:ring-rose-400' : ''}
                       value={pwdForm.confirm_password}
                       onChange={(e) => setPwdForm({ ...pwdForm, confirm_password: e.target.value })}
                     />
