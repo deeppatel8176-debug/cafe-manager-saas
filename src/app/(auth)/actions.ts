@@ -241,12 +241,16 @@ export async function registerAction(formData: FormData) {
         cafe_name,
         phone,
         email,
+        gstin,
+        fssai_lic_no,
+        address,
+        tagline,
         currency,
         currency_code,
         tax_type,
         default_cgst_rate,
         default_sgst_rate
-      ) VALUES ($1, $2, $3, $4, '₹', 'INR', 'GST', 2.5, 2.5)
+      ) VALUES ($1, $2, $3, $4, '', '', '', '', '₹', 'INR', 'GST', 2.5, 2.5)
       ON CONFLICT DO NOTHING;
     `,
       [tenantId, cafeName, phone, email]

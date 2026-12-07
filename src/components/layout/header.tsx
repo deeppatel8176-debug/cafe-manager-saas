@@ -503,8 +503,8 @@ export function Header() {
 
         {/* GST Status Chip */}
         <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-[#F7F8F5] border border-[#E3E7DF] text-[#4D5547] rounded-md text-xs font-medium">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#65A30D]" />
-          <span>GSTIN: {settings.gstin || 'Configured'}</span>
+          <span className={`w-1.5 h-1.5 rounded-full ${settings.gstin?.trim() ? 'bg-[#65A30D]' : 'bg-amber-500'}`} />
+          <span>GSTIN: {settings.gstin?.trim() ? settings.gstin : 'Not Added'}</span>
         </div>
 
         {/* Notifications */}
@@ -607,6 +607,35 @@ export function Header() {
         </div>
       </div>
     </header>
+    {(currentProfile?.role === 'super_admin' || currentProfile?.role === 'manager') &&
+      pathname !== '/subscription' &&
+      (!settings.gstin?.trim() || !settings.fssai_lic_no?.trim() || !settings.address?.trim()) && (
+        <div className="bg-amber-600 text-white px-4 py-2 text-xs flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-100" />
+            <p className="truncate">
+              <span className="font-bold mr-1.5">Complete Your Cafe Profile:</span>
+              <span className="text-white/95">
+                Please add your{' '}
+                {[
+                  !settings.gstin?.trim() ? 'GSTIN' : null,
+                  !settings.fssai_lic_no?.trim() ? 'FSSAI Number' : null,
+                  !settings.address?.trim() ? 'Store Address' : null,
+                ]
+                  .filter(Boolean)
+                  .join(', ')}{' '}
+                for official GST invoices.
+              </span>
+            </p>
+          </div>
+          <Link
+            href="/settings"
+            className="shrink-0 bg-white text-amber-900 hover:bg-amber-50 font-bold px-2.5 py-1 rounded-md text-[11px] transition-colors"
+          >
+            Complete Profile →
+          </Link>
+        </div>
+      )}
     {unreadAnnouncements.length > 0 && (
       <div className="bg-[#1A2E05] text-white px-4 py-2 text-xs flex items-center justify-between gap-3">
         <div className="flex items-center gap-2 min-w-0">
