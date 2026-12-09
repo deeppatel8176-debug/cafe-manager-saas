@@ -322,12 +322,12 @@ export default function DashboardPage() {
 
       {/* Best Sellers */}
       <Card className="border-[#E3E7DF]">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <div>
+        <CardHeader className="flex flex-row items-start sm:items-center justify-between gap-3 pb-3">
+          <div className="min-w-0">
             <CardTitle>Top Food & Beverage Items</CardTitle>
             <CardDescription>Most ordered items ranked by volume</CardDescription>
           </div>
-          <Link href="/menu" className="text-xs text-[#3F6212] hover:underline font-medium flex items-center">
+          <Link href="/menu" className="shrink-0 whitespace-nowrap text-xs text-[#3F6212] hover:underline font-medium flex items-center">
             View Catalog <ChevronRight className="w-3.5 h-3.5" />
           </Link>
         </CardHeader>
@@ -367,22 +367,22 @@ export default function DashboardPage() {
 
       {/* Recent Orders Stream Table */}
       <Card className="border-[#E3E7DF]">
-        <CardHeader className="flex flex-row items-center justify-between pb-3">
-          <div>
+        <CardHeader className="flex flex-row items-start sm:items-center justify-between gap-3 pb-3">
+          <div className="min-w-0">
             <CardTitle>Recent Orders Stream</CardTitle>
             <CardDescription>Live incoming dine-in, takeaway, and delivery tickets</CardDescription>
           </div>
-          <Link href="/orders">
-            <Button variant="outline" size="sm" className="text-xs">
+          <Link href="/orders" className="shrink-0">
+            <Button variant="outline" size="sm" className="text-xs whitespace-nowrap">
               View All Orders
             </Button>
           </Link>
         </CardHeader>
         <CardContent>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs">
+            <table className="w-full min-w-[620px] text-left text-xs">
               <thead>
-                <tr className="border-b border-[#E3E7DF] text-[#656D5E] font-semibold uppercase tracking-wider">
+                <tr className="border-b border-[#E3E7DF] text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                   <th className="py-2.5 px-3">Order #</th>
                   <th className="py-2.5 px-3">Type</th>
                   <th className="py-2.5 px-3">Time</th>
@@ -394,19 +394,19 @@ export default function DashboardPage() {
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors whitespace-nowrap">
                     <td className="py-3 px-3 font-mono font-semibold text-[#1A2E05]">
                       {order.order_number}
                     </td>
                     <td className="py-3 px-3">
-                      <Badge variant="outline" className="capitalize text-[10px]">
+                      <Badge variant="outline" className="capitalize text-[10px] whitespace-nowrap">
                         {order.order_type.replace('_', ' ')}
                       </Badge>
                     </td>
                     <td className="py-3 px-3 text-[#656D5E]">
                       {new Date(order.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                     </td>
-                    <td className="py-3 px-3 text-zinc-700">
+                    <td className="py-3 px-3 text-zinc-700 max-w-[220px] truncate">
                       {order.items.map((i) => `${i.quantity}x ${i.item_name}`).join(', ')}
                     </td>
                     <td className="py-3 px-3 font-semibold text-[#1A2E05]">
