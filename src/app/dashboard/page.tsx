@@ -120,7 +120,7 @@ export default function DashboardPage() {
         </div>
 
         {/* Date Filter Tabs */}
-        <div className="flex items-center gap-1 bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-sm self-start sm:self-auto">
+        <div className="flex items-center gap-1 bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-sm w-full sm:w-auto overflow-x-auto">
           {(
             [
               { key: 'today', label: 'Today' },
@@ -132,7 +132,7 @@ export default function DashboardPage() {
             <button
               key={item.key}
               onClick={() => setFilter(item.key)}
-              className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-all ${
+              className={`flex-1 sm:flex-initial whitespace-nowrap px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
                 filter === item.key
                   ? 'bg-[#3F6212] text-white shadow-sm'
                   : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#F7F8F5]'
