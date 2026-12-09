@@ -226,47 +226,58 @@ export function PosTableView({
       {/* =========================================================================
           TOP ACTION BAR (Petpooja POS Style)
       ========================================================================= */}
-      <div className="bg-white border-b border-[#E3E7DF] px-4 py-2.5 shadow-2xs">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          {/* Left: Mode Title & Search Inputs */}
-          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-            <h2 className="text-base font-bold text-[#1A2E05] tracking-tight">Table View</h2>
+      <div className="bg-white border-b border-[#E3E7DF] px-3 sm:px-4 py-2.5 shadow-2xs">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 lg:gap-3">
+          {/* Left: Mode Title (+ Mobile Refresh) & Search Inputs */}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-3">
+            <div className="flex items-center justify-between">
+              <h2 className="text-base font-bold text-[#1A2E05] tracking-tight">Table View</h2>
+              {onRefresh && (
+                <button
+                  onClick={onRefresh}
+                  className="sm:hidden p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 transition-colors"
+                  title="Refresh Tables"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                </button>
+              )}
+            </div>
 
             {!isWaiter && (
-              <>
+              <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
                 {/* Bill No Search */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
                   <input
                     type="text"
                     value={billSearch}
                     onChange={(e) => setBillSearch(e.target.value)}
                     placeholder="Bill No"
-                    className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
+                    className="pl-8 pr-2 py-1.5 sm:py-1 text-xs bg-white border border-[#E3E7DF] rounded-md w-full sm:w-28 sm:focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all"
                   />
                 </div>
 
                 {/* KOT No Search */}
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
+                  <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-zinc-400" />
                   <input
                     type="text"
                     value={kotSearch}
                     onChange={(e) => setKotSearch(e.target.value)}
                     placeholder="KOT No"
-                    className="pl-8 pr-2 py-1 text-xs bg-white border border-zinc-300 rounded-md w-28 focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all shadow-2xs"
+                    className="pl-8 pr-2 py-1.5 sm:py-1 text-xs bg-white border border-[#E3E7DF] rounded-md w-full sm:w-28 sm:focus:w-36 focus:border-[#3F6212] focus:outline-none transition-all"
                   />
                 </div>
-              </>
+              </div>
             )}
           </div>
 
           {/* Right: Actions (Refresh, Add Table, Delivery, Pick Up) */}
-          <div className="flex flex-wrap items-center gap-2">
+          <div className="flex items-center gap-2 w-full lg:w-auto">
             {onRefresh && (
               <button
                 onClick={onRefresh}
-                className="p-1.5 rounded-md border border-zinc-300 bg-white hover:bg-zinc-100 text-zinc-700 transition-colors shadow-2xs"
+                className="hidden sm:inline-flex p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 transition-colors shrink-0"
                 title="Refresh Tables"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -274,31 +285,31 @@ export function PosTableView({
             )}
 
             {!isWaiter && (
-              <>
+              <div className="grid grid-cols-3 sm:flex items-center gap-2 w-full sm:w-auto">
                 <button
                   onClick={() => setShowAddTableModal(true)}
-                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1"
+                  className="px-2 sm:px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-[11px] sm:text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1 whitespace-nowrap"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus className="w-3.5 h-3.5 shrink-0" />
                   Add Table
                 </button>
 
                 <button
                   onClick={onDelivery}
-                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+                  className="px-2 sm:px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-[11px] sm:text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
-                  <Bike className="w-3.5 h-3.5" />
+                  <Bike className="w-3.5 h-3.5 shrink-0" />
                   Delivery
                 </button>
 
                 <button
                   onClick={onPickUp}
-                  className="px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors flex items-center gap-1.5"
+                  className="px-2 sm:px-3 py-1.5 rounded-md bg-[#3F6212] hover:bg-[#365314] text-white text-[11px] sm:text-xs font-bold shadow-xs transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap"
                 >
-                  <Package className="w-3.5 h-3.5" />
+                  <Package className="w-3.5 h-3.5 shrink-0" />
                   Pick Up
                 </button>
-              </>
+              </div>
             )}
           </div>
         </div>
