@@ -756,17 +756,17 @@ export default function SettingsPage() {
             {/* DUAL PRINTER CONFIGURATION CARD */}
             <Card className="border-[#E3E7DF] shadow-xs">
               <CardHeader className="bg-gradient-to-r from-amber-50 to-orange-50/50 border-b border-[#E3E7DF] pb-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <CardTitle className="flex items-center gap-2 text-[#1A2E05]">
-                      <Printer className="w-5 h-5 text-[#3F6212]" />
-                      Dual KOT & Billing Thermal Printers Setup
+                    <CardTitle className="flex items-start sm:items-center gap-2 text-[#1A2E05]">
+                      <Printer className="w-5 h-5 text-[#3F6212] shrink-0 mt-0.5 sm:mt-0" />
+                      <span>Dual KOT & Billing Thermal Printers Setup</span>
                     </CardTitle>
                     <CardDescription className="text-[#656D5E] mt-1">
                       Configure 2 separate thermal printers: <b>Cashier Counter Printer</b> (Invoices & Counter KOT) and <b>Kitchen KOT Printer</b> (Chef Orders & Preparation Notes).
                     </CardDescription>
                   </div>
-                  <Badge variant="outline" className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] font-mono text-xs">
+                  <Badge variant="outline" className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] font-mono text-xs shrink-0 self-start sm:self-center whitespace-nowrap">
                     2 Station Setup
                   </Badge>
                 </div>
@@ -775,15 +775,15 @@ export default function SettingsPage() {
               <CardContent className="space-y-6 pt-6">
                 {/* PRINTER 1: CASHIER PRINTER */}
                 <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-[#E3E7DF]">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3E7DF]">
+                    <div className="flex items-start sm:items-center gap-2.5">
+                      <div className="w-9 h-9 shrink-0 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
                         1
                       </div>
                       <div>
                         <h4 className="font-bold text-sm text-[#1A2E05] flex items-center gap-1.5">
-                          <Receipt className="w-4 h-4 text-[#3F6212]" />
-                          Printer 1: Cashier & Billing Counter
+                          <Receipt className="w-4 h-4 text-[#3F6212] shrink-0" />
+                          <span>Printer 1: Cashier & Billing Counter</span>
                         </h4>
                         <p className="text-xs text-[#656D5E]">
                           Prints Complete KOT (Brews, Coffee, Mocktails for Bar prep + Kitchen food items) & GST Invoices
@@ -796,9 +796,9 @@ export default function SettingsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleTestPrint('cashier')}
-                      className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#ECFCCB] text-xs font-bold gap-1.5 shadow-2xs"
+                      className="w-full sm:w-auto border-[#D9F99D] text-[#1A2E05] hover:bg-[#ECFCCB] text-xs font-bold gap-1.5 shadow-2xs shrink-0"
                     >
-                      <Printer className="w-3.5 h-3.5 text-[#3F6212]" />
+                      <Printer className="w-3.5 h-3.5 text-[#3F6212] shrink-0" />
                       Test Print Cashier Slip
                     </Button>
                   </div>
@@ -869,15 +869,15 @@ export default function SettingsPage() {
 
                 {/* PRINTER 2: KITCHEN KOT PRINTER */}
                 <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-orange-100">
-                    <div className="flex items-center gap-2.5">
-                      <div className="w-9 h-9 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-orange-100">
+                    <div className="flex items-start sm:items-center gap-2.5">
+                      <div className="w-9 h-9 shrink-0 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
                         2
                       </div>
                       <div>
                         <h4 className="font-bold text-sm text-[#1A2E05] flex items-center gap-1.5">
-                          <ChefHat className="w-4 h-4 text-[#3F6212]" />
-                          Printer 2: Kitchen KOT Printer (રસોડું)
+                          <ChefHat className="w-4 h-4 text-[#3F6212] shrink-0" />
+                          <span>Printer 2: Kitchen KOT Printer (રસોડું)</span>
                         </h4>
                         <p className="text-xs text-[#656D5E]">
                           Prints Kitchen Food items only (Sandwiches, hot food & prep notes; no drinks)
@@ -890,9 +890,9 @@ export default function SettingsPage() {
                       variant="outline"
                       size="sm"
                       onClick={() => handleTestPrint('kitchen')}
-                      className="border-[#D9F99D] text-orange-950 hover:bg-orange-100 text-xs font-bold gap-1.5 shadow-2xs"
+                      className="w-full sm:w-auto border-[#D9F99D] text-orange-950 hover:bg-orange-100 text-xs font-bold gap-1.5 shadow-2xs shrink-0"
                     >
-                      <ChefHat className="w-3.5 h-3.5 text-[#3F6212]" />
+                      <ChefHat className="w-3.5 h-3.5 text-[#3F6212] shrink-0" />
                       Test Print Kitchen KOT
                     </Button>
                   </div>
