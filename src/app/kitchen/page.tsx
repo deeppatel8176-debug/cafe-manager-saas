@@ -197,7 +197,7 @@ export default function KitchenPage() {
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 bg-[#F7F8F5] overflow-y-auto p-4 sm:p-6 space-y-5 select-none'
-          : 'p-3 sm:p-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none'
+          : 'p-3 sm:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none'
       }
     >
       {/* Top Banner */}
@@ -224,11 +224,12 @@ export default function KitchenPage() {
         </div>
 
         {/* Controls: Full Screen (PRO), Chime Sound, Status Filters */}
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
-          {/* Full Screen Button (Pro Feature) */}
-          <button
-            onClick={toggleFullscreen}
-            className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2 w-full sm:w-auto">
+            {/* Full Screen Button (Pro Feature) */}
+            <button
+              onClick={toggleFullscreen}
+              className={`px-3 py-2 rounded-lg border text-xs font-bold flex items-center justify-center gap-1.5 whitespace-nowrap transition-all cursor-pointer ${
               isFullscreen
                 ? 'bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800'
                 : isPro
@@ -258,7 +259,7 @@ export default function KitchenPage() {
           {/* Chime Toggle */}
           <button
             onClick={handleToggleSound}
-            className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer ${
+            className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               soundEnabled && isPro
                 ? 'bg-[#F7F8F5] border-[#E3E7DF] text-[#1A2E05] hover:bg-orange-100'
                 : 'bg-zinc-100 border-[#E3E7DF] text-[#656D5E]'
@@ -272,9 +273,10 @@ export default function KitchenPage() {
             )}
             <span>{soundEnabled && isPro ? 'Chime Active' : 'Muted'}</span>
           </button>
+          </div>
 
           {/* Status Filter Tabs */}
-          <div className="flex items-center bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-sm text-xs overflow-x-auto">
+          <div className="flex items-center gap-1 bg-white border border-[#E3E7DF] p-1 rounded-xl shadow-sm text-xs w-full sm:w-auto overflow-x-auto">
             {(
               [
                 { key: 'preparing', label: 'Preparing / In Progress' },
@@ -285,7 +287,7 @@ export default function KitchenPage() {
               <button
                 key={tab.key}
                 onClick={() => setStatusFilter(tab.key)}
-                className={`px-3 py-1.5 font-bold rounded-lg transition-all ${
+                className={`flex-1 sm:flex-initial shrink-0 whitespace-nowrap px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-bold rounded-lg transition-all ${
                   statusFilter === tab.key
                     ? 'bg-[#3F6212] text-white shadow-sm'
                     : 'text-[#656D5E] hover:text-[#1A2E05]'
