@@ -54,7 +54,12 @@ export function ThermalInvoiceModal({
   const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
 
   // Loyalty points state (Pro plan only)
-  const isProPlan = tenant?.plan === 'pro' || tenant?.plan === 'enterprise';
+  const resolvedPlan = (
+    tenant?.plan ||
+    (typeof window !== 'undefined' ? localStorage.getItem('tenant_plan') : '') ||
+    'starter'
+  ).toLowerCase();
+  const isProPlan = resolvedPlan === 'pro' || resolvedPlan === 'enterprise';
   const loyaltyEnabled = isProPlan && (settings.loyalty_enabled ?? true);
   const pointsPer100 = settings.loyalty_points_per_100 ?? 10;
   const redemptionValue = settings.loyalty_redemption_value ?? 0.1; // 10 points = ₹1
@@ -138,35 +143,58 @@ export function ThermalInvoiceModal({
     updateOrderStatus(order.id, 'completed');
     setIsSettled(true);
 
-    // If phone is provided, make sure customer is upserted to Supabase & linked to order
-    if (customerPhone) {
-      const cleanPhone = customerPhone.replace(/\D/g, '');
-      if (cleanPhone.length >= 10) {
-        // Calculate points delta: earned - redeemed
-        const redeemedQty = redeemPoints ? Math.min(pointsToRedeem, maxRedeemablePoints) : 0;
-        const currentPts = existingCustomer?.loyalty_points || 0;
-        const newPoints = Math.max(0, currentPts - redeemedQty + pointsEarned);
+    // If phone is provided (typed or already on order), upsert customer & update loyalty points
+    const rawPhone = customerPhone || order.customer?.phone || '';
+    const rawDigits = rawPhone.replace(/\D/g, '');
+    const cleanPhone = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+    const resolvedName = customerName.trim() || existingCustomer?.name || order.customer?.name || 'Valued Guest';
 
-        upsertCustomer({
-          phone: cleanPhone,
-          name: customerName,
-          loyalty_points: newPoints,
-        });
-        fetch('/api/orders', {
-          method: 'PATCH',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            id: order.id,
-            order_number: order.order_number,
-            payment_status: 'paid',
-            order_status: 'completed',
-            customer_phone: cleanPhone,
-            customer_name: customerName,
-            discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
-            total_amount: finalAmount,
-          }),
-        }).catch(console.error);
+    if (cleanPhone.length >= 10) {
+      const redeemedQty = appliedPoints;
+      const currentPts = existingCustomer?.loyalty_points || 0;
+      const welcomePts = !existingCustomer && loyaltyEnabled ? (settings.loyalty_welcome_bonus ?? 0) : 0;
+      const newPoints = Math.max(0, currentPts - redeemedQty + pointsEarned + welcomePts);
+
+      upsertCustomer({
+        phone: cleanPhone,
+        name: resolvedName,
+        loyalty_points: newPoints,
+      });
+
+      if (loyaltyEnabled && (pointsEarned > 0 || redeemedQty > 0)) {
+        toast.success(
+          'Loyalty Points Updated',
+          `${resolvedName}: +${pointsEarned} pts${redeemedQty > 0 ? ` (−${redeemedQty} redeemed)` : ''} • Balance: ${newPoints} pts`
+        );
       }
+
+      fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: order.id,
+          order_number: order.order_number,
+          payment_status: 'paid',
+          order_status: 'completed',
+          customer_phone: cleanPhone,
+          customer_name: resolvedName,
+          discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
+          total_amount: finalAmount,
+        }),
+      }).catch(console.error);
+    } else {
+      fetch('/api/orders', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          id: order.id,
+          order_number: order.order_number,
+          payment_status: 'paid',
+          order_status: 'completed',
+          discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
+          total_amount: finalAmount,
+        }),
+      }).catch(console.error);
     }
 
     if (onPaymentComplete) {

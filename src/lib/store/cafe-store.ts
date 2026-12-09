@@ -370,14 +370,16 @@ export const useCafeStore = create<CafeStoreState>()(
       },
 
       upsertCustomer: (data) => {
-        const cleanPhone = data.phone.replace(/\D/g, '');
+        const rawDigits = data.phone.replace(/\D/g, '');
+        const cleanPhone = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+        const safeName = (data.name || '').trim() || 'Valued Guest';
         const existing = get().findCustomerByPhone(cleanPhone);
         const tempCust: Customer = existing
-          ? { ...existing, ...data, phone: cleanPhone }
+          ? { ...existing, ...data, name: safeName === 'Valued Guest' && existing.name ? existing.name : safeName, phone: cleanPhone }
           : {
               id: `cust-${Date.now()}`,
               phone: cleanPhone,
-              name: data.name.trim(),
+              name: safeName,
               email: data.email,
               address: data.address,
               dob: data.dob,

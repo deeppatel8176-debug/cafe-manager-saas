@@ -45,11 +45,13 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'No active tenant found' }, { status: 400 });
     }
 
-    if (!phone || !name) {
-      return NextResponse.json({ error: 'Phone and Name are required' }, { status: 400 });
+    if (!phone) {
+      return NextResponse.json({ error: 'Phone is required' }, { status: 400 });
     }
 
-    const cleanPhone = phone.replace(/\D/g, '');
+    const rawDigits = String(phone).replace(/\D/g, '');
+    const cleanPhone = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+    const safeName = String(name || '').trim() || 'Valued Guest';
 
     const res = await query(
       `
@@ -63,7 +65,7 @@ export async function POST(req: Request) {
         tenant_id
       ) VALUES ($1, $2, $3, $4, $5, $6, $7)
       ON CONFLICT (tenant_id, phone) DO UPDATE SET
-        name = EXCLUDED.name,
+        name = CASE WHEN EXCLUDED.name = 'Valued Guest' AND customers.name IS NOT NULL AND customers.name <> '' THEN customers.name ELSE EXCLUDED.name END,
         email = COALESCE(EXCLUDED.email, customers.email),
         address = COALESCE(EXCLUDED.address, customers.address),
         dob = COALESCE(EXCLUDED.dob, customers.dob),
@@ -73,7 +75,7 @@ export async function POST(req: Request) {
     `,
       [
         cleanPhone,
-        name.trim(),
+        safeName,
         email ? email.trim() : null,
         address ? address.trim() : null,
         dob || null,
