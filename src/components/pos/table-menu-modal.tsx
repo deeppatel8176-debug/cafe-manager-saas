@@ -184,7 +184,7 @@ export function TableMenuModal({
     return cartItems.reduce((sum, ci) => sum + ci.subtotal, 0);
   }, [cartItems]);
 
-  const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+  const gstRate = Number(settings.default_cgst_rate ?? 2.5) + Number(settings.default_sgst_rate ?? 2.5);
   const newItemsTax = Math.round(newItemsSubtotal * (gstRate / 100) * 100) / 100;
   const newItemsTotal = newItemsSubtotal + newItemsTax;
 

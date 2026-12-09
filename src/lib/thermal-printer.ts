@@ -308,7 +308,7 @@ export function generateBillThermalHtml({
       ${
         order.cgst_amount > 0
           ? `<div class="row" style="padding: 1px 0;">
-               <span>CGST (${settings.default_cgst_rate || 2.5}%):</span>
+               <span>CGST (${settings.default_cgst_rate ?? 2.5}%):</span>
                <span>${formatCurrency(order.cgst_amount)}</span>
              </div>`
           : ''
@@ -316,7 +316,7 @@ export function generateBillThermalHtml({
       ${
         order.sgst_amount > 0
           ? `<div class="row" style="padding: 1px 0;">
-               <span>SGST (${settings.default_sgst_rate || 2.5}%):</span>
+               <span>SGST (${settings.default_sgst_rate ?? 2.5}%):</span>
                <span>${formatCurrency(order.sgst_amount)}</span>
              </div>`
           : ''

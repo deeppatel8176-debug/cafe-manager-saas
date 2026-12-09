@@ -225,7 +225,7 @@ export default function PosPage() {
     if (!selectedModalTable || items.length === 0) return;
 
     const addSubtotal = items.reduce((s, i) => s + i.subtotal, 0);
-    const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+    const gstRate = Number(settings.default_cgst_rate ?? 2.5) + Number(settings.default_sgst_rate ?? 2.5);
     const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
     const addTotal = addSubtotal + addTax;
 
@@ -339,7 +339,7 @@ export default function PosPage() {
       }));
 
       const addSubtotal = newItems.reduce((s, i) => s + i.subtotal, 0);
-      const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+      const gstRate = Number(settings.default_cgst_rate ?? 2.5) + Number(settings.default_sgst_rate ?? 2.5);
       const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
       const addTotal = addSubtotal + addTax;
 
@@ -355,7 +355,7 @@ export default function PosPage() {
     } else if (!activeRunningOrder && newItems && newItems.length > 0) {
       // Fresh order directly to settlement: create the order in system
       const addSubtotal = newItems.reduce((s, i) => s + i.subtotal, 0);
-      const gstRate = (settings.default_cgst_rate || 2.5) + (settings.default_sgst_rate || 2.5);
+      const gstRate = Number(settings.default_cgst_rate ?? 2.5) + Number(settings.default_sgst_rate ?? 2.5);
       const addTax = Math.round(addSubtotal * (gstRate / 100) * 100) / 100;
       const addTotal = addSubtotal + addTax;
 

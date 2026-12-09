@@ -152,8 +152,8 @@ export default function CustomerTableMenuPage() {
         if (setRes.settings) {
           setSettings({
             ...setRes.settings,
-            default_cgst_rate: Number(setRes.settings.default_cgst_rate) || 2.5,
-            default_sgst_rate: Number(setRes.settings.default_sgst_rate) || 2.5,
+            default_cgst_rate: Number(setRes.settings.default_cgst_rate ?? 2.5),
+            default_sgst_rate: Number(setRes.settings.default_sgst_rate ?? 2.5),
           });
         }
 
@@ -231,7 +231,7 @@ export default function CustomerTableMenuPage() {
     return cartItems.reduce((sum, item) => sum + item.subtotal, 0);
   }, [cartItems]);
 
-  const taxRates = (Number(settings?.default_cgst_rate) || 2.5) + (Number(settings?.default_sgst_rate) || 2.5);
+  const taxRates = Number(settings?.default_cgst_rate ?? 2.5) + Number(settings?.default_sgst_rate ?? 2.5);
   const taxAmount = (cartSubtotal * taxRates) / 100;
   const grandTotal = Math.round(cartSubtotal + taxAmount);
   const totalQuantity = cartItems.reduce((sum, i) => sum + i.quantity, 0);

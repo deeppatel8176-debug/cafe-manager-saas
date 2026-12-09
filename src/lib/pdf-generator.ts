@@ -129,7 +129,7 @@ export async function generateInvoicePdf({
     y += 4;
 
     if (Number(order.tax_amount || 0) > 0) {
-      pdf.text(`GST (${(Number(settings.default_cgst_rate) || 2.5) + (Number(settings.default_sgst_rate) || 2.5)}%):`, 5, y);
+      pdf.text(`GST (${Number(settings.default_cgst_rate ?? 2.5) + Number(settings.default_sgst_rate ?? 2.5)}%):`, 5, y);
       pdf.text(`INR ${Number(order.tax_amount || 0).toFixed(2)}`, 75, y, { align: 'right' });
       y += 4;
     }
