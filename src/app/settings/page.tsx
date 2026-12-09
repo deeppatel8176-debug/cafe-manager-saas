@@ -362,13 +362,13 @@ export default function SettingsPage() {
             <button
               key={tab.key}
               onClick={() => setActiveTab(tab.key as any)}
-              className={`flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all ${
+              className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-3.5 py-2 text-xs font-semibold rounded-lg transition-all ${
                 activeTab === tab.key
                   ? 'bg-[#3F6212] text-white shadow-sm'
                   : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
               }`}
             >
-              <Icon className="w-4 h-4" />
+              <Icon className="w-4 h-4 shrink-0" />
               {tab.label}
             </button>
           );

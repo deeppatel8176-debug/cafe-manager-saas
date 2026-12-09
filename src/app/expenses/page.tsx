@@ -98,9 +98,9 @@ export default function ExpensesPage() {
       {/* Expenses Table */}
       <Card className="border-[#E3E7DF] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[680px] text-left text-xs whitespace-nowrap">
             <thead>
-              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
+              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Expense Title</th>
                 <th className="py-3 px-4">Category</th>
@@ -113,7 +113,7 @@ export default function ExpensesPage() {
             <tbody className="divide-y divide-zinc-100">
               {expenses.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-zinc-400">
+                  <td colSpan={7} className="py-12 px-4 text-center text-zinc-400 whitespace-normal">
                     No operational expenses recorded yet. Click &quot;Record Expense&quot; above to log an outflow.
                   </td>
                 </tr>

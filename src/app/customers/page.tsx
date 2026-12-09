@@ -384,7 +384,7 @@ export default function CustomersPage() {
             variant={filterTab === 'all' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('all')}
-            className={filterTab === 'all' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
+            className={filterTab === 'all' ? 'shrink-0 whitespace-nowrap bg-[#3F6212] text-white text-xs h-8' : 'shrink-0 whitespace-nowrap text-xs h-8 text-[#656D5E]'}
           >
             All ({customers.length})
           </Button>
@@ -392,7 +392,7 @@ export default function CustomersPage() {
             variant={filterTab === 'repeat' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('repeat')}
-            className={filterTab === 'repeat' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
+            className={filterTab === 'repeat' ? 'shrink-0 whitespace-nowrap bg-[#3F6212] text-white text-xs h-8' : 'shrink-0 whitespace-nowrap text-xs h-8 text-[#656D5E]'}
           >
             Repeat ({overallStats.repeatCount})
           </Button>
@@ -400,7 +400,7 @@ export default function CustomersPage() {
             variant={filterTab === 'vip' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('vip')}
-            className={filterTab === 'vip' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
+            className={filterTab === 'vip' ? 'shrink-0 whitespace-nowrap bg-[#3F6212] text-white text-xs h-8' : 'shrink-0 whitespace-nowrap text-xs h-8 text-[#656D5E]'}
           >
             VIP Spenders (&gt;₹1K)
           </Button>
@@ -408,7 +408,7 @@ export default function CustomersPage() {
             variant={filterTab === 'loyalty' ? 'primary' : 'outline'}
             size="sm"
             onClick={() => setFilterTab('loyalty')}
-            className={filterTab === 'loyalty' ? 'bg-[#3F6212] text-white text-xs h-8' : 'text-xs h-8 text-[#656D5E]'}
+            className={filterTab === 'loyalty' ? 'shrink-0 whitespace-nowrap bg-[#3F6212] text-white text-xs h-8' : 'shrink-0 whitespace-nowrap text-xs h-8 text-[#656D5E]'}
           >
             With Points
           </Button>
@@ -455,9 +455,9 @@ export default function CustomersPage() {
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
+            <table className="w-full min-w-[720px] text-left border-collapse whitespace-nowrap">
               <thead>
-                <tr className="bg-[#F7F8F5] border-b border-[#E3E7DF] text-[11px] font-bold text-zinc-700 uppercase tracking-wider">
+                <tr className="bg-[#F7F8F5] border-b border-[#E3E7DF] text-[11px] font-bold text-zinc-700 uppercase tracking-wider whitespace-nowrap">
                   <th className="py-3 px-4">Customer Details</th>
                   <th className="py-3 px-3">Contact</th>
                   <th className="py-3 px-3 text-center">Orders</th>

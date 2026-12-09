@@ -327,28 +327,28 @@ export default function MenuPage() {
       </div>
 
       {/* Main Tabs (Menu Items vs Categories Table) */}
-      <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-2">
+      <div className="flex items-center gap-2 border-b border-[#E3E7DF] pb-2 overflow-x-auto">
         <button
           onClick={() => setActiveTab('items')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
+          className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeTab === 'items'
               ? 'bg-[#3F6212] text-white shadow-sm'
               : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
-          <UtensilsCrossed className="w-4 h-4" />
+          <UtensilsCrossed className="w-4 h-4 shrink-0" />
           Menu Items ({menuItems.length})
         </button>
 
         <button
           onClick={() => setActiveTab('categories')}
-          className={`flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
+          className={`shrink-0 whitespace-nowrap flex items-center gap-2 px-3.5 py-2 text-xs font-bold rounded-lg transition-all ${
             activeTab === 'categories'
               ? 'bg-[#3F6212] text-white shadow-sm'
               : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-zinc-100'
           }`}
         >
-          <FolderTree className="w-4 h-4" />
+          <FolderTree className="w-4 h-4 shrink-0" />
           Categories Table ({categories.length})
         </button>
       </div>
@@ -401,9 +401,9 @@ export default function MenuPage() {
           {/* Menu Items Table */}
           <Card className="border-[#E3E7DF] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[720px] text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
+                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                     <th className="py-3 px-4">Item Name & SKU</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Type</th>
@@ -604,9 +604,9 @@ export default function MenuPage() {
 
           <Card className="border-[#E3E7DF] overflow-hidden">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full min-w-[720px] text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
+                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                     <th className="py-3 px-4">Category Name</th>
                     <th className="py-3 px-4">Slug / Identifier</th>
                     <th className="py-3 px-4">Description</th>

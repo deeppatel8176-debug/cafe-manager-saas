@@ -435,8 +435,8 @@ export default function ReportsPage() {
         {/* Action Controls: Date Range, Print, Export */}
         <div className="flex flex-wrap items-center gap-2">
           {/* Date Range Selector Pills */}
-          <div className="bg-zinc-100 p-1 rounded-xl flex items-center gap-1 border border-[#E3E7DF] text-xs">
-            <Calendar className="w-3.5 h-3.5 text-[#656D5E] ml-1.5 mr-0.5" />
+          <div className="bg-zinc-100 p-1 rounded-xl flex items-center gap-1 border border-[#E3E7DF] text-xs w-full sm:w-auto overflow-x-auto">
+            <Calendar className="w-3.5 h-3.5 text-[#656D5E] ml-1.5 mr-0.5 shrink-0" />
             {(
               [
                 { key: 'today', label: 'Today' },
@@ -449,7 +449,7 @@ export default function ReportsPage() {
               <button
                 key={df.key}
                 onClick={() => setDateFilter(df.key)}
-                className={`px-2.5 py-1 rounded-lg font-bold transition-all ${
+                className={`shrink-0 whitespace-nowrap px-2.5 py-1 rounded-lg font-bold transition-all ${
                   dateFilter === df.key
                     ? 'bg-[#3F6212] text-white shadow-2xs'
                     : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-white/60'
@@ -738,7 +738,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
                       <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Category Name</th>
@@ -795,7 +795,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
                       <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Item Name</th>
@@ -852,7 +852,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
                       <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Invoice #</th>
@@ -921,7 +921,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
                       <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Order Ref</th>
@@ -1079,7 +1079,7 @@ export default function ReportsPage() {
               </CardHeader>
               <CardContent className="p-0">
                 <div className="overflow-x-auto">
-                  <table className="w-full text-left text-xs">
+                  <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
                       <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Staff Member</th>

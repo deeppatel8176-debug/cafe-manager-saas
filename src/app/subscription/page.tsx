@@ -302,8 +302,8 @@ export default function SubscriptionPage() {
               <Crown className="w-6 h-6" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
-                <span className="text-xs font-bold uppercase tracking-wider text-[#656D5E]">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#656D5E] whitespace-nowrap">
                   Current Plan:
                 </span>
                 <Badge className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] uppercase font-black">
@@ -313,11 +313,11 @@ export default function SubscriptionPage() {
                   {tenantInfo?.subscription_status || 'active'}
                 </Badge>
               </div>
-              <p className="text-xs text-[#656D5E] mt-1 flex items-center gap-1.5">
-                <Calendar className="w-3.5 h-3.5 text-[#3F6212]" />
+              <p className="text-xs text-[#656D5E] mt-1 flex flex-wrap items-center gap-1.5">
+                <Calendar className="w-3.5 h-3.5 text-[#3F6212] shrink-0" />
                 {expiryDate ? (
                   <>
-                    Valid until:{' '}
+                    <span className="whitespace-nowrap">Valid until:</span>{' '}
                     <b className="text-[#1A2E05]">
                       {expiryDate.toLocaleDateString('en-IN', {
                         day: '2-digit',
