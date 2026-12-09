@@ -74,7 +74,7 @@ export default function OrdersPage() {
         </div>
 
         {/* Status Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto text-xs">
+        <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto pb-1 sm:pb-0 text-xs">
           {(
             [
               { key: 'all', label: 'All Orders' },
@@ -87,7 +87,7 @@ export default function OrdersPage() {
             <button
               key={tab.key}
               onClick={() => setStatusFilter(tab.key)}
-              className={`px-3 py-1.5 font-bold rounded-lg transition-all ${
+              className={`shrink-0 whitespace-nowrap px-3 py-1.5 font-bold rounded-lg transition-all ${
                 statusFilter === tab.key
                   ? 'bg-[#3F6212] text-white shadow-sm'
                   : 'bg-zinc-100 text-zinc-700 hover:bg-zinc-200'
@@ -102,9 +102,9 @@ export default function OrdersPage() {
       {/* Orders Table */}
       <Card className="border-[#E3E7DF] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
+          <table className="w-full min-w-[820px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider">
+              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                 <th className="py-3 px-4">Order / KOT #</th>
                 <th className="py-3 px-4">Type & Table</th>
                 <th className="py-3 px-4">Customer</th>
@@ -124,7 +124,7 @@ export default function OrdersPage() {
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors whitespace-nowrap">
                     <td className="py-3 px-4">
                       <span className="font-mono font-bold text-[#1A2E05] block">
                         {order.order_number}
