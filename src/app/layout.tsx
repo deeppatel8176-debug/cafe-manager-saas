@@ -1,9 +1,24 @@
 import type { Metadata } from 'next';
+import { Fraunces, DM_Sans } from 'next/font/google';
 import './globals.css';
 import { Sidebar } from '@/components/layout/sidebar';
 import { Header } from '@/components/layout/header';
 import { BottomNav } from '@/components/layout/bottom-nav';
 import { ToastContainer } from '@/components/ui/toast';
+
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  weight: ['500', '600', '700'],
+  variable: '--font-serif-cafe',
+  display: 'swap',
+});
+
+const dmSans = DM_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-sans-cafe',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: 'CafeSync — Management & POS Suite',
@@ -22,8 +37,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en">
-      <body className="antialiased min-h-screen bg-[#F7F8F5] text-[#1A2E05] flex overflow-hidden">
+    <html lang="en" className={`${fraunces.variable} ${dmSans.variable}`}>
+      <body className="antialiased min-h-screen bg-[#F7F8F5] text-[#1A2E05] flex overflow-hidden font-[family-name:var(--font-sans-cafe)]">
         {/* Persistent Minimal Sidebar */}
         <Sidebar />
 

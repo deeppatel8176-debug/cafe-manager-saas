@@ -2,7 +2,6 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { HeroPosPreview } from '@/components/landing/hero-pos-preview';
 import {
   ArrowRight,
   Printer,
@@ -367,14 +366,13 @@ export default function LandingPage() {
               <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
                 <img src="/logo.png" alt="CafeSync" className="h-full w-full object-cover" />
               </div>
-              <span className="font-bold text-lg tracking-tight text-[#1A2E05]">
+              <span className="font-[family-name:var(--font-serif-cafe)] font-bold text-xl tracking-tight text-[#1A2E05]">
                 Cafe<span className="text-[#3F6212]">Sync</span>
               </span>
             </Link>
 
             <div className="hidden md:flex items-center gap-7 text-sm font-medium text-[#656D5E]">
               <a href="#features" className="hover:text-[#1A2E05] transition-colors">Features</a>
-              <a href="#preview" className="hover:text-[#1A2E05] transition-colors">POS Demo</a>
               <a href="#dual-station" className="hover:text-[#1A2E05] transition-colors">Workflow</a>
               <a href="#pricing" className="hover:text-[#1A2E05] transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-[#1A2E05] transition-colors">FAQ</a>
@@ -421,9 +419,6 @@ export default function LandingPage() {
             <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
               Features
             </a>
-            <a href="#preview" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
-              POS Demo
-            </a>
             <a href="#dual-station" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
               Workflow
             </a>
@@ -462,7 +457,7 @@ export default function LandingPage() {
               <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">
                 Cafe POS · Kitchen Display · GST Billing
               </p>
-              <h1 className="text-3xl sm:text-5xl font-bold text-[#1A2E05] tracking-tight leading-[1.15]">
+              <h1 className="font-[family-name:var(--font-serif-cafe)] text-3xl sm:text-5xl font-semibold text-[#1A2E05] tracking-tight leading-[1.15]">
                 Simple POS &amp; kitchen billing built for everyday cafes.
               </h1>
               <p className="text-base sm:text-lg text-[#656D5E] leading-relaxed">
@@ -478,10 +473,10 @@ export default function LandingPage() {
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
-                  href="#preview"
+                  href="#pricing"
                   className="px-6 py-3 rounded-lg bg-white hover:bg-[#F1F4EC] border border-[#D4DCD0] text-[#1A2E05] font-semibold text-sm transition-colors text-center"
                 >
-                  Try interactive POS
+                  See pricing
                 </a>
               </div>
 
@@ -500,17 +495,6 @@ export default function LandingPage() {
               </div>
             </div>
           </div>
-
-          {/* Interactive POS Preview */}
-          <div id="preview" className="mt-14 scroll-mt-24">
-            <div className="rounded-xl overflow-hidden bg-white border border-[#D4DCD0] shadow-sm">
-              <div className="bg-[#1A2E05] text-[#F7F8F5] px-4 py-2.5 flex items-center justify-between text-xs">
-                <span className="font-medium">CafeSync POS — Interactive Counter Preview</span>
-                <span className="text-[#BEF264] font-mono text-[11px]">Click items or tables to test</span>
-              </div>
-              <HeroPosPreview />
-            </div>
-          </div>
         </div>
       </section>
 
@@ -519,7 +503,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Features</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+            <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05] tracking-tight">
               Everything needed at the counter and in the kitchen
             </h2>
             <p className="text-sm sm:text-base text-[#656D5E]">
@@ -552,7 +536,7 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Workflow</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+            <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05] tracking-tight">
               How orders move from counter to kitchen
             </h2>
             <p className="text-sm sm:text-base text-[#656D5E]">
@@ -623,7 +607,7 @@ export default function LandingPage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Pricing</p>
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+              <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05] tracking-tight">
                 Clear plans with no per-order fees
               </h2>
               <p className="text-sm sm:text-base text-[#656D5E]">
@@ -783,7 +767,7 @@ export default function LandingPage() {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">FAQ</p>
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05]">Common questions</h2>
+            <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05]">Common questions</h2>
           </div>
 
           <div className="divide-y divide-[#E3E7DF] border-y border-[#E3E7DF] bg-white rounded-xl overflow-hidden border-x">
@@ -821,7 +805,7 @@ export default function LandingPage() {
             <div className="lg:col-span-2 space-y-6">
               <div className="space-y-2">
                 <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Contact</p>
-                <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05]">Talk to our team</h2>
+                <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05]">Talk to our team</h2>
                 <p className="text-sm text-[#656D5E]">
                   Questions about printer setup, GST invoicing, or multi-branch accounts? Reach out directly.
                 </p>
@@ -944,7 +928,7 @@ export default function LandingPage() {
       {/* BOTTOM CTA */}
       <section className="py-14 bg-[#1A2E05] text-[#F7F8F5]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
-          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold tracking-tight">
             Ready to set up your cafe on CafeSync?
           </h2>
           <p className="text-sm sm:text-base text-[#D4DCD0] max-w-xl mx-auto">
@@ -979,7 +963,7 @@ export default function LandingPage() {
             </div>
             <div className="flex flex-wrap items-center justify-center gap-5">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
-              <a href="#preview" className="hover:text-white transition-colors">POS Demo</a>
+              <a href="#dual-station" className="hover:text-white transition-colors">Workflow</a>
               <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
               <a href="#contact" className="hover:text-white transition-colors">Contact</a>
