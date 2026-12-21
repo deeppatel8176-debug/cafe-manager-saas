@@ -243,6 +243,7 @@ export async function updatePricingPlan(
     monthly_price: number;
     yearly_price: number;
     max_outlets?: number;
+    max_tables?: number;
     is_popular: boolean;
     is_active: boolean;
     features?: string[];
@@ -261,8 +262,9 @@ export async function updatePricingPlan(
          is_active = $7,
          features = COALESCE($8::jsonb, features),
          max_outlets = COALESCE($9, max_outlets),
+         max_tables = COALESCE($10, max_tables),
          updated_at = NOW()
-       WHERE id = $10`,
+       WHERE id = $11`,
       [
         data.name,
         data.badge,
@@ -273,6 +275,7 @@ export async function updatePricingPlan(
         data.is_active,
         data.features ? JSON.stringify(data.features) : null,
         data.max_outlets ?? null,
+        data.max_tables ?? null,
         planId,
       ]
     );

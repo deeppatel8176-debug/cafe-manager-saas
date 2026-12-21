@@ -31,6 +31,7 @@ export default function AdminPricingPage() {
   const [modalDiscount, setModalDiscount] = useState<number>(20);
   const [modalYearly, setModalYearly] = useState<number>(0);
   const [modalMaxOutlets, setModalMaxOutlets] = useState<number>(1);
+  const [modalMaxTables, setModalMaxTables] = useState<number>(10);
 
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -81,6 +82,7 @@ export default function AdminPricingPage() {
     setModalDiscount(initialDiscount);
     setModalYearly(y || Math.round(m * (1 - initialDiscount / 100)));
     setModalMaxOutlets(Number(plan.max_outlets) || 1);
+    setModalMaxTables(plan.max_tables !== undefined && plan.max_tables !== null ? Number(plan.max_tables) : plan.id === 'starter' ? 10 : 0);
   };
 
   // Real-time handlers
@@ -128,6 +130,7 @@ export default function AdminPricingPage() {
       monthly_price: modalMonthly,
       yearly_price: modalYearly,
       max_outlets: modalMaxOutlets,
+      max_tables: modalMaxTables,
       is_popular: formData.get('is_popular') === 'on',
       is_active: formData.get('is_active') === 'on',
       features: editingFeatures,
@@ -481,7 +484,7 @@ export default function AdminPricingPage() {
                 </div>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="font-bold text-zinc-700 block mb-1">Badge Pill (optional)</label>
                   <input
@@ -501,6 +504,18 @@ export default function AdminPricingPage() {
                     max="50"
                     value={modalMaxOutlets}
                     onChange={(e) => setModalMaxOutlets(Math.max(1, Number(e.target.value) || 1))}
+                    className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-[#1A2E05] font-bold focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50"
+                  />
+                </div>
+                <div>
+                  <label className="font-bold text-zinc-700 block mb-1">Max Tables (0 = Unlim.)</label>
+                  <input
+                    type="number"
+                    name="max_tables"
+                    min="0"
+                    max="500"
+                    value={modalMaxTables}
+                    onChange={(e) => setModalMaxTables(Math.max(0, Number(e.target.value) || 0))}
                     className="w-full px-3 py-2 border border-zinc-300 rounded-xl text-[#1A2E05] font-bold focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50"
                   />
                 </div>

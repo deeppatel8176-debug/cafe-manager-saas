@@ -75,11 +75,24 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: 'Table number is required' }, { status: 400 });
     }
 
-    // Check plan table limit (Starter plan is restricted to max 10 tables)
+    // Check dynamic plan table limit from saas_pricing_plans (0 = unlimited)
     const tenantRes = await query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [resolvedTenantId]);
-    const tenantPlan = tenantRes.rows[0]?.plan;
+    const tenantPlan = String(tenantRes.rows[0]?.plan || 'starter').toLowerCase();
 
-    if (tenantPlan === 'starter') {
+    const planRes = await query(
+      `SELECT max_tables FROM saas_pricing_plans WHERE id = $1 LIMIT 1`,
+      [tenantPlan]
+    ).catch(() => ({ rows: [] as any[] }));
+
+    const rawMaxTables = planRes.rows[0]?.max_tables;
+    const maxTables =
+      rawMaxTables !== undefined && rawMaxTables !== null
+        ? Number(rawMaxTables)
+        : tenantPlan === 'starter'
+        ? 10
+        : 0;
+
+    if (maxTables > 0) {
       // Check if this table already exists (updating doesn't increase count)
       const existingTable = await query(
         `SELECT id FROM cafe_tables WHERE tenant_id = $1 AND lower(table_number) = lower($2) LIMIT 1`,
@@ -92,12 +105,12 @@ export async function POST(req: Request) {
           [resolvedTenantId]
         );
         const currentCount = countRes.rows[0]?.count || 0;
-        if (currentCount >= 10) {
+        if (currentCount >= maxTables) {
           return NextResponse.json(
             {
-              error: 'Starter plan is limited to 10 tables only. Please upgrade to Pro for unlimited tables.',
+              error: `Your ${tenantPlan.toUpperCase()} plan is limited to ${maxTables} tables. Please upgrade your plan to add more tables.`,
               limitReached: true,
-              maxTables: 10,
+              maxTables,
             },
             { status: 403 }
           );
