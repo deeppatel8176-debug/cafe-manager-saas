@@ -409,18 +409,6 @@ export default function ReportsPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 sm:gap-4 pb-3 border-b border-[#E3E7DF]">
         <div>
           <div className="flex items-center gap-2">
-            {activeReport !== 'hub' && (
-              <button
-                onClick={() => {
-                  setActiveReport('hub');
-                  setSearchQuery('');
-                }}
-                className="p-1.5 rounded-lg bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition-colors shadow-2xs mr-1"
-                title="Back to Reports Hub"
-              >
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            )}
             <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">
               {activeReport === 'hub' ? 'Reports Screen' : getReportTitle(activeReport)}
             </h1>
