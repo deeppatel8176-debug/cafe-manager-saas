@@ -329,6 +329,7 @@ export async function PATCH(req: Request) {
     const {
       id,
       order_number,
+      kot_number,
       order_status,
       payment_status,
       notes,
@@ -346,11 +347,14 @@ export async function PATCH(req: Request) {
     let whereClause = 'id = $1';
     let param = validId;
     if (!validId) {
-      if (order_number) {
+      if (kot_number) {
+        whereClause = 'kot_number = $1';
+        param = kot_number;
+      } else if (order_number) {
         whereClause = 'order_number = $1';
         param = order_number;
       } else {
-        return NextResponse.json({ error: 'Valid order ID or order_number required' }, { status: 400 });
+        return NextResponse.json({ error: 'Valid order ID, kot_number, or order_number required' }, { status: 400 });
       }
     }
 

@@ -517,7 +517,14 @@ export const useCafeStore = create<CafeStoreState>()(
           .then((res) => {
             if (res.order) {
               set((s) => ({
-                orders: s.orders.map((o) => (o.id === orderId ? { ...o, id: res.order.id } : o)),
+                orders: s.orders.map((o) =>
+                  o.id === orderId
+                    ? { ...o, id: res.order.id, order_number: res.order.order_number || o.order_number }
+                    : o
+                ),
+                tables: s.tables.map((t) =>
+                  t.current_order_id === orderId ? { ...t, current_order_id: res.order.id } : t
+                ),
               }));
             }
           })

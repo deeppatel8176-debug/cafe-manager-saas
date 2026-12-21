@@ -41,7 +41,20 @@ export function ThermalInvoiceModal({
   onClose,
   onPaymentComplete,
 }: ThermalInvoiceModalProps) {
-  const { settings, updatePaymentStatus, updateOrderStatus, upsertCustomer, customers } = useCafeStore();
+  const { settings, orders, updatePaymentStatus, updateOrderStatus, upsertCustomer, customers } = useCafeStore();
+  const liveOrder = React.useMemo(
+    () =>
+      orders.find(
+        (o) =>
+          o.id === order.id ||
+          (order.kot_number && o.kot_number === order.kot_number) ||
+          (order.table_id &&
+            o.table_id === order.table_id &&
+            o.payment_status === 'unpaid' &&
+            o.order_status !== 'cancelled')
+      ) || order,
+    [orders, order]
+  );
   const { tenant } = useAuthStore();
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('upi');
   const [cashTendered, setCashTendered] = useState<string>(String(order.total_amount));
@@ -171,9 +184,9 @@ export function ThermalInvoiceModal({
       }
     }
 
-    // Update local store immediately
-    updatePaymentStatus(order.id, 'paid');
-    updateOrderStatus(order.id, 'completed');
+    // Update local store immediately using liveOrder.id (resolved DB UUID if synced)
+    updatePaymentStatus(liveOrder.id, 'paid');
+    updateOrderStatus(liveOrder.id, 'completed');
     setIsSettled(true);
 
     // Persist final settlement + customer + discount cleanly in a single awaited PATCH
@@ -182,12 +195,13 @@ export function ThermalInvoiceModal({
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          id: order.id,
-          order_number: order.order_number,
+          id: liveOrder.id,
+          order_number: liveOrder.order_number,
+          kot_number: liveOrder.kot_number,
           payment_status: 'paid',
           order_status: 'completed',
           ...(cleanPhone.length >= 10 ? { customer_phone: cleanPhone, customer_name: resolvedName } : {}),
-          discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
+          discount_amount: (Number(liveOrder.discount_amount) || 0) + pointsDiscount,
           total_amount: finalAmount,
         }),
       });
