@@ -63,7 +63,7 @@ export function ThermalInvoiceModal({
   const loyaltyEnabled = isProPlan && (settings.loyalty_enabled ?? true);
   const pointsPer100 = settings.loyalty_points_per_100 ?? 10;
   const redemptionValue = settings.loyalty_redemption_value ?? 0.1; // 10 points = ₹1
-  const minRedemption = settings.loyalty_min_redemption ?? 1000;   // 1000 points minimum
+  const minRedemption = settings.loyalty_min_redemption ?? 100;   // 100 points minimum
   const maxRedemptionPct = settings.loyalty_max_redemption_pct ?? 50;
 
   // Find existing customer by 10-digit phone or linked order customer
@@ -83,7 +83,7 @@ export function ThermalInvoiceModal({
     availablePoints,
     Math.floor((order.total_amount * maxRedemptionPct) / (100 * redemptionValue))
   );
-  const appliedPoints = redeemPoints && availablePoints >= minRedemption ? Math.min(pointsToRedeem, maxRedeemablePoints) : 0;
+  const appliedPoints = loyaltyEnabled && redeemPoints && availablePoints >= minRedemption ? Math.min(pointsToRedeem, maxRedeemablePoints) : 0;
   const pointsDiscount = Math.round(appliedPoints * redemptionValue * 100) / 100;
   const finalAmount = Math.max(0, Math.round((order.total_amount - pointsDiscount) * 100) / 100);
   const pointsEarned = loyaltyEnabled ? Math.round((finalAmount / 100) * pointsPer100) : 0;
@@ -150,10 +150,12 @@ export function ThermalInvoiceModal({
     const resolvedName = customerName.trim() || existingCustomer?.name || order.customer?.name || 'Valued Guest';
 
     if (cleanPhone.length >= 10) {
-      const redeemedQty = appliedPoints;
+      const redeemedQty = loyaltyEnabled ? appliedPoints : 0;
       const currentPts = existingCustomer?.loyalty_points || 0;
       const welcomePts = !existingCustomer && loyaltyEnabled ? (settings.loyalty_welcome_bonus ?? 0) : 0;
-      const newPoints = Math.max(0, currentPts - redeemedQty + pointsEarned + welcomePts);
+      const newPoints = loyaltyEnabled
+        ? Math.max(0, currentPts - redeemedQty + pointsEarned + welcomePts)
+        : currentPts;
 
       upsertCustomer({
         phone: cleanPhone,
@@ -359,9 +361,16 @@ export function ThermalInvoiceModal({
                   Customer Mobile for WhatsApp Bill
                 </label>
                 {customerPhone && customerPhone.length >= 10 && (
-                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
-                    Ready for WhatsApp
-                  </span>
+                  <div className="flex items-center gap-1.5">
+                    {existingCustomer && (
+                      <span className="text-[10px] text-[#3F6212] font-bold bg-[#ECFCCB] px-1.5 py-0.5 rounded">
+                        Returning Guest
+                      </span>
+                    )}
+                    <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-1.5 py-0.5 rounded">
+                      Ready for WhatsApp
+                    </span>
+                  </div>
                 )}
               </div>
               <div className="grid grid-cols-2 gap-2">
@@ -370,8 +379,18 @@ export function ThermalInvoiceModal({
                     id="receipt-cust-phone"
                     value={customerPhone}
                     onChange={(e) => {
-                      setCustomerPhone(e.target.value);
+                      const val = e.target.value;
+                      setCustomerPhone(val);
                       if (phoneError) setPhoneError('');
+                      const digits = val.replace(/\D/g, '');
+                      if (digits.length >= 10) {
+                        const matched = customers.find((c) =>
+                          c.phone.replace(/\D/g, '').endsWith(digits.slice(-10))
+                        );
+                        if (matched?.name) {
+                          setCustomerName(matched.name);
+                        }
+                      }
                     }}
                     placeholder="Mobile (10 digits)"
                     className="h-8 text-xs font-mono font-bold"
@@ -446,8 +465,8 @@ export function ThermalInvoiceModal({
                         <div className="flex items-center gap-1.5 flex-wrap">
                           {[
                             { label: 'Max', val: maxRedeemablePoints },
-                            ...(maxRedeemablePoints >= 1000 ? [{ label: '1,000 pts (₹100)', val: 1000 }] : []),
                             ...(maxRedeemablePoints >= 500 ? [{ label: '500 pts (₹50)', val: 500 }] : []),
+                            ...(maxRedeemablePoints >= 100 ? [{ label: '100 pts (₹10)', val: 100 }] : []),
                           ].map((preset) => (
                             <button
                               key={preset.label}

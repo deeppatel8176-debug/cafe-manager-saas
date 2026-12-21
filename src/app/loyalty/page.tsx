@@ -111,7 +111,7 @@ export default function LoyaltyPage() {
   const [loyaltyEnabled, setLoyaltyEnabled] = useState(settings.loyalty_enabled ?? true);
   const [pointsPer100, setPointsPer100] = useState(settings.loyalty_points_per_100 ?? 10);
   const [redemptionValue, setRedemptionValue] = useState(settings.loyalty_redemption_value ?? 0.1);
-  const [minRedemption, setMinRedemption] = useState(settings.loyalty_min_redemption ?? 1000);
+  const [minRedemption, setMinRedemption] = useState(settings.loyalty_min_redemption ?? 100);
   const [maxRedemptionPct, setMaxRedemptionPct] = useState(settings.loyalty_max_redemption_pct ?? 50);
   const [expiryDays, setExpiryDays] = useState(settings.loyalty_expiry_days ?? 365);
   const [welcomeBonus, setWelcomeBonus] = useState(settings.loyalty_welcome_bonus ?? 20);
