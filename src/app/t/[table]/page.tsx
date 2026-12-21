@@ -148,7 +148,7 @@ export default function CustomerTableMenuPage() {
 
         setCategories(loadedCats);
         setMenuItems(loadedItems);
-        if (setRes.plan) setCafePlan(setRes.plan);
+        if (setRes.plan) setCafePlan(String(setRes.plan).toLowerCase());
         if (setRes.settings) {
           setSettings({
             ...setRes.settings,
@@ -565,18 +565,20 @@ export default function CustomerTableMenuPage() {
               </div>
             </div>
 
-            {/* Assistance Button */}
-            <div className="pt-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleCallWaiter}
-                className="w-full border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5] text-xs py-2.5 h-auto flex items-center justify-center gap-2"
-              >
-                <Bell className="w-4 h-4 text-[#3F6212]" />
-                {waiterCalled ? 'Staff Notified! Coming to your table' : 'Call Captain / Waiter'}
-              </Button>
-            </div>
+            {/* Assistance Button (Pro & Enterprise plans only) */}
+            {(cafePlan === 'pro' || cafePlan === 'enterprise') && (
+              <div className="pt-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleCallWaiter}
+                  className="w-full border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5] text-xs py-2.5 h-auto flex items-center justify-center gap-2"
+                >
+                  <Bell className="w-4 h-4 text-[#3F6212]" />
+                  {waiterCalled ? 'Staff Notified! Coming to your table' : 'Call Captain / Waiter'}
+                </Button>
+              </div>
+            )}
           </div>
 
           <div className="mt-4 text-center">
