@@ -86,7 +86,7 @@ export default async function AdminDashboardPage() {
           </div>
           <div className="mt-3 flex items-baseline gap-2">
             <span className="text-3xl font-black text-[#1A2E05]">{metrics.trialingTenants}</span>
-            <span className="text-xs font-semibold text-[#3F6212]">14-day trials</span>
+            <span className="text-xs font-semibold text-[#3F6212]">7-day trials</span>
           </div>
         </div>
 

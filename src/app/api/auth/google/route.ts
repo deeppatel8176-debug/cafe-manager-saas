@@ -112,7 +112,7 @@ export async function POST(req: NextRequest) {
 
     const subStatus = freeTrialEnabled ? 'active' : 'paused';
     const initialPlan = freeTrialEnabled ? 'pro' : 'starter';
-    const trialInterval = freeTrialEnabled ? '14 days' : '0 days';
+    const trialInterval = freeTrialEnabled ? '7 days' : '0 days';
 
     const tenantRes = await query(
       `INSERT INTO tenants (

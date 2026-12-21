@@ -216,12 +216,12 @@ export default function AdminPricingPage() {
           <div className="flex items-center gap-2">
             <Sparkles className={`w-4 h-4 ${freeTrialEnabled ? 'text-emerald-700' : 'text-rose-700'}`} />
             <h3 className="text-sm font-extrabold text-[#1A2E05]">
-              14-Day Free Trial Mode: {freeTrialEnabled ? 'ON (Active)' : 'OFF (Direct Razorpay)'}
+              7-Day Free Trial Mode: {freeTrialEnabled ? 'ON (Active)' : 'OFF (Direct Razorpay)'}
             </h3>
           </div>
           <p className="text-xs text-[#656D5E] mt-1">
             {freeTrialEnabled
-              ? 'Landing Page users can sign up with a 14-day free trial without paying upfront.'
+              ? 'Landing Page users can sign up with a 7-day free trial without paying upfront.'
               : 'Landing Page plan buttons will directly open Razorpay Payment Gateway first, then proceed to registration.'}
           </p>
         </div>
@@ -244,8 +244,8 @@ export default function AdminPricingPage() {
           {togglingTrial
             ? 'Updating...'
             : freeTrialEnabled
-            ? '14-Day Trial: ON (Click to Turn OFF)'
-            : '14-Day Trial: OFF (Click to Turn ON)'}
+            ? '7-Day Trial: ON (Click to Turn OFF)'
+            : '7-Day Trial: OFF (Click to Turn ON)'}
         </button>
       </div>
 

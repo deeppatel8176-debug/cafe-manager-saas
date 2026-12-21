@@ -49,7 +49,7 @@ export default function LandingPage() {
         'Daily Day-End Sales Reports',
         'Up to 2 Waiter Logins',
       ],
-      ctaText: 'Start 14-day free trial',
+      ctaText: 'Start 7-day free trial',
       href: '/register?plan=starter',
     },
     {
@@ -223,7 +223,7 @@ export default function LandingPage() {
                 ? 'Contact Enterprise'
                 : p.is_popular
                 ? 'Start Pro free trial'
-                : 'Start 14-day free trial',
+                : 'Start 7-day free trial',
             href: `/register?plan=${p.id}`,
           }));
           setPricingPlans(mapped);
@@ -350,7 +350,7 @@ export default function LandingPage() {
         'Yes. Each table gets a signed QR code you can print from Table Management. Guests scan it to view your menu and send orders straight to your counter.',
     },
     {
-      question: 'What happens when the 14-day free trial ends?',
+      question: 'What happens when the 7-day free trial ends?',
       answer:
         'No card is required to start, and you are never billed automatically. New POS billing pauses until you choose a plan, while your menu and order history stay saved.',
     },
@@ -469,7 +469,7 @@ export default function LandingPage() {
                   href={freeTrialEnabled ? '/register' : '#pricing'}
                   className="px-6 py-3 rounded-lg bg-[#3F6212] hover:bg-[#365314] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
                 >
-                  <span>{freeTrialEnabled ? 'Start 14-day free trial' : 'View plans'}</span>
+                  <span>{freeTrialEnabled ? 'Start 7-day free trial' : 'View plans'}</span>
                   <ArrowRight className="w-4 h-4" />
                 </Link>
                 <a
@@ -481,7 +481,7 @@ export default function LandingPage() {
               </div>
 
               <p className="text-xs text-[#656D5E] pt-1">
-                14-day free trial · No credit card required · 80mm &amp; 58mm thermal printers
+                7-day free trial · No credit card required · 80mm &amp; 58mm thermal printers
               </p>
             </div>
 
@@ -743,7 +743,7 @@ export default function LandingPage() {
             <div>
               <p className="text-xs font-semibold text-[#1A2E05]">No auto-charge after trial</p>
               <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
-                No card is needed to start. You are never charged automatically when 14 days end.
+                No card is needed to start. You are never charged automatically when 7 days end.
               </p>
             </div>
             <div>
@@ -932,14 +932,14 @@ export default function LandingPage() {
             Ready to set up your cafe on CafeSync?
           </h2>
           <p className="text-sm sm:text-base text-[#D4DCD0] max-w-xl mx-auto">
-            Create your cafe account in two minutes and test every feature free for 14 days.
+            Create your cafe account in two minutes and test every feature free for 7 days.
           </p>
           <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
             <Link
               href={freeTrialEnabled ? '/register' : '#pricing'}
               className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#ECFCCB] text-[#1A2E05] hover:bg-white font-semibold text-sm transition-colors"
             >
-              {freeTrialEnabled ? 'Start 14-day free trial' : 'Choose a plan'}
+              {freeTrialEnabled ? 'Start 7-day free trial' : 'Choose a plan'}
             </Link>
             <Link
               href="/login"

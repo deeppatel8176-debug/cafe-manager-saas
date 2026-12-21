@@ -53,7 +53,7 @@ export default async function PrivacyPolicyPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li>To provision and maintain your isolated multi-tenant cafe workspace, POS, and KDS displays.</li>
               <li>To generate GST-compliant customer invoices, daily sales reports, and QR menu links.</li>
-              <li>To manage your 14-day free trial, active subscription, and Razorpay billing history.</li>
+              <li>To manage your 7-day free trial, active subscription, and Razorpay billing history.</li>
               <li>To respond to your support requests and send important platform announcements.</li>
             </ul>
           </section>
@@ -79,7 +79,7 @@ export default async function PrivacyPolicyPage() {
             <h2 className="text-base font-extrabold text-[#1A2E05]">5. Data Retention &amp; Security</h2>
             <p>
               Your cafe records are stored in encrypted cloud PostgreSQL databases with tenant-level isolation. If your
-              14-day trial expires or you pause your subscription, your data remains safely preserved so you can resume
+              7-day trial expires or you pause your subscription, your data remains safely preserved so you can resume
               anytime, or you may request permanent deletion by contacting us.
             </p>
           </section>

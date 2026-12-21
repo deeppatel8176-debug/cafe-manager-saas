@@ -143,7 +143,7 @@ export default function RegisterPage() {
               {rzpPaymentId
                 ? 'Activate your CafeSync account'
                 : freeTrialEnabled
-                ? 'Start your 14-day free trial'
+                ? 'Start your 7-day free trial'
                 : 'Create your CafeSync account'}
             </h1>
             <p className="text-xs text-[#656D5E] mt-1">
@@ -201,7 +201,7 @@ export default function RegisterPage() {
             </div>
           ) : !freeTrialEnabled ? (
             <div className="bg-rose-50 border border-rose-200 rounded-xl px-4 py-3 text-xs text-rose-900 flex items-center justify-between gap-2">
-              <span>14-Day Free Trial is OFF. Complete payment on Pricing first.</span>
+              <span>7-Day Free Trial is OFF. Complete payment on Pricing first.</span>
               <Link href="/#pricing" className="bg-[#3F6212] text-white px-3 py-1.5 rounded-lg font-bold shrink-0">
                 Pay & Select Plan
               </Link>
@@ -340,7 +340,7 @@ export default function RegisterPage() {
               </>
             ) : (
               <>
-                <span>Start 14-Day Free Trial</span>
+                <span>Start 7-Day Free Trial</span>
                 <ArrowRight className="w-4 h-4" />
               </>
             )}

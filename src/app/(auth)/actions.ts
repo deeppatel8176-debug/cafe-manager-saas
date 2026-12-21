@@ -121,14 +121,14 @@ export async function registerAction(formData: FormData) {
   }
 
   try {
-    // 0. Check if 14-day free trial is enabled globally
+    // 0. Check if 7-day free trial is enabled globally
     const trialSettingRes = await query(
       `SELECT value FROM platform_settings WHERE key = 'free_trial_enabled' LIMIT 1`
     ).catch(() => ({ rows: [] as any[] }));
     const trialVal = trialSettingRes.rows[0]?.value;
     const freeTrialEnabled = trialVal === undefined ? true : Boolean(trialVal);
 
-    let durationDays = 14;
+    let durationDays = 7;
     if (!freeTrialEnabled) {
       const keySecret = process.env.RAZORPAY_KEY_SECRET || '';
       if (!rzpOrderId || !rzpPaymentId || !rzpSignature || !keySecret) {

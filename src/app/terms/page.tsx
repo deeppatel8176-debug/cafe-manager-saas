@@ -51,14 +51,14 @@ export default async function TermsOfServicePage() {
           </section>
 
           <section className="space-y-2">
-            <h2 className="text-base font-extrabold text-[#1A2E05]">2. 14-Day Free Trial &amp; Post-Trial Behavior</h2>
+            <h2 className="text-base font-extrabold text-[#1A2E05]">2. 7-Day Free Trial &amp; Post-Trial Behavior</h2>
             <ul className="list-disc pl-5 space-y-1">
               <li>
-                New cafe accounts receive a 14-day free trial with full access to POS, KDS, QR menus, and reporting—no
+                New cafe accounts receive a 7-day free trial with full access to POS, KDS, QR menus, and reporting—no
                 credit card is required upfront.
               </li>
               <li>
-                <strong>No automatic charges:</strong> When the 14-day trial ends, you are never charged automatically.
+                <strong>No automatic charges:</strong> When the 7-day trial ends, you are never charged automatically.
               </li>
               <li>
                 <strong>Account pause &amp; data safety:</strong> At the end of the trial, your account transitions to a
