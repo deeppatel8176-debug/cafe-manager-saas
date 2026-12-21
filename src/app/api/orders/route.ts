@@ -338,6 +338,8 @@ export async function PATCH(req: Request) {
       cgst_amount,
       sgst_amount,
       total_amount,
+      customer_phone,
+      customer_name,
     } = body;
     const validId = toValidUuidOrNull(id);
 
@@ -349,6 +351,28 @@ export async function PATCH(req: Request) {
         param = order_number;
       } else {
         return NextResponse.json({ error: 'Valid order ID or order_number required' }, { status: 400 });
+      }
+    }
+
+    let linkedCustomerId: string | null = null;
+    if (customer_phone) {
+      const rawDigits = String(customer_phone).replace(/\D/g, '');
+      const cleanPhone = rawDigits.length > 10 ? rawDigits.slice(-10) : rawDigits;
+      if (cleanPhone.length >= 10) {
+        const orderTenantRes = await query(`SELECT tenant_id FROM orders WHERE ${whereClause} LIMIT 1`, [param]);
+        const orderTenantId = orderTenantRes.rows[0]?.tenant_id;
+        if (orderTenantId) {
+          const custUpsert = await query(
+            `INSERT INTO customers (phone, name, tenant_id)
+             VALUES ($1, $2, $3)
+             ON CONFLICT (tenant_id, phone) DO UPDATE SET
+               name = CASE WHEN EXCLUDED.name = 'Valued Guest' AND customers.name IS NOT NULL AND customers.name <> '' THEN customers.name ELSE EXCLUDED.name END,
+               updated_at = now()
+             RETURNING id`,
+            [cleanPhone, String(customer_name || '').trim() || 'Valued Guest', orderTenantId]
+          );
+          linkedCustomerId = custUpsert.rows[0]?.id || null;
+        }
       }
     }
 
@@ -365,6 +389,7 @@ export async function PATCH(req: Request) {
         sgst_amount = COALESCE($8, sgst_amount),
         total_amount = COALESCE($9, total_amount),
         discount_amount = COALESCE($10, discount_amount),
+        customer_id = COALESCE($11, customer_id),
         updated_at = now()
       WHERE ${whereClause}
       RETURNING *;
@@ -380,6 +405,7 @@ export async function PATCH(req: Request) {
         sgst_amount !== undefined ? Number(sgst_amount) : null,
         total_amount !== undefined ? Number(total_amount) : null,
         discount_amount !== undefined ? Number(discount_amount) : null,
+        linkedCustomerId,
       ]
     );
 

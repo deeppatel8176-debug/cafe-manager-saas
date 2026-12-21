@@ -46,6 +46,7 @@ export function ThermalInvoiceModal({
   const [selectedMethod, setSelectedMethod] = useState<PaymentMethod>('upi');
   const [cashTendered, setCashTendered] = useState<string>(String(order.total_amount));
   const [isSettled, setIsSettled] = useState(order.payment_status === 'paid');
+  const [isSettling, setIsSettling] = useState(false);
 
   // Customer phone & name for WhatsApp delivery and receipt
   const [customerPhone, setCustomerPhone] = useState(order.customer?.phone || '');
@@ -138,10 +139,9 @@ export function ThermalInvoiceModal({
     }
   };
 
-  const handleSettle = () => {
-    updatePaymentStatus(order.id, 'paid');
-    updateOrderStatus(order.id, 'completed');
-    setIsSettled(true);
+  const handleSettle = async () => {
+    if (isSettling || isSettled) return;
+    setIsSettling(true);
 
     // If phone is provided (typed or already on order), upsert customer & update loyalty points
     const rawPhone = customerPhone || order.customer?.phone || '';
@@ -169,8 +169,16 @@ export function ThermalInvoiceModal({
           `${resolvedName}: +${pointsEarned} pts${redeemedQty > 0 ? ` (−${redeemedQty} redeemed)` : ''} • Balance: ${newPoints} pts`
         );
       }
+    }
 
-      fetch('/api/orders', {
+    // Update local store immediately
+    updatePaymentStatus(order.id, 'paid');
+    updateOrderStatus(order.id, 'completed');
+    setIsSettled(true);
+
+    // Persist final settlement + customer + discount cleanly in a single awaited PATCH
+    try {
+      await fetch('/api/orders', {
         method: 'PATCH',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -178,25 +186,15 @@ export function ThermalInvoiceModal({
           order_number: order.order_number,
           payment_status: 'paid',
           order_status: 'completed',
-          customer_phone: cleanPhone,
-          customer_name: resolvedName,
+          ...(cleanPhone.length >= 10 ? { customer_phone: cleanPhone, customer_name: resolvedName } : {}),
           discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
           total_amount: finalAmount,
         }),
-      }).catch(console.error);
-    } else {
-      fetch('/api/orders', {
-        method: 'PATCH',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          id: order.id,
-          order_number: order.order_number,
-          payment_status: 'paid',
-          order_status: 'completed',
-          discount_amount: (Number(order.discount_amount) || 0) + pointsDiscount,
-          total_amount: finalAmount,
-        }),
-      }).catch(console.error);
+      });
+    } catch (err) {
+      console.error('Settlement sync error:', err);
+    } finally {
+      setIsSettling(false);
     }
 
     if (onPaymentComplete) {
@@ -567,10 +565,11 @@ export function ThermalInvoiceModal({
                 variant="primary"
                 size="lg"
                 onClick={handleSettle}
+                disabled={isSettling}
                 className="w-full text-sm font-bold shadow-md"
               >
                 <CheckCircle className="w-4 h-4 mr-2" />
-                Confirm Payment &amp; Settle Bill
+                {isSettling ? 'Settling Bill...' : 'Confirm Payment & Settle Bill'}
               </Button>
             ) : (
               <div className="p-2.5 rounded-lg bg-emerald-50 text-emerald-800 text-center text-xs font-bold flex items-center justify-center gap-2 border border-emerald-200">
