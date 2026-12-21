@@ -74,6 +74,43 @@ export default function SettingsPage() {
     }
   }, []);
 
+  useEffect(() => {
+    if (!staffSuccess && !staffError) return;
+    const t = setTimeout(() => {
+      setStaffSuccess(null);
+      setStaffError(null);
+    }, 5000);
+    return () => clearTimeout(t);
+  }, [staffSuccess, staffError]);
+
+  const staffPlan = (tenant?.plan || 'starter').toLowerCase();
+  const waiterLimitNum = staffPlan === 'enterprise' ? Infinity : staffPlan === 'pro' ? 5 : 2;
+  const waiterCount = staffList.filter((s) => s.role === 'waiter').length;
+  const cashierCount = staffList.filter((s) => s.role === 'cashier').length;
+  const kitchenCount = staffList.filter((s) => s.role === 'kitchen_staff').length;
+  const managerCount = staffList.filter((s) => s.role === 'manager').length;
+
+  const availableStaffRoles = [
+    ...(waiterCount < waiterLimitNum
+      ? [{ value: 'waiter' as const, label: 'Waiter (POS Order Only — All Other Pages Hidden)' }]
+      : []),
+    ...(cashierCount < 1
+      ? [{ value: 'cashier' as const, label: 'Cashier (POS, Orders, Tables, CRM)' }]
+      : []),
+    ...(kitchenCount < 1
+      ? [{ value: 'kitchen_staff' as const, label: 'Kitchen Chef (KDS Only)' }]
+      : []),
+    ...(managerCount < 1
+      ? [{ value: 'manager' as const, label: 'Store Manager (Full Access)' }]
+      : []),
+  ];
+
+  useEffect(() => {
+    if (availableStaffRoles.length > 0 && !availableStaffRoles.some((r) => r.value === newStaff.role)) {
+      setNewStaff((prev) => ({ ...prev, role: availableStaffRoles[0].value }));
+    }
+  }, [waiterCount, cashierCount, kitchenCount, managerCount, staffPlan]);
+
   const loadStaffList = async () => {
     setStaffLoading(true);
     setStaffError(null);
@@ -1071,14 +1108,20 @@ export default function SettingsPage() {
                   <div>
                     <label className="text-[11px] font-medium text-[#656D5E] block mb-1">Role *</label>
                     <select
-                      value={newStaff.role}
+                      value={availableStaffRoles.length > 0 ? newStaff.role : ''}
+                      disabled={availableStaffRoles.length === 0}
                       onChange={(e) => setNewStaff({ ...newStaff, role: e.target.value as any })}
-                      className="flex h-10 w-full rounded-lg border border-[#E3E7DF] bg-white px-3 py-2 text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/40"
+                      className="flex h-10 w-full rounded-lg border border-[#E3E7DF] bg-white px-3 py-2 text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/40 disabled:bg-zinc-100 disabled:text-zinc-500"
                     >
-                      <option value="waiter">Waiter (POS Order Only — All Other Pages Hidden)</option>
-                      <option value="cashier">Cashier (POS, Orders, Tables, CRM)</option>
-                      <option value="kitchen_staff">Kitchen Chef (KDS Only)</option>
-                      <option value="manager">Store Manager (Full Access)</option>
+                      {availableStaffRoles.length === 0 ? (
+                        <option value="">All role limits reached for your plan</option>
+                      ) : (
+                        availableStaffRoles.map((r) => (
+                          <option key={r.value} value={r.value}>
+                            {r.label}
+                          </option>
+                        ))
+                      )}
                     </select>
                   </div>
                   <div>
@@ -1096,7 +1139,7 @@ export default function SettingsPage() {
                     type="button"
                     variant="primary"
                     size="sm"
-                    disabled={creatingStaff}
+                    disabled={creatingStaff || availableStaffRoles.length === 0}
                     onClick={handleCreateStaff}
                   >
                     <UserPlus className="w-4 h-4 mr-1.5" />
