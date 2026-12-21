@@ -104,11 +104,12 @@ export default function LandingPage() {
   const [supportSubmitting, setSupportSubmitting] = useState(false);
   const [supportStatus, setSupportStatus] = useState<{ kind: 'success' | 'error'; text: string } | null>(null);
   const [supportContact, setSupportContact] = useState({
-    support_email: 'support@cafemanager.io',
-    support_phone: '+91 98765 43210',
+    support_email: '4techsupport.222@gmail.com',
+    support_phone: '+91 9824908176',
     support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST',
-    company_name: 'CafeSync Hospitality Technologies',
-    office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
+    company_name: '4Tech',
+    office_address: 'Office No. 222',
+    maps_url: 'https://maps.app.goo.gl/uDPRntp5sjTWPwnVA',
   });
 
   const handleSupportSubmit = async (e: React.FormEvent) => {
@@ -838,8 +839,23 @@ export default function LandingPage() {
                 <div className="flex items-start gap-3">
                   <MapPin className="w-4 h-4 text-[#3F6212] shrink-0 mt-1" />
                   <div>
-                    <p className="font-semibold text-[#1A2E05]">{supportContact.company_name}</p>
+                    <a
+                      href={(supportContact as any).maps_url || 'https://maps.app.goo.gl/uDPRntp5sjTWPwnVA'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-semibold text-[#1A2E05] hover:text-[#3F6212] transition-colors"
+                    >
+                      {supportContact.company_name}
+                    </a>
                     <p className="text-xs text-[#656D5E] leading-relaxed">{supportContact.office_address}</p>
+                    <a
+                      href={(supportContact as any).maps_url || 'https://maps.app.goo.gl/uDPRntp5sjTWPwnVA'}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-xs font-medium text-[#3F6212] hover:underline inline-block mt-0.5"
+                    >
+                      Open in Google Maps →
+                    </a>
                   </div>
                 </div>
               </div>
