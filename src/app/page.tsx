@@ -2,38 +2,25 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import { HeroPosPreview } from '@/components/landing/hero-pos-preview';
 import {
-  Coffee,
-  CheckCircle2,
   ArrowRight,
-  ShieldCheck,
-  Zap,
   Printer,
   Grid,
   ChefHat,
   QrCode,
   BarChart3,
-  Receipt,
-  Users,
+  Zap,
   ChevronDown,
   ChevronUp,
-  Sparkles,
-  Layers,
-  Clock,
   Menu,
   X,
-  CreditCard,
-  Building2,
   Check,
   MonitorDown,
   Download,
   Mail,
   Phone,
   MapPin,
-  Send,
-  Headphones,
 } from 'lucide-react';
 
 export default function LandingPage() {
@@ -49,8 +36,8 @@ export default function LandingPage() {
     {
       id: 'starter',
       name: 'Starter Cafe',
-      badge: 'Best for Small Cafes',
-      description: 'Everything essential to replace handwritten KOTs and run your counter smoothly.',
+      badge: 'For small cafes',
+      description: 'Everything essential to replace handwritten KOTs and run your counter.',
       monthlyPrice: 999,
       yearlyPrice: 799,
       highlight: false,
@@ -61,16 +48,16 @@ export default function LandingPage() {
         'Direct 80mm & 58mm Thermal Print',
         'GST Compliant Invoicing & CGST/SGST',
         'Daily Day-End Sales Reports',
-        'Single Staff User Account',
+        'Up to 2 Waiter Logins',
       ],
-      ctaText: 'Start 14-Day Free Trial',
+      ctaText: 'Start 14-day free trial',
       href: '/register?plan=starter',
     },
     {
       id: 'pro',
       name: 'Pro Cafe & Bistro',
-      badge: 'Most Popular',
-      description: 'Supercharge busy cafes with dual kitchen & barista routing, QR dining, and analytics.',
+      badge: 'Popular',
+      description: 'Built for busy cafes with kitchen & barista routing, QR menus, and analytics.',
       monthlyPrice: 1999,
       yearlyPrice: 1599,
       highlight: true,
@@ -78,20 +65,20 @@ export default function LandingPage() {
         'Unlimited Cafe Tables & Custom Floor Sections',
         'Full Screen Kitchen KDS & Chime Sound Alerts',
         'Table QR Standee Generator for Digital Menus',
-        'Fast Multi-User Shift Switching (Cashier / Chef / Manager)',
+        'Up to 5 Waiters + Cashier, Kitchen & Manager Logins',
         'Live Orders Stream & Table Bill Settlement Dock',
         'Thermal Print & Instant PDF Tax Invoice Share',
         'Real-time Sales, Hourly Peaks & GST Reports',
-        'Customer Directory (CRM) & Order History',
+        'Customer Directory (CRM) & Loyalty Points',
       ],
-      ctaText: 'Start Pro Free Trial',
+      ctaText: 'Start Pro free trial',
       href: '/register?plan=pro',
     },
     {
       id: 'enterprise',
       name: 'Multi-Outlet Chain',
-      badge: 'For Fast-Growing Brands',
-      description: 'Multi-store control hub with centralized administration, custom branding & dedicated SLA.',
+      badge: 'For growing brands',
+      description: 'Multi-store control hub with centralized administration and dedicated support.',
       monthlyPrice: 3999,
       yearlyPrice: 3199,
       highlight: false,
@@ -120,7 +107,7 @@ export default function LandingPage() {
   const [supportContact, setSupportContact] = useState({
     support_email: 'support@cafemanager.io',
     support_phone: '+91 98765 43210',
-    support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST (24/7 SLA for Enterprise).',
+    support_hours: 'Mon – Sat, 9:00 AM – 8:00 PM IST',
     company_name: 'CafeSync Hospitality Technologies',
     office_address: 'SG Highway, Bodakdev, Ahmedabad, Gujarat 380054, India',
   });
@@ -140,7 +127,7 @@ export default function LandingPage() {
         setSupportForm({ name: '', cafeName: '', contact: '', message: '' });
         setSupportStatus({
           kind: 'success',
-          text: 'Thank you! Our support team has received your message and will reach out shortly.',
+          text: 'Thank you. Our team has received your message and will reach out shortly.',
         });
       } else {
         setSupportStatus({ kind: 'error', text: data.error || 'Failed to send message.' });
@@ -152,10 +139,8 @@ export default function LandingPage() {
     }
   };
 
-  // Register Service Worker & listen for Desktop PWA install prompt
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    // If Supabase email reset link landed on root (/) instead of /reset-password, forward to /reset-password
     const hash = window.location.hash || '';
     const search = window.location.search || '';
     const isPendingReset = (() => {
@@ -200,7 +185,6 @@ export default function LandingPage() {
     }
   };
 
-  // Load Razorpay Checkout JS + platform trial setting + dynamic pricing
   useEffect(() => {
     if (typeof window !== 'undefined' && !document.getElementById('razorpay-checkout-js')) {
       const script = document.createElement('script');
@@ -229,7 +213,7 @@ export default function LandingPage() {
           const mapped = data.plans.map((p: any) => ({
             id: p.id,
             name: p.name,
-            badge: p.badge || (p.is_popular ? 'Most Popular' : ''),
+            badge: p.badge || (p.is_popular ? 'Popular' : ''),
             description: p.description,
             monthlyPrice: Number(p.monthly_price) || 0,
             yearlyPrice: Number(p.yearly_price) || 0,
@@ -239,8 +223,8 @@ export default function LandingPage() {
               p.id === 'enterprise'
                 ? 'Contact Enterprise'
                 : p.is_popular
-                ? 'Start Pro Free Trial'
-                : 'Start 14-Day Free Trial',
+                ? 'Start Pro free trial'
+                : 'Start 14-day free trial',
             href: `/register?plan=${p.id}`,
           }));
           setPricingPlans(mapped);
@@ -275,10 +259,10 @@ export default function LandingPage() {
         key: orderData.keyId,
         amount: orderData.amount,
         currency: orderData.currency || 'INR',
-        name: 'CafeSync SaaS',
+        name: 'CafeSync',
         description: `${orderData.planName} (${billingCycle === 'yearly' ? 'Annual' : 'Monthly'})`,
         order_id: orderData.orderId,
-        theme: { color: '#7A242B' },
+        theme: { color: '#3F6212' },
         handler: function (response: {
           razorpay_order_id: string;
           razorpay_payment_id: string;
@@ -306,459 +290,331 @@ export default function LandingPage() {
     }
   };
 
+  const features = [
+    {
+      icon: Grid,
+      title: 'Floor & Table Map',
+      description:
+        'See which tables are free, waiting on a KOT, or ready to settle. Group tables by indoor, outdoor, or patio sections.',
+    },
+    {
+      icon: ChefHat,
+      title: 'Kitchen & Barista Split',
+      description:
+        'One order routes beverages to the coffee bar and hot food to the kitchen display automatically.',
+    },
+    {
+      icon: Zap,
+      title: 'Fast Counter Billing',
+      description:
+        'Press F2 to search items, adjust quantities, and settle walk-in or dine-in bills in seconds.',
+    },
+    {
+      icon: Printer,
+      title: 'GST & Thermal Receipts',
+      description:
+        'Prints 80mm and 58mm thermal slips with FSSAI number, CGST/SGST splits, and downloadable PDF invoices.',
+    },
+    {
+      icon: QrCode,
+      title: 'Table QR Menus',
+      description:
+        'Print table-specific QR standees so guests can browse your live menu and place orders from their phones.',
+    },
+    {
+      icon: BarChart3,
+      title: 'Daily Sales & GST Reports',
+      description:
+        'Track cash vs UPI totals, top-selling items, staff shifts, and day-end tax summaries without spreadsheets.',
+    },
+  ];
+
   const faqs = [
     {
-      question: 'Do I need special hardware or expensive POS machines to use this?',
+      question: 'Do I need special POS hardware to use CafeSync?',
       answer:
-        'No! CafeSync is 100% cloud-based. You can run it on any existing laptop, desktop PC, Mac, iPad, or Android tablet through a standard web browser. It natively pairs with standard 80mm or 58mm USB, Bluetooth, and Network thermal receipt printers.',
+        'No. CafeSync runs in any browser on your laptop, desktop, iPad, or Android tablet, and works with standard 80mm or 58mm USB, Bluetooth, and network thermal printers.',
     },
     {
-      question: 'How does the Dual Station (Kitchen KDS + Barista Bar) work?',
+      question: 'How does Dual Station (Kitchen KDS + Barista Bar) work?',
       answer:
-        'When your cashier punches an order with both food (e.g. sandwiches, pasta) and beverages (e.g. cappuccino, cold brew), our engine intelligently splits the order: the chef sees only kitchen tickets on the kitchen screen, and the barista sees beverage tickets at the coffee bar. No manual re-printing or confusion!',
+        'When an order includes both food and drinks, food items appear on the Kitchen display while beverages route to the Barista counter automatically.',
     },
     {
-      question: 'Is it compliant with Indian GST laws?',
+      question: 'Does it support Indian GST billing?',
       answer:
-        'Yes. It generates official GST-compliant tax invoices with unique sequential invoice numbers (e.g., INV-1001), 5%/12%/18% GST splits, CGST and SGST breakdowns, your cafe GSTIN and FSSAI number, and customer GST details when required.',
+        'Yes. Invoices include sequential numbers (e.g., INV-1001), configurable CGST/SGST rates (including 0% when exempt), your GSTIN, and your FSSAI license number.',
     },
     {
-      question: 'Can my customers order or view the menu from their phones?',
+      question: 'Can customers order from their phones at the table?',
       answer:
-        'Yes! With one click in Table Management, you can print high-resolution branded QR standees for each table. Customers scan the QR code to view your live cafe menu directly on their smartphones.',
+        'Yes. Each table gets a signed QR code you can print from Table Management. Guests scan it to view your menu and send orders straight to your counter.',
     },
     {
-      question: 'Can I test it before paying? What happens after the 14-day trial?',
+      question: 'What happens when the 14-day free trial ends?',
       answer:
-        'Absolutely. Every cafe gets a 14-day full-access free trial with no credit card required upfront. When the 14 days end, you are never charged automatically—your account simply pauses new POS billing while keeping all your menu items, tables, and history safely stored until you choose a paid plan.',
+        'No card is required to start, and you are never billed automatically. New POS billing pauses until you choose a plan, while your menu and order history stay saved.',
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-[#1A2E05] selection:bg-[#F7F8F5]0 selection:text-white">
-      {/* =========================================================================
-          TOP NAVIGATION BAR
-      ========================================================================= */}
-      <nav className="sticky top-0 z-50 bg-[#F7F8F5]/90 backdrop-blur-md border-b border-[#E3E7DF] transition-all">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-20">
-            {/* Brand Logo & Name */}
-            <div className="flex items-center gap-3">
-              <div className="h-11 w-11 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
-                <img
-                  src="/logo.png"
-                  alt="CafeSync Logo"
-                  className="h-full w-full object-cover"
-                />
+    <div className="min-h-screen bg-[#F7F8F5] text-[#1A2E05] selection:bg-[#3F6212] selection:text-white">
+      {/* TOP NAVIGATION */}
+      <nav className="sticky top-0 z-50 bg-[#F7F8F5]/95 backdrop-blur-sm border-b border-[#E3E7DF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16">
+            <Link href="/" className="flex items-center gap-2.5">
+              <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="CafeSync" className="h-full w-full object-cover" />
               </div>
-              <div>
-                <span className="font-extrabold text-xl tracking-tight text-[#1A2E05] flex items-center">
-                  Cafe<span className="text-[#3F6212]">Sync</span>
-                </span>
-                <span className="text-[10px] font-mono tracking-widest text-zinc-400 uppercase block -mt-1">
-                  Cloud SaaS POS Suite
-                </span>
-              </div>
+              <span className="font-bold text-lg tracking-tight text-[#1A2E05]">
+                Cafe<span className="text-[#3F6212]">Sync</span>
+              </span>
+            </Link>
+
+            <div className="hidden md:flex items-center gap-7 text-sm font-medium text-[#656D5E]">
+              <a href="#features" className="hover:text-[#1A2E05] transition-colors">Features</a>
+              <a href="#preview" className="hover:text-[#1A2E05] transition-colors">POS Demo</a>
+              <a href="#dual-station" className="hover:text-[#1A2E05] transition-colors">Workflow</a>
+              <a href="#pricing" className="hover:text-[#1A2E05] transition-colors">Pricing</a>
+              <a href="#faq" className="hover:text-[#1A2E05] transition-colors">FAQ</a>
+              <a href="#contact" className="hover:text-[#1A2E05] transition-colors">Contact</a>
             </div>
 
-            {/* Desktop Navigation Links */}
-            <div className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                Features
-              </a>
-              <a href="#preview" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                Live POS
-              </a>
-              <a href="#dual-station" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                KDS & Bar
-              </a>
-              <a href="#pricing" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                Pricing
-              </a>
-              <a href="#faq" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                FAQ
-              </a>
-              <a href="#contact" className="text-sm font-semibold text-[#656D5E] hover:text-[#3F6212] transition-colors">
-                Contact
-              </a>
-            </div>
-
-            {/* CTA Buttons */}
-            <div className="hidden md:flex items-center gap-2.5">
+            <div className="hidden md:flex items-center gap-2">
               <button
                 type="button"
                 onClick={() => setShowDesktopModal(true)}
-                className="px-3.5 py-2 rounded-xl text-xs font-bold border border-[#D9F99D] bg-[#F7F8F5] hover:bg-[#ECFCCB] text-[#1A2E05] transition-colors flex items-center gap-1.5 cursor-pointer"
+                className="px-3 py-1.5 rounded-lg text-xs font-medium text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#ECEFE7] transition-colors flex items-center gap-1.5 cursor-pointer"
               >
-                <MonitorDown className="w-3.5 h-3.5 text-[#3F6212]" />
+                <MonitorDown className="w-3.5 h-3.5" />
                 <span>Desktop App</span>
               </button>
               <Link
                 href="/login"
-                className="px-4 py-2 rounded-xl text-xs font-bold text-zinc-700 hover:text-[#1A2E05] hover:bg-zinc-100 transition-colors"
+                className="px-3.5 py-1.5 rounded-lg text-xs font-semibold text-[#1A2E05] hover:bg-[#ECEFE7] transition-colors"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
                 href={freeTrialEnabled ? '/register' : '#pricing'}
-                className="px-5 py-2.5 rounded-xl text-xs font-bold bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-900/20 transition-all transform hover:-translate-y-0.5 flex items-center gap-2"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-[#3F6212] hover:bg-[#365314] text-white transition-colors"
               >
-                <span>{freeTrialEnabled ? 'Start Free Trial' : 'Get Started'}</span>
-                <ArrowRight className="w-3.5 h-3.5" />
+                {freeTrialEnabled ? 'Start free trial' : 'Get started'}
               </Link>
             </div>
 
-            {/* Mobile Menu Button */}
-            <div className="md:hidden flex items-center">
+            <div className="md:hidden">
               <button
                 onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-                className="p-2 rounded-xl text-zinc-700 hover:bg-zinc-100"
+                className="p-2 rounded-lg text-[#1A2E05] hover:bg-[#ECEFE7]"
+                aria-label="Toggle menu"
               >
-                {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+                {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile Dropdown Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden border-b border-[#E3E7DF] bg-white/95 px-4 pt-3 pb-6 space-y-3 shadow-lg">
-            <a
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-zinc-700"
-            >
+          <div className="md:hidden border-b border-[#E3E7DF] bg-white px-4 pt-2 pb-5 space-y-2">
+            <a href="#features" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
               Features
             </a>
-            <a
-              href="#preview"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-zinc-700"
-            >
-              Live POS
+            <a href="#preview" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
+              POS Demo
             </a>
-            <a
-              href="#dual-station"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-zinc-700"
-            >
-              KDS & Bar
+            <a href="#dual-station" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
+              Workflow
             </a>
-            <a
-              href="#pricing"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-zinc-700"
-            >
+            <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
               Pricing
             </a>
-            <a
-              href="#faq"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-2 text-sm font-semibold text-zinc-700"
-            >
+            <a href="#faq" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
               FAQ
+            </a>
+            <a href="#contact" onClick={() => setMobileMenuOpen(false)} className="block py-2 text-sm font-medium text-[#1A2E05]">
+              Contact
             </a>
             <div className="pt-3 border-t border-[#E3E7DF] flex flex-col gap-2">
               <Link
                 href="/login"
-                className="w-full text-center py-2.5 rounded-xl text-xs font-bold border border-[#E3E7DF] text-zinc-800"
+                className="w-full text-center py-2.5 rounded-lg text-xs font-semibold border border-[#E3E7DF] text-[#1A2E05]"
               >
-                Sign In
+                Sign in
               </Link>
               <Link
-                href="/register"
-                className="w-full text-center py-2.5 rounded-xl text-xs font-bold bg-[#3F6212] text-white shadow-sm"
+                href={freeTrialEnabled ? '/register' : '#pricing'}
+                className="w-full text-center py-2.5 rounded-lg text-xs font-semibold bg-[#3F6212] text-white"
               >
-                Start Free Trial
+                {freeTrialEnabled ? 'Start free trial' : 'Get started'}
               </Link>
             </div>
           </div>
         )}
       </nav>
 
-      {/* =========================================================================
-          HERO SECTION
-      ========================================================================= */}
-      <section className="relative overflow-hidden pt-12 pb-20 lg:pt-20 lg:pb-28">
-        {/* Soft Background Accents */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[700px] h-[400px] bg-gradient-to-tr from-amber-200/40 via-orange-100/30 to-rose-100/30 blur-3xl -z-10 rounded-full pointer-events-none" />
+      {/* HERO SECTION */}
+      <section className="pt-14 pb-16 lg:pt-20 lg:pb-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="max-w-3xl mx-auto text-center space-y-5">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">
+              Cafe POS · Kitchen Display · GST Billing
+            </p>
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#1A2E05] tracking-tight leading-[1.15]">
+              Simple POS &amp; kitchen billing built for everyday cafes.
+            </h1>
+            <p className="text-base sm:text-lg text-[#656D5E] max-w-2xl mx-auto leading-relaxed">
+              Manage floor tables, split orders between your coffee bar and kitchen, and print GST receipts from any laptop or tablet.
+            </p>
 
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-8">
-          {/* Eyebrow Pill */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#ECFCCB] border border-[#D9F99D] text-[#1A2E05] text-xs font-semibold shadow-xs animate-in fade-in duration-300">
-            <Sparkles className="w-3.5 h-3.5 text-[#3F6212]" />
-            <span>Next-Gen Cloud Cafe POS & Table Management</span>
+            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+              <Link
+                href={freeTrialEnabled ? '/register' : '#pricing'}
+                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#3F6212] hover:bg-[#365314] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+              >
+                <span>{freeTrialEnabled ? 'Start 14-day free trial' : 'View plans'}</span>
+                <ArrowRight className="w-4 h-4" />
+              </Link>
+              <a
+                href="#preview"
+                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-white hover:bg-[#F1F4EC] border border-[#D4DCD0] text-[#1A2E05] font-semibold text-sm transition-colors text-center"
+              >
+                Try interactive POS
+              </a>
+            </div>
+
+            <p className="text-xs text-[#656D5E] pt-1">
+              14-day free trial · No credit card required · Works with 80mm &amp; 58mm thermal printers
+            </p>
           </div>
 
-          {/* Main Headline */}
-          <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-[#1A2E05] tracking-tight max-w-4xl mx-auto leading-[1.12]">
-            Run Your Cafe at <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#3F6212] via-amber-700 to-orange-600">Lightning Speed.</span>
-            <br />
-            From Orders to KDS & GST Bills.
-          </h1>
-
-          {/* Subtitle */}
-          <p className="text-base sm:text-lg text-[#656D5E] max-w-2xl mx-auto leading-relaxed">
-            Designed specifically for modern cafes, coffee houses, and bakeries. Real-time visual floor plans, instant table billing, dual kitchen & barista KOTs, and automated GST-compliant invoicing.
-          </p>
-
-          {/* CTA Buttons Group */}
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
-            <Link
-              href="/register"
-              className="w-full sm:w-auto px-8 py-4 rounded-2xl bg-[#3F6212] hover:bg-[#631D23] text-white font-bold text-sm shadow-xl shadow-amber-950/20 hover:shadow-2xl transition-all transform hover:-translate-y-0.5 flex items-center justify-center gap-2"
-            >
-              <span>Start 14-Day Free Trial</span>
-              <ArrowRight className="w-4 h-4" />
-            </Link>
-            <a
-              href="#preview"
-              className="w-full sm:w-auto px-7 py-4 rounded-2xl bg-white hover:bg-[#F7F8F5] border border-[#E3E7DF] text-zinc-800 font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2"
-            >
-              <span>Explore POS Terminal</span>
-              <Zap className="w-4 h-4 text-[#3F6212]" />
-            </a>
-            <button
-              type="button"
-              onClick={() => setShowDesktopModal(true)}
-              className="w-full sm:w-auto px-6 py-4 rounded-2xl bg-[#F7F8F5] hover:bg-[#ECFCCB] border border-[#D9F99D] text-[#1A2E05] font-bold text-sm shadow-xs transition-colors flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <MonitorDown className="w-4 h-4 text-[#3F6212]" />
-              <span>Download for Desktop</span>
-            </button>
-          </div>
-
-          {/* Trust Highlights */}
-          <div className="pt-6 flex flex-wrap items-center justify-center gap-6 text-xs font-semibold text-[#656D5E]">
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Under 3-second billing</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>Dual Station (Kitchen & Barista BOT)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>80mm & 58mm Thermal Print</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-              <span>No credit card required</span>
+          {/* Interactive POS Preview */}
+          <div id="preview" className="mt-12 scroll-mt-24">
+            <div className="rounded-xl overflow-hidden bg-white border border-[#D4DCD0] shadow-sm">
+              <div className="bg-[#1A2E05] text-[#F7F8F5] px-4 py-2.5 flex items-center justify-between text-xs">
+                <span className="font-medium">CafeSync POS — Interactive Counter Preview</span>
+                <span className="text-[#BEF264] font-mono text-[11px]">Click items or tables to test</span>
+              </div>
+              <HeroPosPreview />
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* =====================================================================
-              HERO VISUAL / POS TERMINAL PREVIEW
-          ===================================================================== */}
-          <div id="preview" className="pt-10 scroll-mt-24">
-            <div className="relative mx-auto max-w-5xl rounded-3xl p-2.5 bg-[#ECFCCB]/60 border border-[#E3E7DF] shadow-xl">
-              <div className="rounded-2xl overflow-hidden bg-white border border-[#E3E7DF]">
-                {/* Window Bar */}
-                <div className="bg-[#3F6212] text-white px-5 py-2.5 flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <div className="flex gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full bg-red-400" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-yellow-400" />
-                      <div className="w-2.5 h-2.5 rounded-full bg-green-400" />
-                    </div>
-                    <span className="font-semibold text-xs tracking-wide">CafeSync — Live POS Terminal</span>
+      {/* FEATURES */}
+      <section id="features" className="py-16 lg:py-20 bg-white border-y border-[#E3E7DF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Features</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+              Everything needed at the counter and in the kitchen
+            </h2>
+            <p className="text-sm sm:text-base text-[#656D5E]">
+              Replace handwritten slips and cluttered spreadsheets with one straightforward system.
+            </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {features.map((feat) => {
+              const Icon = feat.icon;
+              return (
+                <div
+                  key={feat.title}
+                  className="p-6 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2.5"
+                >
+                  <div className="w-9 h-9 rounded-lg bg-white border border-[#E3E7DF] text-[#3F6212] flex items-center justify-center">
+                    <Icon className="w-4 h-4" />
                   </div>
-                  <div className="flex items-center gap-2 text-[11px] bg-black/20 px-3 py-1 rounded-full font-mono">
-                    <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                    <span>Live Cloud Sync</span>
-                  </div>
+                  <h3 className="font-semibold text-base text-[#1A2E05]">{feat.title}</h3>
+                  <p className="text-sm text-[#656D5E] leading-relaxed">{feat.description}</p>
                 </div>
-
-                {/* Interactive Live POS Terminal Preview */}
-                <HeroPosPreview />
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          KEY FEATURES SECTION
-      ========================================================================= */}
-      <section id="features" className="py-20 bg-white border-y border-[#E3E7DF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-16">
-          <div className="text-center max-w-3xl mx-auto space-y-3">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#3F6212]">
-              Built Specifically for Cafe Workflows
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E05] tracking-tight">
-              Everything Your Cafe Needs to Run Flawlessly
+      {/* DUAL STATION WORKFLOW */}
+      <section id="dual-station" className="py-16 lg:py-20 bg-[#F7F8F5]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Workflow</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+              How orders move from counter to kitchen
             </h2>
             <p className="text-sm sm:text-base text-[#656D5E]">
-              Stop juggling paper slips, slow desktop software, and missed orders. Here is how CafeSync transforms your daily operations.
+              Food and beverages split automatically so your barista and chef never miss a ticket.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-            {/* Feature 1 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
-                <Grid className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">Visual Seating & Floor Maps</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                Color-coded occupancy status for every table (Blank, Running KOT, Bill Printed, Paid). Group by custom areas like Indoor AC, Garden, or Rooftop.
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="bg-white p-6 rounded-xl border border-[#E3E7DF] space-y-2.5">
+              <span className="text-xs font-mono font-semibold text-[#3F6212]">01</span>
+              <h3 className="font-semibold text-base text-[#1A2E05]">Take the order</h3>
+              <p className="text-sm text-[#656D5E] leading-relaxed">
+                Waiter or cashier picks Table 4 and adds 2x Cappuccino and 1x Grilled Panini in one tap.
               </p>
             </div>
 
-            {/* Feature 2 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-orange-100 text-[#1A2E05] flex items-center justify-center">
-                <ChefHat className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">Dual KOT & Barista BOT Routing</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                One punch, zero confusion. Handcrafted coffees and mocktails route straight to the Bar counter, while hot meals go directly to the kitchen chef display.
+            <div className="bg-white p-6 rounded-xl border border-[#E3E7DF] space-y-2.5">
+              <span className="text-xs font-mono font-semibold text-[#3F6212]">02</span>
+              <h3 className="font-semibold text-base text-[#1A2E05]">Bar gets the drinks</h3>
+              <p className="text-sm text-[#656D5E] leading-relaxed">
+                The espresso bar screen or ticket printer receives only the 2x Cappuccino with table number and notes.
               </p>
             </div>
 
-            {/* Feature 3 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-rose-100 text-rose-900 flex items-center justify-center">
-                <Zap className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">Keyboard-First Fast POS (F2)</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                Speed is everything at the cafe counter. Press F2 anytime to jump into instant item search, quick add quantities, and complete walk-in orders in seconds.
-              </p>
-            </div>
-
-            {/* Feature 4 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center">
-                <Printer className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">GST Invoices & Thermal Printing</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                Instant 80mm & 58mm thermal receipts with clean typography, FSSAI number, and CGST/SGST breakdowns. Download official PDF invoices with one click.
-              </p>
-            </div>
-
-            {/* Feature 5 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-purple-100 text-purple-900 flex items-center justify-center">
-                <QrCode className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">Table QR Standee Generator</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                Generate high-resolution printable table QR codes right inside the app. Customers scan the QR code to browse your cafe menu on their own devices.
-              </p>
-            </div>
-
-            {/* Feature 6 */}
-            <div className="p-6 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#BEF264] transition-all shadow-xs space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-blue-100 text-blue-900 flex items-center justify-center">
-                <BarChart3 className="w-6 h-6" />
-              </div>
-              <h3 className="font-bold text-lg text-[#1A2E05]">Real-Time Reports & Z-Summaries</h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                Track gross sales, top-selling items, cash vs UPI breakdowns, and tax summaries with instant day-end executive reports.
+            <div className="bg-white p-6 rounded-xl border border-[#E3E7DF] space-y-2.5">
+              <span className="text-xs font-mono font-semibold text-[#3F6212]">03</span>
+              <h3 className="font-semibold text-base text-[#1A2E05]">Kitchen gets the food</h3>
+              <p className="text-sm text-[#656D5E] leading-relaxed">
+                At the same time, the kitchen display receives the 1x Grilled Panini with its prep timer.
               </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          DUAL STATION WORKFLOW EXPLAINER
-      ========================================================================= */}
-      <section id="dual-station" className="py-20 bg-[#F7F8F5]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">
-              Zero Confusion Routing
-            </span>
-            <h2 className="text-3xl font-extrabold text-[#1A2E05]">
-              How the Dual KOT Architecture Works
-            </h2>
-            <p className="text-sm text-[#656D5E]">
-              Food orders and beverage orders are split automatically so your barista and chef work in parallel without shouting tickets across the cafe.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative">
-            <div className="bg-white p-6 rounded-2xl border border-[#E3E7DF] shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-[#ECFCCB] text-[#1A2E05] font-bold flex items-center justify-center text-sm">
-                1
-              </div>
-              <h4 className="font-bold text-base text-[#1A2E05]">Cashier Punches Order</h4>
-              <p className="text-xs text-[#656D5E]">
-                Staff selects Table 04 and adds 2x Cappuccino and 1x Grilled Panini in POS with one click.
+      {/* PRICING */}
+      <section id="pricing" className="py-16 lg:py-20 bg-white border-t border-[#E3E7DF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Pricing</p>
+              <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05] tracking-tight">
+                Clear plans with no per-order fees
+              </h2>
+              <p className="text-sm sm:text-base text-[#656D5E]">
+                No hardware lock-in and no hidden transaction cuts.
               </p>
             </div>
 
-            <div className="bg-white p-6 rounded-2xl border-2 border-[#BEF264] shadow-sm space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-800 text-white font-bold flex items-center justify-center text-sm">
-                2
-              </div>
-              <h4 className="font-bold text-base text-[#1A2E05]">☕ Bar Station Receives Brews</h4>
-              <p className="text-xs text-[#656D5E]">
-                The Barista display or ticket printer instantly pops up the 2x Cappuccino ticket with table number and preparation instructions.
-              </p>
-            </div>
-
-            <div className="bg-white p-6 rounded-2xl border border-[#E3E7DF] shadow-xs space-y-3">
-              <div className="w-10 h-10 rounded-xl bg-orange-100 text-[#1A2E05] font-bold flex items-center justify-center text-sm">
-                3
-              </div>
-              <h4 className="font-bold text-base text-[#1A2E05]">🥪 Kitchen Chef Receives Food</h4>
-              <p className="text-xs text-[#656D5E]">
-                Meanwhile, the kitchen chef screen receives the 1x Grilled Panini with timer and urgency status.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =========================================================================
-          TRANSPARENT PRICING PLANS
-      ========================================================================= */}
-      <section id="pricing" className="py-20 bg-white border-t border-[#E3E7DF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
-          <div className="text-center max-w-3xl mx-auto space-y-4">
-            <span className="text-xs font-bold tracking-widest uppercase text-[#3F6212]">
-              Simple, Transparent Pricing
-            </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[#1A2E05] tracking-tight">
-              Invest in Speed, Save Hours Every Day
-            </h2>
-            <p className="text-sm sm:text-base text-[#656D5E]">
-              No hidden fees, no per-transaction cuts, and no mandatory hardware lock-in. Choose the plan that fits your cafe.
-            </p>
-
-            {/* Monthly / Yearly Billing Toggle */}
-            <div className="inline-flex items-center gap-3 p-1.5 rounded-2xl bg-zinc-100 border border-[#E3E7DF]">
+            <div className="inline-flex items-center p-1 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] self-start">
               <button
                 onClick={() => setBillingCycle('monthly')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all ${
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   billingCycle === 'monthly'
-                    ? 'bg-white text-[#1A2E05] shadow-xs'
+                    ? 'bg-white text-[#1A2E05] shadow-2xs border border-[#E3E7DF]'
                     : 'text-[#656D5E] hover:text-[#1A2E05]'
                 }`}
               >
-                Monthly Billing
+                Monthly
               </button>
               <button
                 onClick={() => setBillingCycle('yearly')}
-                className={`px-4 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
+                className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
                   billingCycle === 'yearly'
-                    ? 'bg-[#3F6212] text-white shadow-xs'
+                    ? 'bg-[#3F6212] text-white'
                     : 'text-[#656D5E] hover:text-[#1A2E05]'
                 }`}
               >
-                <span>Yearly Billing</span>
+                Yearly (Save 20%)
               </button>
             </div>
           </div>
 
-          {/* Pricing Cards Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
+          <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {pricingPlans.map((plan) => {
               const price = billingCycle === 'yearly' ? plan.yearlyPrice : plan.monthlyPrice;
               const discountPct =
@@ -769,72 +625,65 @@ export default function LandingPage() {
               return (
                 <div
                   key={plan.name}
-                  className={`rounded-3xl p-8 flex flex-col justify-between transition-all ${
+                  className={`rounded-xl p-6 sm:p-7 flex flex-col justify-between ${
                     plan.highlight
-                      ? 'bg-white border-2 border-amber-600 shadow-xl shadow-amber-900/10 relative -translate-y-2'
-                      : 'bg-[#F7F8F5] border border-[#E3E7DF]/90 shadow-xs hover:border-zinc-300'
+                      ? 'bg-white border-2 border-[#3F6212]'
+                      : 'bg-[#F7F8F5] border border-[#E3E7DF]'
                   }`}
                 >
-                  {plan.highlight && (
-                    <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#3F6212] text-white text-[10px] font-black tracking-widest uppercase px-3 py-1 rounded-full shadow-xs">
-                      {plan.badge}
-                    </div>
-                  )}
-
-                  <div className="space-y-6">
+                  <div className="space-y-5">
                     <div>
-                      {!plan.highlight && (
-                        <span className="text-[11px] font-bold text-[#3F6212] uppercase tracking-wider block mb-1">
-                          {plan.badge}
-                        </span>
-                      )}
-                      <h3 className="font-extrabold text-xl text-[#1A2E05]">{plan.name}</h3>
-                      <p className="text-xs text-[#656D5E] mt-1">{plan.description}</p>
-                    </div>
-
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl sm:text-4xl font-black text-[#1A2E05]">₹{price}</span>
-                      {billingCycle === 'yearly' && discountPct > 0 && (
-                        <span className="text-sm font-bold text-zinc-400 line-through">
-                          ₹{plan.monthlyPrice}
-                        </span>
-                      )}
-                      <span className="text-xs text-[#656D5E] font-semibold">/ month</span>
-                    </div>
-                    {billingCycle === 'yearly' && (
-                      <div className="flex items-center gap-2 -mt-4">
-                        <p className="text-[11px] text-emerald-600 font-semibold">
-                          Billed annually (₹{price * 12}/year)
-                        </p>
-                        {discountPct > 0 && (
-                          <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full uppercase">
-                            Save {discountPct}%
+                      <div className="flex items-center justify-between gap-2 mb-1">
+                        <h3 className="font-bold text-lg text-[#1A2E05]">{plan.name}</h3>
+                        {plan.badge && (
+                          <span
+                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+                              plan.highlight
+                                ? 'bg-[#ECFCCB] text-[#3F6212]'
+                                : 'text-[#656D5E]'
+                            }`}
+                          >
+                            {plan.badge}
                           </span>
                         )}
                       </div>
-                    )}
+                      <p className="text-xs text-[#656D5E] leading-relaxed">{plan.description}</p>
+                    </div>
 
-                    <div className="border-t border-[#E3E7DF]/80 pt-6 space-y-3">
-                      <span className="text-xs font-bold text-zinc-800 uppercase tracking-wider block">
-                        Included Features:
-                      </span>
+                    <div>
+                      <div className="flex items-baseline gap-2">
+                        <span className="text-3xl font-bold text-[#1A2E05]">₹{price}</span>
+                        {billingCycle === 'yearly' && discountPct > 0 && (
+                          <span className="text-sm text-zinc-400 line-through">₹{plan.monthlyPrice}</span>
+                        )}
+                        <span className="text-xs text-[#656D5E]">/ month</span>
+                      </div>
+                      {billingCycle === 'yearly' && (
+                        <p className="text-[11px] text-[#3F6212] font-medium mt-1">
+                          Billed ₹{(price * 12).toLocaleString('en-IN')} / year
+                          {discountPct > 0 ? ` · Save ${discountPct}%` : ''}
+                        </p>
+                      )}
+                    </div>
+
+                    <div className="border-t border-[#E3E7DF] pt-5 space-y-2.5">
                       {plan.features.map((feat) => (
-                        <div key={feat} className="flex items-start gap-2.5 text-xs text-zinc-700">
-                          <Check className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                        <div key={feat} className="flex items-start gap-2.5 text-xs text-[#1A2E05]">
+                          <Check className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                           <span>{feat}</span>
                         </div>
                       ))}
                     </div>
                   </div>
 
-                  <div className="pt-8">
+                  <div className="pt-7">
                     {freeTrialEnabled ? (
                       <Link
                         href={plan.href}
-                        className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all ${
+                        className={`w-full py-2.5 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 transition-colors ${
                           plan.highlight
-                            ? 'bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
-                            : 'bg-white hover:bg-zinc-100 border border-zinc-300 text-zinc-800'
+                            ? 'bg-[#3F6212] hover:bg-[#365314] text-white'
+                            : 'bg-white hover:bg-[#F1F4EC] border border-[#D4DCD0] text-[#1A2E05]'
                         }`}
                       >
                         <span>{plan.ctaText}</span>
@@ -845,10 +694,10 @@ export default function LandingPage() {
                         type="button"
                         onClick={() => handleDirectRazorpay(plan.id)}
                         disabled={payingPlanId !== null}
-                        className={`w-full py-3.5 rounded-xl font-bold text-xs flex items-center justify-center gap-2 transition-all cursor-pointer ${
+                        className={`w-full py-2.5 rounded-lg font-semibold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer ${
                           plan.highlight
-                            ? 'bg-[#3F6212] hover:bg-[#631D23] text-white shadow-md shadow-amber-950/20'
-                            : 'bg-zinc-900 hover:bg-zinc-800 text-white'
+                            ? 'bg-[#3F6212] hover:bg-[#365314] text-white'
+                            : 'bg-[#1A2E05] hover:bg-black text-white'
                         }`}
                       >
                         <span>
@@ -865,79 +714,55 @@ export default function LandingPage() {
             })}
           </div>
 
-          {/* What happens after the 14-day trial */}
-          <div className="rounded-3xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-8 shadow-xs space-y-6">
-            <div className="space-y-1.5 max-w-2xl">
-              <span className="inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#3F6212]">
-                <Clock className="w-3.5 h-3.5" />
-                14-Day Free Trial Policy
-              </span>
-              <h3 className="text-lg sm:text-xl font-extrabold text-[#1A2E05]">
-                What happens after your 14-day free trial?
-              </h3>
-              <p className="text-xs sm:text-sm text-[#656D5E] leading-relaxed">
-                No surprises and no automatic deductions. Once your 14-day trial ends, you stay in complete control.
+          <div className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div>
+              <p className="text-xs font-semibold text-[#1A2E05]">No auto-charge after trial</p>
+              <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
+                No card is needed to start. You are never charged automatically when 14 days end.
               </p>
             </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-[#1A2E05]">1. Zero Auto-Charge</p>
-                <p className="text-xs text-[#656D5E] leading-relaxed">
-                  No card is required to start, so you will never be billed automatically when the trial ends.
-                </p>
-              </div>
-              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-[#1A2E05]">2. Data Stays Safe</p>
-                <p className="text-xs text-[#656D5E] leading-relaxed">
-                  Your menu, tables, GST invoices, and customer records remain securely saved in the cloud.
-                </p>
-              </div>
-              <div className="rounded-2xl bg-white border border-[#E3E7DF] p-5 space-y-1.5">
-                <p className="text-xs font-extrabold text-[#1A2E05]">3. Upgrade Anytime</p>
-                <p className="text-xs text-[#656D5E] leading-relaxed">
-                  New POS billing pauses until you pick Starter, Pro, or Enterprise via Razorpay to resume instantly.
-                </p>
-              </div>
+            <div>
+              <p className="text-xs font-semibold text-[#1A2E05]">Your data stays intact</p>
+              <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
+                Menu items, tables, GST invoices, and customer records stay saved in your account.
+              </p>
+            </div>
+            <div>
+              <p className="text-xs font-semibold text-[#1A2E05]">Upgrade whenever ready</p>
+              <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
+                POS billing simply pauses until you pick a plan via Razorpay.
+              </p>
             </div>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          FAQ ACCORDION SECTION
-      ========================================================================= */}
-      <section id="faq" className="py-20 bg-[#F7F8F5]">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-          <div className="text-center space-y-2">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">Got Questions?</span>
-            <h2 className="text-3xl font-extrabold text-[#1A2E05]">Frequently Asked Questions</h2>
-            <p className="text-sm text-[#656D5E]">
-              Clear answers on hardware compatibility, GST compliance, and dual KOTs.
-            </p>
+      {/* FAQ */}
+      <section id="faq" className="py-16 lg:py-20 bg-[#F7F8F5] border-t border-[#E3E7DF]">
+        <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+          <div className="space-y-2">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">FAQ</p>
+            <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05]">Common questions</h2>
           </div>
 
-          <div className="space-y-4">
+          <div className="divide-y divide-[#E3E7DF] border-y border-[#E3E7DF] bg-white rounded-xl overflow-hidden border-x">
             {faqs.map((faq, index) => {
               const isOpen = openFaq === index;
               return (
-                <div
-                  key={faq.question}
-                  className="rounded-2xl bg-white border border-[#E3E7DF] overflow-hidden shadow-2xs transition-colors"
-                >
+                <div key={faq.question}>
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full p-5 text-left flex items-center justify-between gap-4 font-bold text-sm sm:text-base text-[#1A2E05] hover:text-[#1A2E05] transition-colors"
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#1A2E05] hover:bg-[#F7F8F5] transition-colors cursor-pointer"
                   >
                     <span>{faq.question}</span>
                     {isOpen ? (
-                      <ChevronUp className="w-5 h-5 text-[#3F6212] shrink-0" />
+                      <ChevronUp className="w-4 h-4 text-[#3F6212] shrink-0" />
                     ) : (
-                      <ChevronDown className="w-5 h-5 text-zinc-400 shrink-0" />
+                      <ChevronDown className="w-4 h-4 text-[#656D5E] shrink-0" />
                     )}
                   </button>
                   {isOpen && (
-                    <div className="px-5 pb-5 pt-1 text-xs sm:text-sm text-[#656D5E] leading-relaxed border-t border-[#E3E7DF]">
+                    <div className="px-5 pb-4 text-sm text-[#656D5E] leading-relaxed">
                       {faq.answer}
                     </div>
                   )}
@@ -948,93 +773,64 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* =========================================================================
-          CONTACT & SUPPORT SECTION
-      ========================================================================= */}
-      <section id="contact" className="py-20 bg-white border-t border-[#E3E7DF]">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="text-center max-w-2xl mx-auto space-y-2 mb-12">
-            <span className="text-xs font-bold uppercase tracking-wider text-[#3F6212]">
-              Dedicated Support
-            </span>
-            <h2 className="text-3xl font-extrabold text-[#1A2E05]">Contact &amp; Business Support</h2>
-            <p className="text-sm text-[#656D5E]">
-              Need help with POS setup, thermal printer configuration, or enterprise onboarding? Reach out to our team directly.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 lg:grid-cols-5 gap-8 items-start">
-            {/* Business Contact Details */}
-            <div className="lg:col-span-2 space-y-4">
-              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#3F6212] text-white flex items-center justify-center shrink-0">
-                  <Mail className="w-5 h-5" />
-                </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Email Support</p>
-                  <a
-                    href={`mailto:${supportContact.support_email}`}
-                    className="text-sm font-extrabold text-[#1A2E05] hover:text-[#3F6212] transition-colors block mt-0.5"
-                  >
-                    {supportContact.support_email}
-                  </a>
-                  <p className="text-xs text-[#656D5E] mt-1">
-                    Replies within 2–4 business hours for billing &amp; technical queries.
-                  </p>
-                </div>
+      {/* CONTACT */}
+      <section id="contact" className="py-16 lg:py-20 bg-white border-t border-[#E3E7DF]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
+            <div className="lg:col-span-2 space-y-6">
+              <div className="space-y-2">
+                <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Contact</p>
+                <h2 className="text-2xl sm:text-3xl font-bold text-[#1A2E05]">Talk to our team</h2>
+                <p className="text-sm text-[#656D5E]">
+                  Questions about printer setup, GST invoicing, or multi-branch accounts? Reach out directly.
+                </p>
               </div>
 
-              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center shrink-0">
-                  <Phone className="w-5 h-5" />
+              <div className="space-y-4 text-sm">
+                <div className="flex items-start gap-3">
+                  <Mail className="w-4 h-4 text-[#3F6212] shrink-0 mt-1" />
+                  <div>
+                    <a
+                      href={`mailto:${supportContact.support_email}`}
+                      className="font-semibold text-[#1A2E05] hover:text-[#3F6212]"
+                    >
+                      {supportContact.support_email}
+                    </a>
+                    <p className="text-xs text-[#656D5E]">Replies within 2–4 business hours</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Phone &amp; WhatsApp</p>
-                  <a
-                    href={`tel:${supportContact.support_phone.replace(/\s+/g, '')}`}
-                    className="text-sm font-extrabold text-[#1A2E05] hover:text-[#3F6212] transition-colors block mt-0.5"
-                  >
-                    {supportContact.support_phone}
-                  </a>
-                  <p className="text-xs text-[#656D5E] mt-1">
-                    {supportContact.support_hours}
-                  </p>
-                </div>
-              </div>
 
-              <div className="rounded-2xl border border-[#E3E7DF] bg-[#F7F8F5] p-5 flex items-start gap-4">
-                <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-900 flex items-center justify-center shrink-0">
-                  <MapPin className="w-5 h-5" />
+                <div className="flex items-start gap-3">
+                  <Phone className="w-4 h-4 text-[#3F6212] shrink-0 mt-1" />
+                  <div>
+                    <a
+                      href={`tel:${supportContact.support_phone.replace(/\s+/g, '')}`}
+                      className="font-semibold text-[#1A2E05] hover:text-[#3F6212]"
+                    >
+                      {supportContact.support_phone}
+                    </a>
+                    <p className="text-xs text-[#656D5E]">{supportContact.support_hours}</p>
+                  </div>
                 </div>
-                <div>
-                  <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">Registered Office</p>
-                  <p className="text-sm font-extrabold text-[#1A2E05] mt-0.5">
-                    {supportContact.company_name}
-                  </p>
-                  <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
-                    {supportContact.office_address}
-                  </p>
+
+                <div className="flex items-start gap-3">
+                  <MapPin className="w-4 h-4 text-[#3F6212] shrink-0 mt-1" />
+                  <div>
+                    <p className="font-semibold text-[#1A2E05]">{supportContact.company_name}</p>
+                    <p className="text-xs text-[#656D5E] leading-relaxed">{supportContact.office_address}</p>
+                  </div>
                 </div>
               </div>
             </div>
 
-            {/* Support Inquiry Form */}
-            <div className="lg:col-span-3 rounded-3xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-8 shadow-xs">
-              <div className="flex items-center gap-2.5 mb-5">
-                <div className="w-9 h-9 rounded-xl bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
-                  <Headphones className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-extrabold text-[#1A2E05]">Send a Support or Sales Inquiry</h3>
-                  <p className="text-xs text-[#656D5E]">We&apos;ll get back to you on your email or WhatsApp.</p>
-                </div>
-              </div>
+            <div className="lg:col-span-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-7">
+              <h3 className="text-base font-semibold text-[#1A2E05] mb-4">Send a message</h3>
 
               {supportStatus && (
                 <div
-                  className={`mb-4 p-3.5 rounded-xl text-xs font-semibold border ${
+                  className={`mb-4 p-3 rounded-lg text-xs font-medium border ${
                     supportStatus.kind === 'success'
-                      ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      ? 'bg-[#ECFCCB] text-[#1A2E05] border-[#BEF264]'
                       : 'bg-rose-50 text-rose-800 border-rose-200'
                   }`}
                 >
@@ -1045,59 +841,58 @@ export default function LandingPage() {
               <form onSubmit={handleSupportSubmit} className="space-y-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
-                    <label className="block text-xs font-bold text-zinc-700 mb-1">Your Name *</label>
+                    <label className="block text-xs font-medium text-[#1A2E05] mb-1">Your name *</label>
                     <input
                       type="text"
                       required
                       value={supportForm.name}
                       onChange={(e) => setSupportForm({ ...supportForm, name: e.target.value })}
-                      placeholder="e.g., Rahul Sharma"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                      placeholder="Rahul Sharma"
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212]"
                     />
                   </div>
                   <div>
-                    <label className="block text-xs font-bold text-zinc-700 mb-1">Cafe / Brand Name</label>
+                    <label className="block text-xs font-medium text-[#1A2E05] mb-1">Cafe name</label>
                     <input
                       type="text"
                       value={supportForm.cafeName}
                       onChange={(e) => setSupportForm({ ...supportForm, cafeName: e.target.value })}
-                      placeholder="e.g., Roast &amp; Brew Cafe"
-                      className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                      placeholder="Roast &amp; Brew"
+                      className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 mb-1">Email or Phone Number *</label>
+                  <label className="block text-xs font-medium text-[#1A2E05] mb-1">Email or phone *</label>
                   <input
                     type="text"
                     required
                     value={supportForm.contact}
                     onChange={(e) => setSupportForm({ ...supportForm, contact: e.target.value })}
-                    placeholder="e.g., owner@yourcafe.com or +91 98XXXXXXXX"
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                    placeholder="owner@yourcafe.com or +91 98XXXXXXXX"
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-zinc-700 mb-1">How can we help? *</label>
+                  <label className="block text-xs font-medium text-[#1A2E05] mb-1">Message *</label>
                   <textarea
                     rows={3}
                     required
                     value={supportForm.message}
                     onChange={(e) => setSupportForm({ ...supportForm, message: e.target.value })}
-                    placeholder="Tell us about your cafe setup, billing question, or support request..."
-                    className="w-full px-3.5 py-2.5 text-xs rounded-xl border border-[#E3E7DF] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
+                    placeholder="Tell us about your cafe setup or question..."
+                    className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212] resize-none"
                   />
                 </div>
 
                 <button
                   type="submit"
                   disabled={supportSubmitting}
-                  className="w-full sm:w-auto px-6 py-3 rounded-xl bg-[#3F6212] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-black/5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  className="w-full sm:w-auto px-5 py-2.5 rounded-lg bg-[#3F6212] hover:bg-[#365314] disabled:opacity-60 text-white text-xs font-semibold transition-colors cursor-pointer"
                 >
-                  <Send className="w-3.5 h-3.5" />
-                  <span>{supportSubmitting ? 'Sending...' : 'Send Message'}</span>
+                  {supportSubmitting ? 'Sending...' : 'Send message'}
                 </button>
               </form>
             </div>
@@ -1105,119 +900,97 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* =========================================================================
-          BOTTOM CTA BANNER
-      ========================================================================= */}
-      <section className="py-16 bg-gradient-to-tr from-[#3F6212] via-[#8B2931] to-[#5C1A20] text-white">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-6">
-          <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-            Ready to Take Your Cafe Operations to the Next Level?
+      {/* BOTTOM CTA */}
+      <section className="py-14 bg-[#1A2E05] text-[#F7F8F5]">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
+          <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
+            Ready to set up your cafe on CafeSync?
           </h2>
-          <p className="text-sm sm:text-base text-[#ECFCCB] max-w-2xl mx-auto leading-relaxed">
-            Join modern cafe owners across India who save hours every week, eliminate lost bills, and delight customers with instant service.
+          <p className="text-sm sm:text-base text-[#D4DCD0] max-w-xl mx-auto">
+            Create your cafe account in two minutes and test every feature free for 14 days.
           </p>
-          <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
+          <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-1">
             <Link
-              href="/register"
-              className="w-full sm:w-auto px-8 py-3.5 rounded-xl bg-white text-[#3F6212] hover:bg-zinc-100 font-bold text-sm shadow-xl transition-all transform hover:-translate-y-0.5"
+              href={freeTrialEnabled ? '/register' : '#pricing'}
+              className="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-[#ECFCCB] text-[#1A2E05] hover:bg-white font-semibold text-sm transition-colors"
             >
-              Start Free 14-Day Trial
+              {freeTrialEnabled ? 'Start 14-day free trial' : 'Choose a plan'}
             </Link>
             <Link
               href="/login"
-              className="w-full sm:w-auto px-6 py-3.5 rounded-xl border border-white/30 text-white hover:bg-white/10 font-bold text-sm transition-colors"
+              className="w-full sm:w-auto px-6 py-2.5 rounded-lg border border-white/25 text-white hover:bg-white/10 font-semibold text-sm transition-colors"
             >
-              Staff Sign In
+              Staff sign in
             </Link>
           </div>
         </div>
       </section>
 
-      {/* =========================================================================
-          FOOTER
-      ========================================================================= */}
-      <footer className="bg-zinc-950 text-zinc-400 py-12 border-t border-zinc-900 text-xs">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-8 border-b border-zinc-800">
-            <div className="flex items-center gap-3">
-              <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden shadow-sm flex items-center justify-center shrink-0">
-                <img
-                  src="/logo.png"
-                  alt="CafeSync Logo"
-                  className="h-full w-full object-cover"
-                />
+      {/* FOOTER */}
+      <footer className="bg-[#122004] text-[#9CA394] py-10 text-xs border-t border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-white/10">
+            <div className="flex items-center gap-2.5">
+              <div className="h-7 w-7 rounded-full bg-[#F1F4EC] overflow-hidden flex items-center justify-center shrink-0">
+                <img src="/logo.png" alt="CafeSync" className="h-full w-full object-cover" />
               </div>
-              <span className="font-bold text-base text-white">CafeSync</span>
+              <span className="font-semibold text-sm text-white">CafeSync</span>
             </div>
-            <div className="flex flex-wrap items-center justify-center gap-6 text-zinc-400">
+            <div className="flex flex-wrap items-center justify-center gap-5">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
-              <a href="#preview" className="hover:text-white transition-colors">Live POS</a>
+              <a href="#preview" className="hover:text-white transition-colors">POS Demo</a>
               <a href="#pricing" className="hover:text-white transition-colors">Pricing</a>
               <a href="#faq" className="hover:text-white transition-colors">FAQ</a>
-              <a href="#contact" className="hover:text-white transition-colors">Contact &amp; Support</a>
-              <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy Policy</Link>
-              <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-              <Link href="/login" className="hover:text-white transition-colors">Staff Login</Link>
-              <Link href="/admin/login" className="text-[#4D7C0F] hover:text-amber-400 font-medium">Platform Admin</Link>
+              <a href="#contact" className="hover:text-white transition-colors">Contact</a>
+              <Link href="/privacy-policy" className="hover:text-white transition-colors">Privacy</Link>
+              <Link href="/terms" className="hover:text-white transition-colors">Terms</Link>
+              <Link href="/login" className="hover:text-white transition-colors">Login</Link>
             </div>
           </div>
 
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] text-[#656D5E]">
-            <p>© {new Date().getFullYear()} CafeSync SaaS. Built for high-volume modern hospitality.</p>
-            <div className="flex items-center gap-4">
-              <span>GST & FSSAI Ready</span>
-              <span>•</span>
-              <span>Thermal Receipt Compatible</span>
-              <span>•</span>
-              <span>100% Cloud Synced</span>
-            </div>
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
+            <p>© {new Date().getFullYear()} CafeSync Hospitality Technologies.</p>
+            <p>GST &amp; FSSAI Ready · 80mm / 58mm Thermal Print</p>
           </div>
         </div>
       </footer>
 
-      {/* Download for Desktop Modal */}
+      {/* Desktop App Modal */}
       {showDesktopModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-3xl shadow-2xl max-w-md w-full p-6 space-y-5 border border-[#E3E7DF] relative">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4">
+          <div className="bg-white rounded-xl shadow-lg max-w-md w-full p-6 space-y-4 border border-[#E3E7DF] relative">
             <button
               type="button"
               onClick={() => setShowDesktopModal(false)}
-              className="absolute top-4 right-4 text-zinc-400 hover:text-zinc-700 p-1 cursor-pointer"
+              className="absolute top-4 right-4 text-[#656D5E] hover:text-[#1A2E05] p-1 cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             <div className="flex items-center gap-3">
-              <img src="/icon.png" alt="CafeSync" className="h-12 w-12 rounded-full shadow-xs" />
+              <img src="/icon.png" alt="CafeSync" className="h-10 w-10 rounded-full border border-[#E3E7DF]" />
               <div>
-                <h3 className="text-lg font-extrabold text-[#1A2E05]">CafeSync Desktop App</h3>
-                <p className="text-xs text-[#656D5E]">
-                  Runs live over internet • Active subscription required to login
-                </p>
+                <h3 className="text-base font-bold text-[#1A2E05]">CafeSync Desktop App</h3>
+                <p className="text-xs text-[#656D5E]">Install as a standalone window on Windows or Mac</p>
               </div>
             </div>
 
-            <div className="space-y-3">
-              <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2.5">
-                <p className="text-xs font-extrabold text-[#1A2E05]">
-                  Install CafeSync Desktop App (Windows &amp; Mac)
-                </p>
-                <p className="text-[11px] text-[#656D5E] leading-relaxed">
-                  {deferredPrompt
-                    ? 'Install CafeSync directly as a standalone desktop window with a Desktop & Start Menu icon.'
-                    : 'Click the Install icon (⊕ / 🖥️) in the top-right of your Chrome or Edge address bar to install CafeSync as a standalone Desktop App.'}
-                </p>
-                {deferredPrompt && (
-                  <button
-                    type="button"
-                    onClick={handleInstallDesktopPwa}
-                    className="w-full py-2.5 rounded-xl bg-[#3F6212] hover:bg-[#631c22] text-white text-xs font-bold flex items-center justify-center gap-2 cursor-pointer"
-                  >
-                    <Download className="w-4 h-4" />
-                    Install Desktop App Now
-                  </button>
-                )}
-              </div>
+            <div className="p-4 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] space-y-3">
+              <p className="text-xs text-[#656D5E] leading-relaxed">
+                {deferredPrompt
+                  ? 'Click below to install CafeSync directly to your Desktop and Start Menu.'
+                  : 'Click the Install icon in the right side of your Chrome or Edge address bar to install CafeSync as a desktop app.'}
+              </p>
+              {deferredPrompt && (
+                <button
+                  type="button"
+                  onClick={handleInstallDesktopPwa}
+                  className="w-full py-2.5 rounded-lg bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-semibold flex items-center justify-center gap-2 cursor-pointer"
+                >
+                  <Download className="w-4 h-4" />
+                  Install Desktop App
+                </button>
+              )}
             </div>
           </div>
         </div>
