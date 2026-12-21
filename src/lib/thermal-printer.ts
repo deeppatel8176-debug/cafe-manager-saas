@@ -60,12 +60,12 @@ export function printThermalDocument({ html, title = 'Thermal Receipt', rollWidt
              */
             @page {
               margin: 0;
-              size: auto;
+              size: ${paperSize} auto;
             }
             @media print {
               @page {
                 margin: 0;
-                size: auto;
+                size: ${paperSize} auto;
               }
               *, *:before, *:after {
                 box-sizing: border-box !important;
