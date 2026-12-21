@@ -42,10 +42,26 @@ export async function GET(req: Request) {
       );
     }
 
-    const res = await query(
-      `SELECT * FROM cafe_tables WHERE tenant_id = $1 ORDER BY sort_order ASC, table_number ASC`,
-      [tenantId]
-    );
+    const [res, tenantPlanRes] = await Promise.all([
+      query(
+        `SELECT * FROM cafe_tables WHERE tenant_id = $1 ORDER BY sort_order ASC, table_number ASC`,
+        [tenantId]
+      ),
+      query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]),
+    ]);
+
+    const tenantPlan = String(tenantPlanRes.rows[0]?.plan || 'starter').toLowerCase();
+    const planLimitRes = await query(
+      `SELECT max_tables FROM saas_pricing_plans WHERE id = $1 LIMIT 1`,
+      [tenantPlan]
+    ).catch(() => ({ rows: [] as any[] }));
+    const rawMaxTables = planLimitRes.rows[0]?.max_tables;
+    const maxTables =
+      rawMaxTables !== undefined && rawMaxTables !== null
+        ? Number(rawMaxTables)
+        : tenantPlan === 'starter'
+        ? 10
+        : 0;
 
     const tablesWithTokens = await Promise.all(
       (res.rows || []).map(async (row: any) => ({
@@ -54,7 +70,7 @@ export async function GET(req: Request) {
       }))
     );
 
-    return NextResponse.json({ tables: tablesWithTokens });
+    return NextResponse.json({ tables: tablesWithTokens, maxTables, plan: tenantPlan });
   } catch (err: any) {
     console.error('GET /api/tables error:', err);
     return NextResponse.json({ error: err.message }, { status: 500 });

@@ -39,10 +39,22 @@ export default function TablesPage() {
   const [showAddModal, setShowAddModal] = useState(false);
   const [selectedQrTable, setSelectedQrTable] = useState<CafeTable | null>(null);
 
-  // Plan limit check
-  const isStarter = tenant?.plan === 'starter';
-  const tableLimitReached = isStarter && tables.length >= 10;
+  // Plan limit check (dynamic from saas_pricing_plans via /api/tables; 0 = unlimited)
+  const planName = String(tenant?.plan || 'starter').toLowerCase();
+  const [maxTables, setMaxTables] = useState<number>(planName === 'starter' ? 10 : 0);
+  const tableLimitReached = maxTables > 0 && tables.length >= maxTables;
   const [addError, setAddError] = useState<string | null>(null);
+
+  React.useEffect(() => {
+    fetch('/api/tables', { cache: 'no-store' })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (typeof data?.maxTables === 'number') {
+          setMaxTables(data.maxTables);
+        }
+      })
+      .catch(() => {});
+  }, [tenant?.plan]);
 
   // Add Table state
   const [newTableNum, setNewTableNum] = useState('');
@@ -71,7 +83,7 @@ export default function TablesPage() {
     if (!newTableNum.trim()) return;
 
     if (tableLimitReached) {
-      setAddError('Starter plan is limited to 10 tables maximum. Please upgrade to Pro.');
+      setAddError(`${planName.toUpperCase()} plan is limited to ${maxTables} tables maximum. Please upgrade your plan.`);
       return;
     }
 
@@ -158,33 +170,43 @@ export default function TablesPage() {
           <Button
             variant="primary"
             size="sm"
+            disabled={tableLimitReached}
             onClick={() => {
               setAddError(null);
               setShowAddModal(true);
             }}
-            className="bg-[#3F6212] hover:bg-[#365314]"
+            className="bg-[#3F6212] hover:bg-[#365314] disabled:opacity-50 disabled:cursor-not-allowed"
           >
-            <Plus className="w-4 h-4 mr-1.5" />
-            Add New Table
+            {tableLimitReached ? (
+              <>
+                <Lock className="w-4 h-4 mr-1.5" />
+                Table Limit Reached ({tables.length}/{maxTables})
+              </>
+            ) : (
+              <>
+                <Plus className="w-4 h-4 mr-1.5" />
+                Add New Table
+              </>
+            )}
           </Button>
         </div>
       </div>
 
-      {/* Starter Plan Table Limit Banner */}
-      {isStarter && (
-        <div className={`p-3.5 rounded-xl border flex items-center justify-between gap-3 text-xs ${
+      {/* Plan Table Limit Banner */}
+      {maxTables > 0 && (
+        <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
           tableLimitReached
             ? 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05]'
             : 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700'
         }`}>
           <div className="flex items-center gap-2.5">
-            <span className={`w-2 h-2 rounded-full ${tableLimitReached ? 'bg-[#3F6212] animate-pulse' : 'bg-emerald-500'}`} />
+            <span className={`w-2 h-2 rounded-full shrink-0 ${tableLimitReached ? 'bg-[#3F6212] animate-pulse' : 'bg-emerald-500'}`} />
             <div>
-              <span className="font-bold">Starter Plan Table Limit: </span>
-              <span>{tables.length} / 10 Tables Created</span>
+              <span className="font-bold capitalize">{planName} Plan Table Limit: </span>
+              <span>{tables.length} / {maxTables} Tables Created</span>
               {tableLimitReached && (
                 <span className="ml-2 font-semibold text-[#3F6212]">
-                  (Maximum 10 tables limit reached!)
+                  (Maximum {maxTables} tables limit reached!)
                 </span>
               )}
             </div>
@@ -192,10 +214,10 @@ export default function TablesPage() {
           {tableLimitReached && (
             <a
               href="/subscription"
-              className="inline-flex items-center gap-1.5 bg-[#3F6212] hover:bg-[#621d23] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0"
+              className="inline-flex items-center gap-1.5 bg-[#3F6212] hover:bg-[#365314] text-white px-3 py-1.5 rounded-lg font-bold text-[11px] shadow-xs transition-colors shrink-0 self-start sm:self-auto"
             >
-              <Crown className="w-3.5 h-3.5 text-amber-300" />
-              Upgrade to Pro for Unlimited
+              <Crown className="w-3.5 h-3.5 text-[#ECFCCB]" />
+              Upgrade Plan for More Tables
             </a>
           )}
         </div>
@@ -556,9 +578,9 @@ export default function TablesPage() {
                 <div className="p-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
                   <Lock className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                   <div>
-                    <p className="font-semibold">Starter Plan Limit Reached</p>
+                    <p className="font-semibold capitalize">{planName} Plan Limit Reached</p>
                     <p className="text-[11px] text-[#3F6212] mt-0.5">
-                      You have reached the maximum limit of 10 tables on the Starter plan.
+                      You have reached the maximum limit of {maxTables} tables on your {planName} plan.
                     </p>
                     <a
                       href="/subscription"
