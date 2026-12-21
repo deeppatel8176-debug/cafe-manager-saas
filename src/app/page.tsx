@@ -455,42 +455,54 @@ export default function LandingPage() {
       </nav>
 
       {/* HERO SECTION */}
-      <section className="pt-14 pb-16 lg:pt-20 lg:pb-24">
+      <section className="pt-10 pb-16 lg:pt-16 lg:pb-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl mx-auto text-center space-y-5">
-            <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">
-              Cafe POS · Kitchen Display · GST Billing
-            </p>
-            <h1 className="text-3xl sm:text-5xl font-bold text-[#1A2E05] tracking-tight leading-[1.15]">
-              Simple POS &amp; kitchen billing built for everyday cafes.
-            </h1>
-            <p className="text-base sm:text-lg text-[#656D5E] max-w-2xl mx-auto leading-relaxed">
-              Manage floor tables, split orders between your coffee bar and kitchen, and print GST receipts from any laptop or tablet.
-            </p>
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+            <div className="lg:col-span-6 space-y-5">
+              <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">
+                Cafe POS · Kitchen Display · GST Billing
+              </p>
+              <h1 className="text-3xl sm:text-5xl font-bold text-[#1A2E05] tracking-tight leading-[1.15]">
+                Simple POS &amp; kitchen billing built for everyday cafes.
+              </h1>
+              <p className="text-base sm:text-lg text-[#656D5E] leading-relaxed">
+                Manage floor tables, split orders between your coffee bar and kitchen, and print GST receipts from any laptop or tablet.
+              </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-              <Link
-                href={freeTrialEnabled ? '/register' : '#pricing'}
-                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-[#3F6212] hover:bg-[#365314] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
-              >
-                <span>{freeTrialEnabled ? 'Start 14-day free trial' : 'View plans'}</span>
-                <ArrowRight className="w-4 h-4" />
-              </Link>
-              <a
-                href="#preview"
-                className="w-full sm:w-auto px-6 py-3 rounded-lg bg-white hover:bg-[#F1F4EC] border border-[#D4DCD0] text-[#1A2E05] font-semibold text-sm transition-colors text-center"
-              >
-                Try interactive POS
-              </a>
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                <Link
+                  href={freeTrialEnabled ? '/register' : '#pricing'}
+                  className="px-6 py-3 rounded-lg bg-[#3F6212] hover:bg-[#365314] text-white font-semibold text-sm transition-colors flex items-center justify-center gap-2"
+                >
+                  <span>{freeTrialEnabled ? 'Start 14-day free trial' : 'View plans'}</span>
+                  <ArrowRight className="w-4 h-4" />
+                </Link>
+                <a
+                  href="#preview"
+                  className="px-6 py-3 rounded-lg bg-white hover:bg-[#F1F4EC] border border-[#D4DCD0] text-[#1A2E05] font-semibold text-sm transition-colors text-center"
+                >
+                  Try interactive POS
+                </a>
+              </div>
+
+              <p className="text-xs text-[#656D5E] pt-1">
+                14-day free trial · No credit card required · 80mm &amp; 58mm thermal printers
+              </p>
             </div>
 
-            <p className="text-xs text-[#656D5E] pt-1">
-              14-day free trial · No credit card required · Works with 80mm &amp; 58mm thermal printers
-            </p>
+            <div className="lg:col-span-6">
+              <div className="rounded-xl overflow-hidden border border-[#E3E7DF] bg-white">
+                <img
+                  src="/images/cafe-hero.jpg"
+                  alt="Warm specialty coffee counter with latte art"
+                  className="w-full aspect-[4/3] object-cover"
+                />
+              </div>
+            </div>
           </div>
 
           {/* Interactive POS Preview */}
-          <div id="preview" className="mt-12 scroll-mt-24">
+          <div id="preview" className="mt-14 scroll-mt-24">
             <div className="rounded-xl overflow-hidden bg-white border border-[#D4DCD0] shadow-sm">
               <div className="bg-[#1A2E05] text-[#F7F8F5] px-4 py-2.5 flex items-center justify-between text-xs">
                 <span className="font-medium">CafeSync POS — Interactive Counter Preview</span>
@@ -546,6 +558,35 @@ export default function LandingPage() {
             <p className="text-sm sm:text-base text-[#656D5E]">
               Food and beverages split automatically so your barista and chef never miss a ticket.
             </p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="rounded-xl overflow-hidden border border-[#E3E7DF] bg-white">
+              <img
+                src="/images/coffee-art.jpg"
+                alt="Barista pouring latte art at the espresso bar"
+                className="w-full aspect-[16/10] object-cover"
+              />
+              <div className="p-5">
+                <h3 className="font-semibold text-sm text-[#1A2E05]">Dedicated espresso bar tickets</h3>
+                <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
+                  Coffees and cold drinks go straight to your barista without cluttering the kitchen screen.
+                </p>
+              </div>
+            </div>
+            <div className="rounded-xl overflow-hidden border border-[#E3E7DF] bg-white">
+              <img
+                src="/images/cafe-table.jpg"
+                alt="Cafe table with coffee cups and pastry"
+                className="w-full aspect-[16/10] object-cover"
+              />
+              <div className="p-5">
+                <h3 className="font-semibold text-sm text-[#1A2E05]">Calm table service &amp; QR ordering</h3>
+                <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
+                  Waiters punch orders tableside or guests scan table QR codes while bills stay synced at the counter.
+                </p>
+              </div>
+            </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
