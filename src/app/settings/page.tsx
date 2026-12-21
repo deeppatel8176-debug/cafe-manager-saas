@@ -1124,15 +1124,6 @@ export default function SettingsPage() {
                       )}
                     </select>
                   </div>
-                  <div>
-                    <label className="text-[11px] font-medium text-[#656D5E] block mb-1">4-Digit PIN (optional)</label>
-                    <Input
-                      maxLength={6}
-                      placeholder="e.g. 1234"
-                      value={newStaff.pin_code}
-                      onChange={(e) => setNewStaff({ ...newStaff, pin_code: e.target.value })}
-                    />
-                  </div>
                 </div>
                 <div className="mt-4 flex justify-end">
                   <Button
