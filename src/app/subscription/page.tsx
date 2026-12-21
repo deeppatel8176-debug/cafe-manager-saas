@@ -191,11 +191,12 @@ export default function SubscriptionPage() {
   }
 
   const currentPlanId = tenantInfo?.plan || 'trial';
+  const expiryDate = tenantInfo?.trial_ends_at ? new Date(tenantInfo.trial_ends_at) : null;
+  const hasFutureTrial = Boolean(expiryDate && expiryDate.getTime() > Date.now());
   const isPaywall =
     isOnboarding ||
-    tenantInfo?.subscription_status === 'paused' ||
-    tenantInfo?.subscription_status === 'canceled';
-  const expiryDate = tenantInfo?.trial_ends_at ? new Date(tenantInfo.trial_ends_at) : null;
+    tenantInfo?.subscription_status === 'canceled' ||
+    (tenantInfo?.subscription_status === 'paused' && !hasFutureTrial);
 
   return (
     <div className="space-y-6 max-w-6xl mx-auto p-4 sm:p-6">

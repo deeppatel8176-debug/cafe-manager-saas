@@ -134,6 +134,8 @@ export function Header() {
   // Redirect unsubscribed / paused accounts to /subscription before allowing Dashboard/POS access
   useEffect(() => {
     const subStatus = (tenant as any)?.subscription_status;
+    const trialEnds = (tenant as any)?.trial_ends_at;
+    const hasFutureTrial = Boolean(trialEnds && new Date(trialEnds).getTime() > Date.now());
     if (
       pathname &&
       pathname !== '/subscription' &&
@@ -143,7 +145,7 @@ export function Header() {
       pathname !== '/' &&
       pathname !== '/login' &&
       pathname !== '/register' &&
-      (subStatus === 'paused' || subStatus === 'canceled')
+      (subStatus === 'canceled' || (subStatus === 'paused' && !hasFutureTrial))
     ) {
       router.replace('/subscription?onboarding=1');
     }
