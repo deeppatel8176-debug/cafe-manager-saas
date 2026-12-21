@@ -37,10 +37,13 @@ export function Sidebar() {
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
   const activePlan = String((tenant as any)?.plan || '').toLowerCase();
 
+  const hasFutureTrial = Boolean(
+    (tenant as any)?.trial_ends_at && new Date((tenant as any).trial_ends_at).getTime() > Date.now()
+  );
   const isOnboardingPaywall =
     pathname === '/subscription' &&
-    ((tenant as any)?.subscription_status === 'paused' ||
-      (tenant as any)?.subscription_status === 'canceled');
+    ((tenant as any)?.subscription_status === 'canceled' ||
+      ((tenant as any)?.subscription_status === 'paused' && !hasFutureTrial));
 
   // Hide staff sidebar on customer-facing pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (

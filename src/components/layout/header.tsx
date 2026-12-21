@@ -314,10 +314,13 @@ export function Header() {
   const unreadAnnouncements = announcements.filter((a) => !dismissedAnnouncementIds.includes(a.id));
   const unreadCount = notifications.filter((n) => !n.is_read).length + unreadAnnouncements.length;
 
+  const hasFutureTrial = Boolean(
+    (tenant as any)?.trial_ends_at && new Date((tenant as any).trial_ends_at).getTime() > Date.now()
+  );
   const isOnboardingPaywall =
     pathname === '/subscription' &&
-    ((tenant as any)?.subscription_status === 'paused' ||
-      (tenant as any)?.subscription_status === 'canceled');
+    ((tenant as any)?.subscription_status === 'canceled' ||
+      ((tenant as any)?.subscription_status === 'paused' && !hasFutureTrial));
 
   // Hide staff header on customer-facing pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (

@@ -15,10 +15,13 @@ export function BottomNav() {
   const { tenant, currentProfile } = useAuthStore();
   const { toggleMobileSidebar } = useUiStore();
 
+  const hasFutureTrial = Boolean(
+    (tenant as any)?.trial_ends_at && new Date((tenant as any).trial_ends_at).getTime() > Date.now()
+  );
   const isOnboardingPaywall =
     pathname === '/subscription' &&
-    ((tenant as any)?.subscription_status === 'paused' ||
-      (tenant as any)?.subscription_status === 'canceled');
+    ((tenant as any)?.subscription_status === 'canceled' ||
+      ((tenant as any)?.subscription_status === 'paused' && !hasFutureTrial));
 
   // Hide on customer pages, landing page, unpaid onboarding and SaaS auth/admin pages
   if (
