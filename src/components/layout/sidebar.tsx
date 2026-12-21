@@ -131,6 +131,7 @@ export function Sidebar() {
       href: '/loyalty',
       icon: Gift,
       proBadge: true,
+      proOnly: true,
       roles: ['super_admin', 'manager'],
     },
     {
@@ -161,7 +162,10 @@ export function Sidebar() {
   ];
 
   const allowedNav = navItems.filter(
-    (item) => item.roles.includes(role) && (!(item as any).enterpriseOnly || activePlan === 'enterprise')
+    (item) =>
+      item.roles.includes(role) &&
+      (!(item as any).enterpriseOnly || activePlan === 'enterprise') &&
+      (!(item as any).proOnly || activePlan === 'pro' || activePlan === 'enterprise')
   );
 
   const roleLabels: Record<UserRole, { label: string; badgeClass: string }> = {
