@@ -193,6 +193,11 @@ export default function SubscriptionPage() {
   const currentPlanId = tenantInfo?.plan || 'trial';
   const expiryDate = tenantInfo?.trial_ends_at ? new Date(tenantInfo.trial_ends_at) : null;
   const hasFutureTrial = Boolean(expiryDate && expiryDate.getTime() > Date.now());
+  const isTrialActive =
+    hasFutureTrial &&
+    (tenantInfo?.subscription_status === 'trialing' ||
+      tenantInfo?.subscription_status === 'paused' ||
+      payments.length === 0);
   const isPaywall =
     isOnboarding ||
     tenantInfo?.subscription_status === 'canceled' ||
@@ -267,7 +272,7 @@ export default function SubscriptionPage() {
       </div>
 
       {/* Onboarding Banner for Unsubscribed / Paused Accounts */}
-      {(isOnboarding || tenantInfo?.subscription_status === 'paused') && (
+      {isPaywall && (
         <div className="p-4 rounded-2xl bg-[#F7F8F5] border-2 border-[#BEF264] text-[#1A2E05] flex items-center gap-3 shadow-sm">
           <Crown className="w-5 h-5 text-[#3F6212] shrink-0" />
           <div className="text-xs">
@@ -311,14 +316,16 @@ export default function SubscriptionPage() {
                   {currentPlanId}
                 </Badge>
                 <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 uppercase text-[10px]">
-                  {tenantInfo?.subscription_status || 'active'}
+                  {isTrialActive ? 'TRIAL ACTIVE' : tenantInfo?.subscription_status || 'active'}
                 </Badge>
               </div>
               <p className="text-xs text-[#656D5E] mt-1 flex flex-wrap items-center gap-1.5">
                 <Calendar className="w-3.5 h-3.5 text-[#3F6212] shrink-0" />
                 {expiryDate ? (
                   <>
-                    <span className="whitespace-nowrap">Valid until:</span>{' '}
+                    <span className="whitespace-nowrap">
+                      {isTrialActive ? 'Trial expires:' : 'Valid until:'}
+                    </span>{' '}
                     <b className="text-[#1A2E05]">
                       {expiryDate.toLocaleDateString('en-IN', {
                         day: '2-digit',
