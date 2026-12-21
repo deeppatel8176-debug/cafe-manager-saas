@@ -76,9 +76,10 @@ export async function loginAction(formData: FormData) {
       full_name: user.full_name,
     });
 
+    const hasFutureTrial = Boolean(user.trial_ends_at && new Date(user.trial_ends_at).getTime() > Date.now());
     const isSubInactive =
-      user.subscription_status === 'paused' ||
       user.subscription_status === 'canceled' ||
+      (user.subscription_status === 'paused' && !hasFutureTrial) ||
       (user.trial_ends_at && new Date(user.trial_ends_at).getTime() < Date.now());
 
     if (isSubInactive) {

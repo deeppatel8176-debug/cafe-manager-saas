@@ -75,9 +75,10 @@ export async function POST(req: NextRequest) {
         full_name: user.full_name,
       });
 
+      const hasFutureTrial = Boolean(user.trial_ends_at && new Date(user.trial_ends_at).getTime() > Date.now());
       const isExpiredOrPaused =
-        user.subscription_status === 'paused' ||
         user.subscription_status === 'canceled' ||
+        (user.subscription_status === 'paused' && !hasFutureTrial) ||
         (user.trial_ends_at && new Date(user.trial_ends_at).getTime() < Date.now());
 
       return NextResponse.json({

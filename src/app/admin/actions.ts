@@ -162,7 +162,9 @@ export async function extendTenantTrial(tenantId: string, days: number = 14) {
   try {
     await query(
       `UPDATE tenants 
-       SET trial_ends_at = GREATEST(trial_ends_at, NOW()) + ($1 || ' days')::INTERVAL, 
+       SET trial_ends_at = GREATEST(COALESCE(trial_ends_at, NOW()), NOW()) + ($1 || ' days')::INTERVAL, 
+           subscription_status = 'active',
+           is_active = true,
            updated_at = NOW() 
        WHERE id = $2`,
       [days, tenantId]
