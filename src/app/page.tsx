@@ -454,9 +454,6 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">
-                Cafe POS · Kitchen Display · GST Billing
-              </p>
               <h1 className="font-[family-name:var(--font-serif-cafe)] text-3xl sm:text-5xl font-semibold text-[#1A2E05] tracking-tight leading-[1.15]">
                 Simple POS &amp; kitchen billing built for everyday cafes.
               </h1>
