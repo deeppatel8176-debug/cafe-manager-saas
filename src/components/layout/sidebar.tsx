@@ -35,6 +35,7 @@ export function Sidebar() {
   const { currentProfile, tenant, switchUser } = useAuthStore();
   const { settings, orders, customers } = useCafeStore();
   const { isMobileSidebarOpen, closeMobileSidebar } = useUiStore();
+  const activePlan = String((tenant as any)?.plan || '').toLowerCase();
 
   const isOnboardingPaywall =
     pathname === '/subscription' &&
@@ -130,10 +131,11 @@ export function Sidebar() {
       roles: ['super_admin', 'manager'],
     },
     {
-      title: 'Outlets',
+      title: 'Branches',
       href: '/outlets',
       icon: Building2,
       roles: ['super_admin', 'manager'],
+      enterpriseOnly: true,
     },
     {
       title: 'Reports & GST',
@@ -155,7 +157,9 @@ export function Sidebar() {
     },
   ];
 
-  const allowedNav = navItems.filter((item) => item.roles.includes(role));
+  const allowedNav = navItems.filter(
+    (item) => item.roles.includes(role) && (!(item as any).enterpriseOnly || activePlan === 'enterprise')
+  );
 
   const roleLabels: Record<UserRole, { label: string; badgeClass: string }> = {
     super_admin: { label: 'Admin', badgeClass: 'bg-purple-100 text-purple-800 border-purple-300' },

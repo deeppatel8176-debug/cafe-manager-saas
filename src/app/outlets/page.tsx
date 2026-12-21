@@ -248,13 +248,13 @@ export default function OutletsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-[#1A2E05]">Multi-Outlet Management</h1>
+            <h1 className="text-2xl font-bold text-[#1A2E05]">Branches &amp; Logins</h1>
             <Badge className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D]">
-              {outlets.length} / {maxOutlets} Outlets
+              {outlets.length} / {maxOutlets} Branches
             </Badge>
           </div>
           <p className="text-sm text-[#656D5E] mt-1">
-            Create up to {maxOutlets} separate outlet logins and switch between branches anytime.
+            Generate up to {maxOutlets} separate branch logins and switch between branches anytime.
           </p>
         </div>
 
@@ -264,10 +264,10 @@ export default function OutletsPage() {
             setShowAddModal(true);
           }}
           disabled={remaining <= 0}
-          className="bg-[#3F6212] hover:bg-[#631c22] text-white"
+          className="bg-[#3F6212] hover:bg-[#365314] text-white"
         >
           <Plus className="w-4 h-4 mr-1.5" />
-          Add Outlet Login ({remaining} left)
+          Generate Branch Login ({remaining} left)
         </Button>
       </div>
 

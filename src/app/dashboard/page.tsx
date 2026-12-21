@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import Link from 'next/link';
 import {
   IndianRupee,
@@ -15,6 +15,8 @@ import {
   Calendar,
   ChevronRight,
   Coffee,
+  Building2,
+  Plus,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -34,6 +36,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useCafeStore } from '@/lib/store/cafe-store';
+import { useAuthStore } from '@/lib/store/auth-store';
 import { formatCurrency, formatDateTime } from '@/lib/utils';
 
 type DateFilter = 'today' | 'yesterday' | '7days' | '30days';
@@ -42,7 +45,30 @@ const COLORS = ['#D97706', '#059669', '#2563EB', '#7C3AED', '#E11D48'];
 
 export default function DashboardPage() {
   const { orders, customers, settings } = useCafeStore();
+  const { currentProfile, tenant } = useAuthStore();
   const [filter, setFilter] = useState<DateFilter>('today');
+  const [branches, setBranches] = useState<any[]>([]);
+  const [maxBranches, setMaxBranches] = useState<number>(4);
+  const [currentTenantId, setCurrentTenantId] = useState<string>('');
+
+  const activePlan = String((tenant as any)?.plan || '').toLowerCase();
+  const canManageBranches =
+    activePlan === 'enterprise' &&
+    (currentProfile?.role === 'super_admin' || currentProfile?.role === 'manager');
+
+  useEffect(() => {
+    if (!canManageBranches) return;
+    fetch('/api/outlets')
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        if (data?.outlets) {
+          setBranches(data.outlets);
+          setMaxBranches(Number(data.maxOutlets) || 4);
+          setCurrentTenantId(data.currentTenantId || '');
+        }
+      })
+      .catch(() => {});
+  }, [canManageBranches]);
 
   // Compute metrics based on filter
   const metrics = useMemo(() => {
@@ -443,6 +469,62 @@ export default function DashboardPage() {
           </div>
         </CardContent>
       </Card>
+
+      {/* Enterprise Branches Section */}
+      {canManageBranches && (
+        <Card className="border-[#E3E7DF]">
+          <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3">
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <Building2 className="w-4 h-4 text-[#3F6212] shrink-0" />
+                <CardTitle>Branches &amp; Logins</CardTitle>
+                <Badge className="bg-[#ECFCCB] text-[#1A2E05] border-[#D9F99D] text-[10px]">
+                  {branches.length} / {maxBranches} Branches
+                </Badge>
+              </div>
+              <CardDescription className="mt-1">
+                Generate separate logins for your other cafe branches and switch between them.
+              </CardDescription>
+            </div>
+            <Link href="/outlets" className="shrink-0">
+              <Button size="sm" className="bg-[#3F6212] hover:bg-[#365314] text-white text-xs gap-1.5 whitespace-nowrap">
+                <Plus className="w-3.5 h-3.5" />
+                Generate Branch Login
+              </Button>
+            </Link>
+          </CardHeader>
+          <CardContent>
+            {branches.length === 0 ? (
+              <p className="text-xs text-[#656D5E]">Loading branches...</p>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {branches.map((b) => (
+                  <div
+                    key={b.id}
+                    className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
+                      b.id === currentTenantId
+                        ? 'border-[#3F6212] bg-[#F7F8F5]'
+                        : 'border-[#E3E7DF] bg-white'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-bold text-[#1A2E05] truncate">{b.name}</span>
+                      {b.id === currentTenantId && (
+                        <Badge className="bg-[#ECFCCB] text-[#3F6212] border-[#D9F99D] text-[10px] shrink-0">
+                          Active
+                        </Badge>
+                      )}
+                    </div>
+                    <p className="text-[11px] text-[#656D5E] truncate">
+                      {b.login_email || b.login_username || b.contact_email || 'No login'}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
