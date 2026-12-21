@@ -47,13 +47,15 @@ export async function PATCH(req: Request) {
       return NextResponse.json({ error: 'No tenant found' }, { status: 400 });
     }
 
-    // Check if settings exists for tenant
-    const existing = await query(
-      `SELECT id FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`,
-      [tenantId]
-    );
+    // Check if settings exists for tenant & resolve plan
+    const [existing, tenantPlanRes] = await Promise.all([
+      query(`SELECT id FROM cafe_settings WHERE tenant_id = $1 LIMIT 1`, [tenantId]),
+      query(`SELECT plan FROM tenants WHERE id = $1 LIMIT 1`, [tenantId]),
+    ]);
+    const tenantPlan = String(tenantPlanRes.rows[0]?.plan || 'starter').toLowerCase();
+    const canCustomLogo = tenantPlan === 'pro' || tenantPlan === 'enterprise';
 
-    const logoVal = body.logo_url === undefined ? undefined : (body.logo_url || '');
+    const logoVal = !canCustomLogo || body.logo_url === undefined ? undefined : (body.logo_url || '');
     if (typeof logoVal === 'string' && logoVal.length > 0) {
       const isAllowedLogo =
         logoVal.startsWith('/') ||

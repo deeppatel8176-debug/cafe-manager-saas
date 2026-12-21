@@ -442,26 +442,38 @@ export default function SettingsPage() {
                     </div>
                   </div>
                   <div className="flex items-center gap-2 shrink-0">
-                    <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3F6212] hover:bg-[#631c22] text-white text-xs font-bold shadow-xs transition-colors">
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Upload Logo</span>
-                      <input
-                        type="file"
-                        accept="image/png,image/jpeg,image/webp,image/svg+xml"
-                        onChange={handleLogoUpload}
-                        className="hidden"
-                      />
-                    </label>
-                    {formData.logo_url && (
-                      <button
-                        type="button"
-                        onClick={handleResetLogo}
-                        className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 text-xs font-semibold cursor-pointer"
-                        title="Reset to default logo"
+                    {staffPlan === 'pro' || staffPlan === 'enterprise' ? (
+                      <>
+                        <label className="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-[#3F6212] hover:bg-[#365314] text-white text-xs font-bold shadow-xs transition-colors">
+                          <Upload className="w-3.5 h-3.5" />
+                          <span>Upload Logo</span>
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                            onChange={handleLogoUpload}
+                            className="hidden"
+                          />
+                        </label>
+                        {formData.logo_url && (
+                          <button
+                            type="button"
+                            onClick={handleResetLogo}
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 text-xs font-semibold cursor-pointer"
+                            title="Reset to default logo"
+                          >
+                            <RotateCcw className="w-3.5 h-3.5" />
+                            <span>Reset</span>
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <a
+                        href="/subscription"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFCCB] border border-[#D9F99D] text-[#3F6212] text-xs font-bold hover:bg-[#D9F99D]/60 transition-colors"
                       >
-                        <RotateCcw className="w-3.5 h-3.5" />
-                        <span>Reset</span>
-                      </button>
+                        <Shield className="w-3.5 h-3.5" />
+                        <span>Pro Plan Only</span>
+                      </a>
                     )}
                   </div>
                 </div>

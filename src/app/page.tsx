@@ -66,6 +66,7 @@ export default function LandingPage() {
         'Table QR Standee Generator for Digital Menus',
         'Up to 5 Waiters + Cashier, Kitchen & Manager Logins',
         'Live Orders Stream & Table Bill Settlement Dock',
+        'Custom Cafe Logo Upload & Receipt Branding',
         'Thermal Print & Instant PDF Tax Invoice Share',
         'Real-time Sales, Hourly Peaks & GST Reports',
         'Customer Directory (CRM) & Loyalty Points',
