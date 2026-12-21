@@ -332,6 +332,7 @@ export async function PATCH(req: Request) {
       kot_number,
       order_status,
       payment_status,
+      payment_method,
       notes,
       subtotal,
       discount_amount,
@@ -394,6 +395,7 @@ export async function PATCH(req: Request) {
         total_amount = COALESCE($9, total_amount),
         discount_amount = COALESCE($10, discount_amount),
         customer_id = COALESCE($11, customer_id),
+        payment_method = COALESCE($12, payment_method),
         updated_at = now()
       WHERE ${whereClause}
       RETURNING *;
@@ -410,6 +412,7 @@ export async function PATCH(req: Request) {
         total_amount !== undefined ? Number(total_amount) : null,
         discount_amount !== undefined ? Number(discount_amount) : null,
         linkedCustomerId,
+        payment_method ?? null,
       ]
     );
 

@@ -44,12 +44,20 @@ type DateFilter = 'today' | 'yesterday' | '7days' | '30days';
 const COLORS = ['#D97706', '#059669', '#2563EB', '#7C3AED', '#E11D48'];
 
 export default function DashboardPage() {
-  const { orders, customers, settings } = useCafeStore();
+  const { orders, customers, settings, syncWithSupabase } = useCafeStore();
   const { currentProfile, tenant } = useAuthStore();
   const [filter, setFilter] = useState<DateFilter>('today');
   const [branches, setBranches] = useState<any[]>([]);
   const [maxBranches, setMaxBranches] = useState<number>(4);
   const [currentTenantId, setCurrentTenantId] = useState<string>('');
+
+  useEffect(() => {
+    syncWithSupabase();
+    const timer = setInterval(() => {
+      syncWithSupabase();
+    }, 15000);
+    return () => clearInterval(timer);
+  }, [syncWithSupabase]);
 
   const activePlan = String((tenant as any)?.plan || '').toLowerCase();
   const canManageBranches =
@@ -70,24 +78,42 @@ export default function DashboardPage() {
       .catch(() => {});
   }, [canManageBranches]);
 
-  // Compute metrics based on filter
+  // Compute real-time metrics based on selected date filter
   const metrics = useMemo(() => {
-    const totalOrders = orders.length;
-    const paidOrders = orders.filter((o) => o.payment_status === 'paid');
-    const pendingOrders = orders.filter((o) => o.payment_status === 'unpaid' || o.payment_status === 'partially_paid');
-    const totalRevenue = paidOrders.reduce((sum, o) => sum + o.total_amount, 0);
-    const pendingRevenue = pendingOrders.reduce((sum, o) => sum + o.total_amount, 0);
+    const now = new Date();
+    const startOfToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const startOfYesterday = startOfToday - 86400000;
+    const startOf7Days = startOfToday - 6 * 86400000;
+    const startOf30Days = startOfToday - 29 * 86400000;
+
+    const filteredOrders = orders.filter((o) => {
+      if (o.order_status === 'cancelled') return false;
+      const ts = new Date(o.created_at).getTime();
+      if (Number.isNaN(ts)) return false;
+      if (filter === 'today') return ts >= startOfToday;
+      if (filter === 'yesterday') return ts >= startOfYesterday && ts < startOfToday;
+      if (filter === '7days') return ts >= startOf7Days;
+      return ts >= startOf30Days;
+    });
+
+    const totalOrders = filteredOrders.length;
+    const paidOrders = filteredOrders.filter((o) => o.payment_status === 'paid');
+    const pendingOrders = filteredOrders.filter(
+      (o) => o.payment_status === 'unpaid' || o.payment_status === 'partially_paid'
+    );
+    const totalRevenue = paidOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
+    const pendingRevenue = pendingOrders.reduce((sum, o) => sum + (Number(o.total_amount) || 0), 0);
     const avgOrderValue = paidOrders.length > 0 ? totalRevenue / paidOrders.length : 0;
 
-    // Best sellers
+    // Best sellers from filtered orders
     const itemCounts: Record<string, { name: string; count: number; revenue: number }> = {};
-    orders.forEach((o) => {
-      o.items.forEach((item) => {
+    filteredOrders.forEach((o) => {
+      (o.items || []).forEach((item) => {
         if (!itemCounts[item.item_name]) {
           itemCounts[item.item_name] = { name: item.item_name, count: 0, revenue: 0 };
         }
-        itemCounts[item.item_name].count += item.quantity;
-        itemCounts[item.item_name].revenue += item.subtotal;
+        itemCounts[item.item_name].count += Number(item.quantity) || 0;
+        itemCounts[item.item_name].revenue += Number(item.subtotal) || 0;
       });
     });
 
@@ -95,30 +121,104 @@ export default function DashboardPage() {
       .sort((a, b) => b.count - a.count)
       .slice(0, 5);
 
-    // Hourly / Daily sales data for Recharts dynamically aggregated
-    const salesChartData = orders.length === 0 ? [
-      { time: '09:00', sales: 0 },
-      { time: '11:00', sales: 0 },
-      { time: '13:00', sales: 0 },
-      { time: '15:00', sales: 0 },
-      { time: '17:00', sales: 0 },
-      { time: '19:00', sales: 0 },
-      { time: '21:00', sales: 0 },
-    ] : [
-      { time: '09:00', sales: Math.round(totalRevenue * 0.1) },
-      { time: '11:00', sales: Math.round(totalRevenue * 0.15) },
-      { time: '13:00', sales: Math.round(totalRevenue * 0.25) },
-      { time: '15:00', sales: Math.round(totalRevenue * 0.15) },
-      { time: '17:00', sales: Math.round(totalRevenue * 0.2) },
-      { time: '19:00', sales: Math.round(totalRevenue * 0.15) },
-    ];
+    // Real-time chart aggregation
+    let salesChartData: { time: string; sales: number }[] = [];
+    let peakLabel = 'No sales yet';
 
-    // Payment method distribution from real orders
-    const paymentBreakdown = paidOrders.length === 0 ? [] : [
-      { name: 'UPI / QR', value: 60 },
-      { name: 'Cash', value: 25 },
-      { name: 'Card', value: 15 },
-    ];
+    if (filter === 'today' || filter === 'yesterday') {
+      const buckets: Record<number, number> = {};
+      for (let h = 0; h < 24; h += 2) buckets[h] = 0;
+
+      paidOrders.forEach((o) => {
+        const hour = new Date(o.created_at).getHours();
+        const bucket = Math.floor(hour / 2) * 2;
+        buckets[bucket] = (buckets[bucket] || 0) + (Number(o.total_amount) || 0);
+      });
+
+      const activeHours = Object.keys(buckets)
+        .map(Number)
+        .filter((h) => (h >= 8 && h <= 22) || buckets[h] > 0)
+        .sort((a, b) => a - b);
+
+      salesChartData = activeHours.map((h) => ({
+        time: `${String(h).padStart(2, '0')}:00`,
+        sales: Math.round(buckets[h] * 100) / 100,
+      }));
+
+      let bestHour = -1;
+      let bestVal = 0;
+      activeHours.forEach((h) => {
+        if (buckets[h] > bestVal) {
+          bestVal = buckets[h];
+          bestHour = h;
+        }
+      });
+      if (bestHour >= 0 && bestVal > 0) {
+        const nextH = (bestHour + 2) % 24;
+        peakLabel = `Peak: ${String(bestHour).padStart(2, '0')}:00 - ${String(nextH).padStart(2, '0')}:00`;
+      }
+    } else {
+      const days = filter === '7days' ? 7 : 30;
+      const dayMap: Record<string, number> = {};
+      const orderedKeys: string[] = [];
+      for (let i = days - 1; i >= 0; i--) {
+        const d = new Date(startOfToday - i * 86400000);
+        const key = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        dayMap[key] = 0;
+        orderedKeys.push(key);
+      }
+
+      paidOrders.forEach((o) => {
+        const d = new Date(o.created_at);
+        const key = d.toLocaleDateString('en-IN', { day: '2-digit', month: 'short' });
+        if (key in dayMap) {
+          dayMap[key] += Number(o.total_amount) || 0;
+        }
+      });
+
+      salesChartData = orderedKeys.map((k) => ({
+        time: k,
+        sales: Math.round(dayMap[k] * 100) / 100,
+      }));
+
+      let bestDay = '';
+      let bestVal = 0;
+      orderedKeys.forEach((k) => {
+        if (dayMap[k] > bestVal) {
+          bestVal = dayMap[k];
+          bestDay = k;
+        }
+      });
+      if (bestDay && bestVal > 0) {
+        peakLabel = `Peak: ${bestDay}`;
+      }
+    }
+
+    // Real-time Payment Channel Split from paid orders
+    const methodLabels: Record<string, string> = {
+      upi: 'UPI / QR',
+      cash: 'Cash',
+      card: 'Card',
+      split: 'Split',
+    };
+    const methodTotals: Record<string, number> = {};
+    paidOrders.forEach((o) => {
+      const m = String((o as any).payment_method || 'upi').toLowerCase();
+      const label = methodLabels[m] || m.toUpperCase();
+      methodTotals[label] = (methodTotals[label] || 0) + (Number(o.total_amount) || 0);
+    });
+
+    const totalPaidSum = Object.values(methodTotals).reduce((a, b) => a + b, 0);
+    const paymentBreakdown =
+      paidOrders.length === 0 || totalPaidSum <= 0
+        ? []
+        : Object.entries(methodTotals)
+            .map(([name, amt]) => ({
+              name,
+              value: Math.round((amt / totalPaidSum) * 100),
+              amount: Math.round(amt * 100) / 100,
+            }))
+            .sort((a, b) => b.value - a.value);
 
     return {
       totalOrders,
@@ -131,8 +231,9 @@ export default function DashboardPage() {
       bestSellers,
       salesChartData,
       paymentBreakdown,
+      peakLabel,
     };
-  }, [orders, customers]);
+  }, [orders, customers, filter]);
 
   return (
     <div className="p-6 max-w-7xl mx-auto space-y-6">
@@ -256,7 +357,7 @@ export default function DashboardPage() {
               <CardDescription>Intraday sales cadence across peak cafe hours</CardDescription>
             </div>
             <span className="text-xs font-semibold px-2.5 py-1 bg-[#ECFCCB] text-[#1A2E05] rounded-lg">
-              Live Peak: 19:00 - 21:00
+              {metrics.peakLabel}
             </span>
           </CardHeader>
           <CardContent className="h-72">

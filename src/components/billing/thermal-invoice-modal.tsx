@@ -200,6 +200,7 @@ export function ThermalInvoiceModal({
           kot_number: liveOrder.kot_number,
           payment_status: 'paid',
           order_status: 'completed',
+          payment_method: selectedMethod,
           ...(cleanPhone.length >= 10 ? { customer_phone: cleanPhone, customer_name: resolvedName } : {}),
           discount_amount: (Number(liveOrder.discount_amount) || 0) + pointsDiscount,
           total_amount: finalAmount,
