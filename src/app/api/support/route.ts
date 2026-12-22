@@ -33,7 +33,7 @@ async function getSupportEmail(): Promise<string> {
   return DEFAULT_SUPPORT_EMAIL;
 }
 
-async function sendSupportEmail({
+async function sendViaGmailSmtp({
   to,
   name,
   cafeName,
@@ -45,7 +45,13 @@ async function sendSupportEmail({
   cafeName: string;
   contact: string;
   message: string;
-}): Promise<{ sent: boolean; provider?: string; error?: string }> {
+}): Promise<boolean> {
+  const smtpUser = (process.env.SMTP_USER || process.env.GMAIL_USER)?.trim();
+  const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD)?.trim();
+  if (!smtpUser || !smtpPass) {
+    return false;
+  }
+
   const subject = `New CafeSync Contact Inquiry — ${name}${cafeName ? ` (${cafeName})` : ''}`;
   const text = [
     `New contact form message received on CafeSync`,
@@ -86,76 +92,31 @@ async function sendSupportEmail({
     </div>
   `;
 
-  const replyTo = contact.includes('@') ? contact : undefined;
-
-  // Option 1: Resend API (HTTPS)
-  const resendApiKey = process.env.RESEND_API_KEY?.trim();
-  if (resendApiKey) {
-    try {
-      const from = process.env.RESEND_FROM_EMAIL?.trim() || 'CafeSync <onboarding@resend.dev>';
-      const res = await fetch('https://api.resend.com/emails', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${resendApiKey}`,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({
-          from,
-          to: [to],
-          reply_to: replyTo,
-          subject,
-          text,
-          html,
-        }),
-      });
-      if (!res.ok) {
-        const errBody = await res.text();
-        console.error('Resend API error:', res.status, errBody);
-        return { sent: false, provider: 'resend', error: errBody };
-      }
-      return { sent: true, provider: 'resend' };
-    } catch (err) {
-      console.error('Resend send failed:', err);
-      return { sent: false, provider: 'resend', error: String(err) };
-    }
+  try {
+    const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
+    const smtpPort = Number(process.env.SMTP_PORT || 465);
+    const transporter = nodemailer.createTransport({
+      host: smtpHost,
+      port: smtpPort,
+      secure: smtpPort === 465,
+      auth: {
+        user: smtpUser,
+        pass: smtpPass,
+      },
+    });
+    await transporter.sendMail({
+      from: `"CafeSync Contact Form" <${smtpUser}>`,
+      to,
+      replyTo: contact.includes('@') ? contact : undefined,
+      subject,
+      text,
+      html,
+    });
+    return true;
+  } catch (err) {
+    console.error('Gmail SMTP send failed:', err);
+    return false;
   }
-
-  // Option 2: Gmail / SMTP via Nodemailer
-  const smtpUser = (process.env.SMTP_USER || process.env.GMAIL_USER)?.trim();
-  const smtpPass = (process.env.SMTP_PASS || process.env.GMAIL_APP_PASSWORD)?.trim();
-  if (smtpUser && smtpPass) {
-    try {
-      const smtpHost = process.env.SMTP_HOST?.trim() || 'smtp.gmail.com';
-      const smtpPort = Number(process.env.SMTP_PORT || 465);
-      const transporter = nodemailer.createTransport({
-        host: smtpHost,
-        port: smtpPort,
-        secure: smtpPort === 465,
-        auth: {
-          user: smtpUser,
-          pass: smtpPass,
-        },
-      });
-      await transporter.sendMail({
-        from: `"CafeSync Contact Form" <${smtpUser}>`,
-        to,
-        replyTo,
-        subject,
-        text,
-        html,
-      });
-      return { sent: true, provider: 'smtp' };
-    } catch (err) {
-      console.error('SMTP send failed:', err);
-      return { sent: false, provider: 'smtp', error: String(err) };
-    }
-  }
-
-  console.warn(
-    'Support inquiry saved to DB, but no email provider is configured. Set RESEND_API_KEY or SMTP_USER/SMTP_PASS (Gmail App Password) to email ' +
-      to
-  );
-  return { sent: false, error: 'Email provider not configured' };
 }
 
 export async function POST(req: NextRequest) {
@@ -191,7 +152,7 @@ export async function POST(req: NextRequest) {
     );
 
     const toEmail = await getSupportEmail();
-    const emailResult = await sendSupportEmail({
+    const emailSent = await sendViaGmailSmtp({
       to: toEmail,
       name,
       cafeName,
@@ -201,7 +162,8 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      emailSent: emailResult.sent,
+      emailSent,
+      toEmail,
     });
   } catch (err) {
     console.error('POST /api/support error:', err);

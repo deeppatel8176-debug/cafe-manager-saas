@@ -125,6 +125,25 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
+        if (!data.emailSent) {
+          const targetEmail = data.toEmail || supportContact.support_email || '4techsupport.222@gmail.com';
+          await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(targetEmail)}`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              Accept: 'application/json',
+            },
+            body: JSON.stringify({
+              _subject: `New CafeSync Contact Inquiry — ${supportForm.name}${supportForm.cafeName ? ` (${supportForm.cafeName})` : ''}`,
+              _template: 'table',
+              _captcha: 'false',
+              Name: supportForm.name,
+              'Cafe Name': supportForm.cafeName || 'Not provided',
+              'Email / Phone': supportForm.contact,
+              Message: supportForm.message,
+            }),
+          }).catch(() => {});
+        }
         setSupportForm({ name: '', cafeName: '', contact: '', message: '' });
         setSupportStatus({
           kind: 'success',
