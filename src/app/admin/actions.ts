@@ -706,3 +706,15 @@ export async function getSupportInquiries(): Promise<SupportInquiryRecord[]> {
     return [];
   }
 }
+
+export async function deleteSupportInquiry(id: string): Promise<{ success: boolean; error?: string }> {
+  try {
+    await query(`DELETE FROM support_inquiries WHERE id = $1`, [id]);
+    revalidatePath('/admin');
+    revalidatePath('/admin/settings');
+    return { success: true };
+  } catch (err) {
+    console.error('deleteSupportInquiry error:', err);
+    return { success: false, error: 'Failed to delete inquiry.' };
+  }
+}

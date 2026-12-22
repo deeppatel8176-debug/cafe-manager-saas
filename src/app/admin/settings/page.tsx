@@ -11,11 +11,13 @@ import {
   Save,
   RefreshCw,
   MessageSquare,
+  Trash2,
 } from 'lucide-react';
 import {
   getPlatformContactInfo,
   updatePlatformContactInfo,
   getSupportInquiries,
+  deleteSupportInquiry,
   type PlatformContactInfo,
   type SupportInquiryRecord,
 } from '../actions';
@@ -68,6 +70,13 @@ export default function AdminSupportSettingsPage() {
       setFeedback({ kind: 'error', text: res?.error || 'Failed to save settings.' });
     }
     setSaving(false);
+  };
+
+  const handleDeleteInquiry = async (id: string) => {
+    const res = await deleteSupportInquiry(id);
+    if (res.success) {
+      setInquiries((prev) => prev.filter((item) => item.id !== id));
+    }
   };
 
   return (
@@ -190,7 +199,7 @@ export default function AdminSupportSettingsPage() {
             <button
               type="submit"
               disabled={saving || loading}
-              className="w-full py-2.5 px-4 rounded-xl bg-[#3F6212] hover:bg-[#631D23] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-black/5 transition-all flex items-center justify-center gap-2 cursor-pointer"
+              className="w-full py-2.5 px-4 rounded-xl bg-[#3F6212] hover:bg-[#365314] disabled:opacity-60 text-white text-xs font-bold shadow-md shadow-black/5 transition-all flex items-center justify-center gap-2 cursor-pointer"
             >
               <Save className="w-3.5 h-3.5" />
               <span>{saving ? 'Saving...' : 'Save Contact Details'}</span>
@@ -218,32 +227,57 @@ export default function AdminSupportSettingsPage() {
             </div>
           ) : (
             <div className="space-y-3 max-h-[560px] overflow-y-auto pr-1">
-              {inquiries.map((inq) => (
-                <div
-                  key={inq.id}
-                  className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-4 space-y-1.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="font-extrabold text-xs text-[#1A2E05]">
-                      {inq.name}
-                      {inq.cafe_name && (
-                        <span className="ml-2 text-[11px] font-semibold text-[#3F6212] bg-[#ECFCCB] px-2 py-0.5 rounded-full">
-                          {inq.cafe_name}
+              {inquiries.map((inq) => {
+                const isEmail = inq.contact.includes('@');
+                const dt = new Date(inq.created_at);
+                return (
+                  <div
+                    key={inq.id}
+                    className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-4 space-y-1.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="font-extrabold text-xs text-[#1A2E05]">
+                        {inq.name}
+                        {inq.cafe_name && (
+                          <span className="ml-2 text-[11px] font-semibold text-[#3F6212] bg-[#ECFCCB] px-2 py-0.5 rounded-full">
+                            {inq.cafe_name}
+                          </span>
+                        )}
+                      </div>
+                      <div className="flex items-center gap-2">
+                        <span className="text-[11px] text-zinc-400">
+                          {dt.toLocaleDateString('en-IN', {
+                            day: '2-digit',
+                            month: 'short',
+                            year: 'numeric',
+                          })}{' '}
+                          ·{' '}
+                          {dt.toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true,
+                          })}
                         </span>
-                      )}
+                        <button
+                          type="button"
+                          onClick={() => handleDeleteInquiry(inq.id)}
+                          title="Delete inquiry"
+                          className="p-1 rounded-md text-zinc-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
-                    <span className="text-[11px] text-zinc-400">
-                      {new Date(inq.created_at).toLocaleDateString('en-IN', {
-                        day: '2-digit',
-                        month: 'short',
-                        year: 'numeric',
-                      })}
-                    </span>
+                    <a
+                      href={isEmail ? `mailto:${inq.contact}` : `tel:${inq.contact.replace(/\s+/g, '')}`}
+                      className="inline-block text-xs font-mono text-[#3F6212] font-semibold hover:underline"
+                    >
+                      {inq.contact}
+                    </a>
+                    <p className="text-xs text-zinc-700 leading-relaxed break-words">{inq.message}</p>
                   </div>
-                  <p className="text-xs font-mono text-[#3F6212] font-semibold">{inq.contact}</p>
-                  <p className="text-xs text-zinc-700 leading-relaxed break-words">{inq.message}</p>
-                </div>
-              ))}
+                );
+              })}
             </div>
           )}
         </div>

@@ -125,45 +125,6 @@ export default function LandingPage() {
       });
       const data = await res.json();
       if (res.ok && data.success) {
-        if (!data.emailSent) {
-          const targetEmail = (data.toEmail || supportContact.support_email || '4techsupport.222@gmail.com').trim();
-          try {
-            const fsRes = await fetch(`https://formsubmit.co/ajax/${targetEmail}`, {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                Accept: 'application/json',
-              },
-              body: JSON.stringify({
-                _subject: `New CafeSync Contact Inquiry — ${supportForm.name}${supportForm.cafeName ? ` (${supportForm.cafeName})` : ''}`,
-                _template: 'table',
-                _captcha: 'false',
-                Name: supportForm.name,
-                'Cafe Name': supportForm.cafeName || 'Not provided',
-                'Email / Phone': supportForm.contact,
-                Message: supportForm.message,
-              }),
-            });
-            const fsData = await fsRes.json().catch(() => null);
-            if (!fsRes.ok || String(fsData?.success) === 'false') {
-              console.warn('FormSubmit response:', fsRes.status, fsData);
-              setSupportStatus({
-                kind: 'error',
-                text:
-                  fsData?.message ||
-                  `Your inquiry was saved, but email forwarding needs one-time activation on ${targetEmail}.`,
-              });
-              return;
-            }
-          } catch (fsErr) {
-            console.warn('FormSubmit error:', fsErr);
-            setSupportStatus({
-              kind: 'error',
-              text: `Your inquiry was saved, but email forwarding failed. Please email ${targetEmail} directly.`,
-            });
-            return;
-          }
-        }
         setSupportForm({ name: '', cafeName: '', contact: '', message: '' });
         setSupportStatus({
           kind: 'success',

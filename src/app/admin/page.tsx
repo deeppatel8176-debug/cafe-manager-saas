@@ -11,11 +11,17 @@ import {
   Clock,
   ShoppingBag,
   IndianRupee,
+  MessageSquare,
 } from 'lucide-react';
-import { getPlatformOverview } from './actions';
+import { getPlatformOverview, getSupportInquiries } from './actions';
+
+export const dynamic = 'force-dynamic';
 
 export default async function AdminDashboardPage() {
-  const { metrics, tenants } = await getPlatformOverview();
+  const [{ metrics, tenants }, inquiries] = await Promise.all([
+    getPlatformOverview(),
+    getSupportInquiries(),
+  ]);
 
   return (
     <div className="space-y-8 animate-in fade-in">
@@ -266,6 +272,100 @@ export default async function AdminDashboardPage() {
                         >
                           Manage
                         </Link>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Contact Form Inquiries */}
+      <div className="rounded-2xl border border-[#E3E7DF] bg-white overflow-hidden shadow-xs">
+        <div className="p-5 border-b border-[#E3E7DF] flex items-center justify-between bg-[#F7F8F5]/50">
+          <div className="flex items-center gap-2.5">
+            <div className="w-8 h-8 rounded-lg bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
+              <MessageSquare className="w-4 h-4" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-[#1A2E05]">
+                Contact Form Inquiries ({inquiries.length})
+              </h2>
+              <p className="text-xs text-[#656D5E]">
+                Messages submitted from the public landing page contact form
+              </p>
+            </div>
+          </div>
+          <Link
+            href="/admin/settings"
+            className="text-xs font-bold text-[#3F6212] hover:text-[#1A2E05] flex items-center gap-1"
+          >
+            <span>Manage All</span>
+            <ArrowUpRight className="w-3.5 h-3.5" />
+          </Link>
+        </div>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs">
+            <thead className="bg-[#F7F8F5] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
+              <tr>
+                <th className="py-3 px-4">Name &amp; Cafe</th>
+                <th className="py-3 px-4">Email / Phone</th>
+                <th className="py-3 px-4">Message</th>
+                <th className="py-3 px-4 text-right">Received</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-zinc-100">
+              {inquiries.length === 0 ? (
+                <tr>
+                  <td colSpan={4} className="py-8 text-center text-zinc-400 text-xs">
+                    No contact form inquiries received yet.
+                  </td>
+                </tr>
+              ) : (
+                inquiries.slice(0, 10).map((inq) => {
+                  const isEmail = inq.contact.includes('@');
+                  const dt = new Date(inq.created_at);
+                  return (
+                    <tr key={inq.id} className="hover:bg-[#F7F8F5]/40 transition-colors align-top">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <div className="font-bold text-[#1A2E05]">{inq.name}</div>
+                        {inq.cafe_name ? (
+                          <span className="inline-block mt-0.5 text-[10px] font-semibold text-[#3F6212] bg-[#ECFCCB] px-2 py-0.5 rounded-full">
+                            {inq.cafe_name}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-zinc-400">—</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 px-4 whitespace-nowrap">
+                        <a
+                          href={isEmail ? `mailto:${inq.contact}` : `tel:${inq.contact.replace(/\s+/g, '')}`}
+                          className="font-mono text-xs font-semibold text-[#3F6212] hover:underline"
+                        >
+                          {inq.contact}
+                        </a>
+                      </td>
+                      <td className="py-3.5 px-4 text-zinc-700 max-w-md break-words">
+                        {inq.message}
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap text-[#656D5E]">
+                        <div>
+                          {dt.toLocaleDateString('en-IN', {
+                            day: 'numeric',
+                            month: 'short',
+                            year: 'numeric',
+                          })}
+                        </div>
+                        <div className="text-[11px] text-zinc-400 font-mono">
+                          {dt.toLocaleTimeString('en-IN', {
+                            hour: '2-digit',
+                            minute: '2-digit',
+                            hour12: true,
+                          })}
+                        </div>
                       </td>
                     </tr>
                   );
