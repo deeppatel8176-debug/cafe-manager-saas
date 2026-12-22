@@ -73,7 +73,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
     if (!qrDataUrl) return;
     const a = document.createElement('a');
     a.href = qrDataUrl;
-    a.download = `QR-${table.table_number}-${settings.cafe_name || 'PieCafe'}.png`;
+    a.download = `QR-${table.table_number}-${settings.cafe_name || 'Cafe'}.png`;
     a.click();
     toast.success('QR Downloaded', `Saved QR image for Table ${table.table_number}`);
   };

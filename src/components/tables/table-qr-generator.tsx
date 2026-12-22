@@ -25,10 +25,15 @@ interface TableQrGeneratorProps {
 }
 
 export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
+  const { tenant } = useAuthStore();
+  const resolvedCafeName = (settings?.cafe_name || tenant?.name || '').trim();
+  const defaultWifiLabel = `Free Wi-Fi: ${resolvedCafeName || 'Cafe'} Guest`;
+
   const [selectedTableId, setSelectedTableId] = useState<string>(tables[0]?.id || 'custom');
   const [customTableNumber, setCustomTableNumber] = useState<string>('T-01');
   const [customTagline, setCustomTagline] = useState<string>('Scan with Phone Camera to Order & Pay');
-  const [wifiInfo, setWifiInfo] = useState<string>('Free Wi-Fi: PieCafeGuest');
+  const [wifiInfo, setWifiInfo] = useState<string>(defaultWifiLabel);
+  const wifiEditedRef = useRef<boolean>(false);
   const [qrSize, setQrSize] = useState<'standee' | 'sticker' | 'thermal'>('standee');
   const [qrCodeDataUrl, setQrCodeDataUrl] = useState<string>('');
   const [batchQrData, setBatchQrData] = useState<{ table: CafeTable; qrUrl: string }[]>([]);
@@ -36,11 +41,16 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
   const previewRef = useRef<HTMLDivElement>(null);
   const batchPrintRef = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!wifiEditedRef.current && resolvedCafeName) {
+      setWifiInfo(`Free Wi-Fi: ${resolvedCafeName} Guest`);
+    }
+  }, [resolvedCafeName]);
+
   // Active table
   const activeTable = tables.find((t) => t.id === selectedTableId);
   const activeTableNumber = activeTable ? activeTable.table_number : customTableNumber;
 
-  const { tenant } = useAuthStore();
   const [fallbackTenantId, setFallbackTenantId] = useState<string>('');
 
   useEffect(() => {
@@ -118,7 +128,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
     if (!qrCodeDataUrl) return;
     const a = document.createElement('a');
     a.href = qrCodeDataUrl;
-    a.download = `QR-${activeTableNumber}-${settings.cafe_name || 'PieCafe'}.png`;
+    a.download = `QR-${activeTableNumber}-${settings.cafe_name || 'Cafe'}.png`;
     a.click();
     toast.success('QR Code Downloaded', `Saved QR image for Table ${activeTableNumber}`);
   };
@@ -385,8 +395,11 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <input
                 type="text"
                 value={wifiInfo}
-                onChange={(e) => setWifiInfo(e.target.value)}
-                placeholder="Free Wi-Fi: PieCafeGuest / pass: 1234"
+                onChange={(e) => {
+                  wifiEditedRef.current = true;
+                  setWifiInfo(e.target.value);
+                }}
+                placeholder={`${defaultWifiLabel} / pass: 1234`}
                 className="w-full text-xs p-2 rounded-xl border border-[#E3E7DF] focus:ring-2 focus:ring-[#3F6212]/20 focus:border-[#3F6212] outline-none"
               />
             </div>
