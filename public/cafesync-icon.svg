@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="CafeSync Icon">
+  <defs>
+    <linearGradient id="bg" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#213808" />
+      <stop offset="100%" stop-color="#162704" />
+    </linearGradient>
+  </defs>
+
+  <!-- Clean rounded-square badge -->
+  <rect x="28" y="28" width="456" height="456" rx="112" fill="url(#bg)" />
+
+  <!-- Balanced geometric coffee cup -->
+  <g transform="translate(0, 6)">
+    <!-- Cup body: bold, modern silhouette with soft flat bottom -->
+    <path d="M 152 214 H 324 V 286 C 324 334 286 364 238 364 C 190 364 152 334 152 286 Z"
+          fill="#F7F8F5" />
+
+    <!-- Clean C-curve handle -->
+    <path d="M 318 238 H 340 C 364 238 378 254 378 276 C 378 298 364 314 340 314 H 314"
+          fill="none" stroke="#F7F8F5" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" />
+
+    <!-- Minimal pill saucer -->
+    <rect x="164" y="384" width="148" height="16" rx="8" fill="#84CC16" />
+
+    <!-- Two crisp, symmetric stylized steam strokes -->
+    <path d="M 210 184 C 198 164 222 146 210 126"
+          fill="none" stroke="#BEF264" stroke-width="18" stroke-linecap="round" />
+    <path d="M 266 184 C 254 164 278 146 266 126"
+          fill="none" stroke="#84CC16" stroke-width="18" stroke-linecap="round" />
+  </g>
+</svg>

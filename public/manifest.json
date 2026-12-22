@@ -7,11 +7,11 @@
   "display": "standalone",
   "orientation": "any",
   "background_color": "#F7F8F5",
-  "theme_color": "#3F6212",
+  "theme_color": "#1A2E05",
   "icons": [
     {
       "src": "/icon.png",
-      "sizes": "256x256",
+      "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
     }
