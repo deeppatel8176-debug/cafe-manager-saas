@@ -802,9 +802,18 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="grid grid-cols-1 lg:grid-cols-5 gap-10 items-start">
             <div className="lg:col-span-2 space-y-6">
-              <div className="space-y-2">
-                <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Contact</p>
-                <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05]">Talk to our team</h2>
+              <div className="space-y-3">
+                <div className="flex items-center gap-3">
+                  <img
+                    src="/logo.png"
+                    alt="CafeSync"
+                    className="h-14 w-14 rounded-2xl border border-[#E3E7DF] shadow-xs object-cover bg-[#FFF8EC]"
+                  />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Contact</p>
+                    <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold text-[#1A2E05]">Talk to our team</h2>
+                  </div>
+                </div>
                 <p className="text-sm text-[#656D5E]">
                   Questions about printer setup, GST invoicing, or multi-branch accounts? Reach out directly.
                 </p>

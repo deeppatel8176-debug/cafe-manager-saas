@@ -25,9 +25,9 @@ export const metadata: Metadata = {
   description: 'Enterprise Indian Cafe Management, GST Invoicing, KDS & Point of Sale System',
   manifest: '/manifest.json',
   icons: {
-    icon: [{ url: '/icon.png', type: 'image/png', sizes: '512x512' }],
-    shortcut: '/icon.png',
-    apple: '/icon.png',
+    icon: [{ url: '/icon.png?v=3', type: 'image/png', sizes: '512x512' }],
+    shortcut: '/icon.png?v=3',
+    apple: '/icon.png?v=3',
   },
 };
 
