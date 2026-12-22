@@ -134,7 +134,7 @@ export default function LandingPage() {
         setSupportStatus({ kind: 'error', text: data.error || 'Failed to send message.' });
       }
     } catch {
-      setSupportStatus({ kind: 'error', text: 'Network error. Please email support@cafemanager.io.' });
+      setSupportStatus({ kind: 'error', text: 'Network error. Please email 4techsupport.222@gmail.com.' });
     } finally {
       setSupportSubmitting(false);
     }
@@ -886,7 +886,7 @@ export default function LandingPage() {
                       required
                       value={supportForm.name}
                       onChange={(e) => setSupportForm({ ...supportForm, name: e.target.value })}
-                      placeholder="Rahul Sharma"
+                      placeholder="Your name"
                       className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212]"
                     />
                   </div>
@@ -896,7 +896,7 @@ export default function LandingPage() {
                       type="text"
                       value={supportForm.cafeName}
                       onChange={(e) => setSupportForm({ ...supportForm, cafeName: e.target.value })}
-                      placeholder="Roast &amp; Brew"
+                      placeholder="Your cafe name"
                       className="w-full px-3 py-2 text-sm rounded-lg border border-[#D4DCD0] bg-white focus:outline-none focus:ring-2 focus:ring-[#3F6212]/25 focus:border-[#3F6212]"
                     />
                   </div>
