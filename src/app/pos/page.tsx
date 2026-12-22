@@ -518,7 +518,7 @@ export default function PosPage() {
               size="sm"
               variant="outline"
               onClick={() => setReviewingPendingOrder(pendingApprovalOrders[0])}
-              className="bg-white text-[#1A2E05] hover:bg-[#F7F8F5] border-none font-black h-7 text-xs shadow-sm cursor-pointer"
+              className="bg-white text-[#1A2E05] hover:bg-[#FFF8EC] border-none font-black h-7 text-xs shadow-sm cursor-pointer"
             >
               Review &amp; Approve KOT ({pendingApprovalOrders[0].table ? `Table ${pendingApprovalOrders[0].table.table_number}` : 'Walk-In'}) →
             </Button>
@@ -646,7 +646,7 @@ export default function PosPage() {
             {/* Modal Body */}
             <div className="p-4 space-y-4 max-h-[70vh] overflow-y-auto">
               {/* Customer info */}
-              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs">
+              <div className="flex items-center justify-between p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] text-xs">
                 <div>
                   <span className="text-[#656D5E] block text-[10px] uppercase font-bold">Customer</span>
                   <span className="font-bold text-[#1A2E05]">
@@ -699,7 +699,7 @@ export default function PosPage() {
                     </div>
                   ))}
                 </div>
-                <div className="bg-[#F7F8F5] p-3 border-t border-[#E3E7DF] flex justify-between items-center text-xs">
+                <div className="bg-[#FFF8EC] p-3 border-t border-[#E3E7DF] flex justify-between items-center text-xs">
                   <span className="font-semibold text-zinc-700">Total Order Value:</span>
                   <span className="text-sm font-black text-[#1A2E05]">
                     {formatCurrency(reviewingPendingOrder.total_amount)}
@@ -708,7 +708,7 @@ export default function PosPage() {
               </div>
 
               {reviewingPendingOrder.notes && (
-                <div className="p-2.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] text-xs text-[#1A2E05]">
+                <div className="p-2.5 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF] text-xs text-[#1A2E05]">
                   <span className="font-bold block text-[10px] uppercase text-[#3F6212]">Special Instructions</span>
                   {reviewingPendingOrder.notes}
                 </div>
@@ -716,7 +716,7 @@ export default function PosPage() {
             </div>
 
             {/* Modal Actions */}
-            <div className="p-4 bg-[#F7F8F5] border-t border-[#E3E7DF] flex items-center justify-between gap-3">
+            <div className="p-4 bg-[#FFF8EC] border-t border-[#E3E7DF] flex items-center justify-between gap-3">
               <Button
                 variant="ghost"
                 size="sm"

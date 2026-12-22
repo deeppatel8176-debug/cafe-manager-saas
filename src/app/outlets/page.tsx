@@ -63,7 +63,7 @@ function UpgradeLocked() {
           Run 3 to 4 cafe branches under one subscription! Give each outlet its own separate login,
           independent POS, tables, menu, and switch between branches in 1 click.
         </p>
-        <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl p-4 mb-6 text-left space-y-2">
+        <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl p-4 mb-6 text-left space-y-2">
           {[
             'Up to 4 separate Outlet Logins (Email + Password)',
             'Independent POS, Tables, KDS & GST Reports per outlet',
@@ -272,7 +272,7 @@ export default function OutletsPage() {
       </div>
 
       {/* Quota Bar */}
-      <Card className="border-[#E3E7DF] bg-[#F7F8F5]/40">
+      <Card className="border-[#E3E7DF] bg-[#FFF8EC]/40">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-3">
             <div className="h-10 w-10 rounded-xl bg-[#ECFCCB] border border-[#E3E7DF] flex items-center justify-center text-[#3F6212]">
@@ -362,7 +362,7 @@ export default function OutletsPage() {
 
               <CardContent className="space-y-4">
                 {/* Login Info */}
-                <div className="bg-[#F7F8F5] border border-[#E3E7DF]/80 rounded-xl p-3 space-y-1.5 text-xs">
+                <div className="bg-[#FFF8EC] border border-[#E3E7DF]/80 rounded-xl p-3 space-y-1.5 text-xs">
                   <div className="flex items-center justify-between">
                     <span className="text-[#656D5E] flex items-center gap-1.5">
                       <Mail className="w-3.5 h-3.5" /> Login Email
@@ -383,14 +383,14 @@ export default function OutletsPage() {
 
                 {/* Stats */}
                 <div className="grid grid-cols-2 gap-2 text-xs">
-                  <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] flex items-center gap-2">
+                  <div className="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] flex items-center gap-2">
                     <Grid className="w-4 h-4 text-[#3F6212]" />
                     <div>
                       <span className="text-[#656D5E] block text-[10px]">Tables</span>
                       <span className="font-bold text-[#1A2E05]">{outlet.total_tables}</span>
                     </div>
                   </div>
-                  <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] flex items-center gap-2">
+                  <div className="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] flex items-center gap-2">
                     <ShoppingBag className="w-4 h-4 text-[#3F6212]" />
                     <div>
                       <span className="text-[#656D5E] block text-[10px]">Orders</span>

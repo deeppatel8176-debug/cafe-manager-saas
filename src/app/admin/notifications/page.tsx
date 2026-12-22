@@ -46,8 +46,8 @@ const TYPE_META: Record<
   },
   warning: {
     label: 'Alert / Maintenance',
-    badgeClass: 'bg-[#F7F8F5] text-[#3F6212] border-[#D9F99D]',
-    bannerClass: 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05]',
+    badgeClass: 'bg-[#FFF8EC] text-[#3F6212] border-[#D9F99D]',
+    bannerClass: 'bg-[#FFF8EC] border-[#D9F99D] text-[#1A2E05]',
     Icon: AlertTriangle,
   },
 };
@@ -144,7 +144,7 @@ export default function AdminNotificationsPage() {
         <button
           onClick={loadAnnouncements}
           disabled={loading}
-          className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-[#3F6212] ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -185,7 +185,7 @@ export default function AdminNotificationsPage() {
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 placeholder="e.g., New Kitchen Display Sounds Released!"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -197,7 +197,7 @@ export default function AdminNotificationsPage() {
                 value={message}
                 onChange={(e) => setMessage(e.target.value)}
                 placeholder="Write a concise announcement for your cafe owners..."
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
               />
             </div>
 
@@ -207,7 +207,7 @@ export default function AdminNotificationsPage() {
                 <select
                   value={type}
                   onChange={(e) => setType(e.target.value as PlatformAnnouncement['type'])}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
                 >
                   <option value="feature">New Feature</option>
                   <option value="offer">Offer / Promo</option>
@@ -221,7 +221,7 @@ export default function AdminNotificationsPage() {
                 <select
                   value={audience}
                   onChange={(e) => setAudience(e.target.value as PlatformAnnouncement['target_audience'])}
-                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
+                  className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
                 >
                   <option value="all">All Subscribers</option>
                   <option value="active">Active Paid Only</option>
@@ -241,7 +241,7 @@ export default function AdminNotificationsPage() {
                 type="date"
                 value={expiresAt}
                 onChange={(e) => setExpiresAt(e.target.value)}
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30"
               />
             </div>
 
@@ -302,8 +302,8 @@ export default function AdminNotificationsPage() {
                     key={item.id}
                     className={`rounded-xl border p-4 transition-all ${
                       item.is_active
-                        ? 'border-[#E3E7DF] bg-[#F7F8F5]'
-                        : 'border-[#E3E7DF] bg-[#F7F8F5]/70 opacity-70'
+                        ? 'border-[#E3E7DF] bg-[#FFF8EC]'
+                        : 'border-[#E3E7DF] bg-[#FFF8EC]/70 opacity-70'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -357,7 +357,7 @@ export default function AdminNotificationsPage() {
                           title={item.is_active ? 'Pause announcement' : 'Activate announcement'}
                           className={`p-1.5 rounded-lg border text-xs transition-colors cursor-pointer ${
                             item.is_active
-                              ? 'border-[#E3E7DF] bg-white text-[#3F6212] hover:bg-[#F7F8F5]'
+                              ? 'border-[#E3E7DF] bg-white text-[#3F6212] hover:bg-[#FFF8EC]'
                               : 'border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100'
                           }`}
                         >

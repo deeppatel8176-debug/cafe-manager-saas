@@ -164,7 +164,7 @@ export default function AdminPricingPage() {
         <button
           onClick={fetchPlans}
           disabled={loading}
-          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
+          className="self-start sm:self-auto flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Plans</span>
@@ -292,7 +292,7 @@ export default function AdminPricingPage() {
                     </div>
                     <button
                       onClick={() => openEditModal(plan)}
-                      className="p-1.5 rounded-lg text-zinc-400 hover:text-[#3F6212] hover:bg-[#F7F8F5] transition-colors shrink-0"
+                      className="p-1.5 rounded-lg text-zinc-400 hover:text-[#3F6212] hover:bg-[#FFF8EC] transition-colors shrink-0"
                       title="Edit Plan Pricing"
                     >
                       <Edit2 className="w-4 h-4" />
@@ -300,7 +300,7 @@ export default function AdminPricingPage() {
                   </div>
 
                   {/* Price Display */}
-                  <div className="bg-[#F7F8F5] border border-[#E3E7DF]/70 p-3.5 rounded-2xl">
+                  <div className="bg-[#FFF8EC] border border-[#E3E7DF]/70 p-3.5 rounded-2xl">
                     <div className="flex items-baseline gap-1">
                       <span className="text-3xl font-black text-[#1A2E05]">₹{plan.monthly_price}</span>
                       <span className="text-xs font-semibold text-[#656D5E]">/ month</span>
@@ -319,15 +319,15 @@ export default function AdminPricingPage() {
 
                   {/* Plan Metrics */}
                   <div className="grid grid-cols-3 gap-2 text-[11px] pt-1">
-                    <div className="p-2 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF]">
+                    <div className="p-2 bg-[#FFF8EC] rounded-xl border border-[#E3E7DF]">
                       <span className="text-[#656D5E] block">Subscribers</span>
                       <span className="font-bold text-[#1A2E05] text-xs">{plan.subscriber_count || 0} Cafes</span>
                     </div>
-                    <div className="p-2 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF]">
+                    <div className="p-2 bg-[#FFF8EC] rounded-xl border border-[#E3E7DF]">
                       <span className="text-[#656D5E] block">Outlets</span>
                       <span className="font-bold text-[#3F6212] text-xs">{plan.max_outlets || 1} {(plan.max_outlets || 1) > 1 ? 'Logins' : 'Outlet'}</span>
                     </div>
-                    <div className="p-2 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF]">
+                    <div className="p-2 bg-[#FFF8EC] rounded-xl border border-[#E3E7DF]">
                       <span className="text-[#656D5E] block">Status</span>
                       <span className={`font-bold text-xs ${plan.is_active ? 'text-emerald-700' : 'text-zinc-400'}`}>
                         {plan.is_active ? 'Active' : 'Archived'}
@@ -406,7 +406,7 @@ export default function AdminPricingPage() {
               </div>
 
               {/* 3-Column Automatic Pricing & Discount Grid */}
-              <div className="p-3.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-2xl space-y-3">
+              <div className="p-3.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded-2xl space-y-3">
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   {/* Monthly Price */}
                   <div>
@@ -536,7 +536,7 @@ export default function AdminPricingPage() {
                 <label className="font-bold text-zinc-800 block">Features Included in this Plan</label>
                 <div className="space-y-1.5 max-h-36 overflow-y-auto">
                   {editingFeatures.map((feat, idx) => (
-                    <div key={idx} className="flex items-center gap-2 p-2 bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl">
+                    <div key={idx} className="flex items-center gap-2 p-2 bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl">
                       <Check className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <span className="flex-1 text-xs text-zinc-800">{feat}</span>
                       <button
@@ -603,7 +603,7 @@ export default function AdminPricingPage() {
               <button
                 type="button"
                 onClick={() => setEditingPlan(null)}
-                className="px-4 py-2 rounded-xl border border-[#E3E7DF] text-zinc-700 font-bold text-xs hover:bg-[#F7F8F5]"
+                className="px-4 py-2 rounded-xl border border-[#E3E7DF] text-zinc-700 font-bold text-xs hover:bg-[#FFF8EC]"
               >
                 Cancel
               </button>

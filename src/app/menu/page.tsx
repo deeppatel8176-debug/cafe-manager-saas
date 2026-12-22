@@ -298,7 +298,7 @@ export default function MenuPage() {
             onClick={() => {
               setShowAddCategoryModal(true);
             }}
-            className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5]"
+            className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#FFF8EC]"
           >
             <FolderTree className="w-4 h-4 mr-1.5 text-[#3F6212]" />
             Add Category
@@ -403,7 +403,7 @@ export default function MenuPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
+                  <tr className="border-b border-[#E3E7DF] bg-[#FFF8EC]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                     <th className="py-3 px-4">Item Name & SKU</th>
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Type</th>
@@ -455,7 +455,7 @@ export default function MenuPage() {
                     </tr>
                   ) : (
                     filteredItems.map((item) => (
-                      <tr key={item.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                      <tr key={item.id} className="hover:bg-[#FFF8EC]/70 transition-colors">
                         <td className="py-3 px-4">
                           <div className="flex items-start gap-2">
                             <span
@@ -606,7 +606,7 @@ export default function MenuPage() {
             <div className="overflow-x-auto">
               <table className="w-full min-w-[720px] text-left text-xs whitespace-nowrap">
                 <thead>
-                  <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
+                  <tr className="border-b border-[#E3E7DF] bg-[#FFF8EC]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                     <th className="py-3 px-4">Category Name</th>
                     <th className="py-3 px-4">Slug / Identifier</th>
                     <th className="py-3 px-4">Description</th>
@@ -643,7 +643,7 @@ export default function MenuPage() {
                       const itemCount = menuItems.filter((m) => m.category_id === cat.id).length;
 
                       return (
-                        <tr key={cat.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                        <tr key={cat.id} className="hover:bg-[#FFF8EC]/70 transition-colors">
                           <td className="py-3 px-4">
                             <span className="font-bold text-[#1A2E05] block">{cat.name}</span>
                           </td>
@@ -808,7 +808,7 @@ export default function MenuPage() {
                     onClick={() => setCategoryIsBeverage(false)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
                       !categoryIsBeverage
-                        ? 'border-orange-500 bg-[#F7F8F5] text-[#3F6212]'
+                        ? 'border-orange-500 bg-[#FFF8EC] text-[#3F6212]'
                         : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
@@ -819,7 +819,7 @@ export default function MenuPage() {
                     onClick={() => setCategoryIsBeverage(true)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
                       categoryIsBeverage
-                        ? 'border-[#3F6212] bg-[#F7F8F5] text-[#3F6212]'
+                        ? 'border-[#3F6212] bg-[#FFF8EC] text-[#3F6212]'
                         : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
@@ -1052,7 +1052,7 @@ export default function MenuPage() {
                     type="button"
                     onClick={() => setEditCatIsBeverage(false)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
-                      !editCatIsBeverage ? 'border-orange-500 bg-[#F7F8F5] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
+                      !editCatIsBeverage ? 'border-orange-500 bg-[#FFF8EC] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     🥪 Kitchen
@@ -1061,7 +1061,7 @@ export default function MenuPage() {
                     type="button"
                     onClick={() => setEditCatIsBeverage(true)}
                     className={`flex items-center justify-center gap-1.5 rounded-lg border-2 py-2.5 px-3 text-xs font-semibold transition-all ${
-                      editCatIsBeverage ? 'border-[#3F6212] bg-[#F7F8F5] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
+                      editCatIsBeverage ? 'border-[#3F6212] bg-[#FFF8EC] text-[#3F6212]' : 'border-[#E3E7DF] bg-white text-[#656D5E] hover:border-zinc-300'
                     }`}
                   >
                     ☕ Bar

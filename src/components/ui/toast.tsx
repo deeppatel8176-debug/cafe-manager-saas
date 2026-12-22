@@ -41,7 +41,7 @@ function ToastCard({ toast, onClose }: { toast: ToastItem; onClose: () => void }
   const getBorderColor = () => {
     switch (toast.type) {
       case 'kot':
-        return 'border-[#D9F99D] bg-[#F7F8F5]/95 text-[#1A2E05]';
+        return 'border-[#D9F99D] bg-[#FFF8EC]/95 text-[#1A2E05]';
       case 'success':
         return 'border-[#D9F99D] bg-[#ECFCCB]/95 text-[#1A2E05]';
       case 'error':

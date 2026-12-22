@@ -23,7 +23,7 @@ export default function AdminLoginPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] flex items-center justify-center p-4 relative overflow-hidden">
+    <div className="min-h-screen bg-[#FFF8EC] flex items-center justify-center p-4 relative overflow-hidden">
       {/* Background Soft Glow */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none">
         <div className="absolute top-1/4 left-1/2 -translate-x-1/2 w-96 h-96 bg-[#D9F99D]/40 rounded-full blur-3xl" />
@@ -66,7 +66,7 @@ export default function AdminLoginPage() {
                   placeholder="admin@cafemanager.io"
                   required
                   disabled={isPending}
-                  className="w-full pl-10 pr-3 py-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl text-xs text-[#1A2E05] placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50 focus:border-amber-600 transition-all disabled:opacity-50"
+                  className="w-full pl-10 pr-3 py-2.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl text-xs text-[#1A2E05] placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50 focus:border-amber-600 transition-all disabled:opacity-50"
                 />
               </div>
             </div>
@@ -84,7 +84,7 @@ export default function AdminLoginPage() {
                   placeholder="••••••••"
                   required
                   disabled={isPending}
-                  className="w-full pl-10 pr-10 py-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl text-xs text-[#1A2E05] placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50 focus:border-amber-600 transition-all disabled:opacity-50"
+                  className="w-full pl-10 pr-10 py-2.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl text-xs text-[#1A2E05] placeholder-zinc-400 focus:outline-none focus:ring-2 focus:ring-[#3F6212]/50 focus:border-amber-600 transition-all disabled:opacity-50"
                 />
                 <button
                   type="button"

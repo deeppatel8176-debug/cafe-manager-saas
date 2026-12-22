@@ -69,7 +69,7 @@ function UpgradeLocked() {
           Reward your repeat customers with loyalty points! Automatically earn points on every order,
           let customers redeem them on future visits, and watch your retention soar.
         </p>
-        <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl p-4 mb-6 text-left space-y-2">
+        <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl p-4 mb-6 text-left space-y-2">
           {[
             'Auto earn points on every order',
             'Redeem points at POS checkout',
@@ -274,9 +274,9 @@ export default function LoyaltyPage() {
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             {[
               { label: 'Platinum', count: stats.platinum, threshold: '1000+', color: 'bg-purple-50 border-purple-200', badge: 'text-purple-700', icon: <Crown className="w-5 h-5 text-purple-500" /> },
-              { label: 'Gold', count: stats.gold, threshold: '500–999', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Medal className="w-5 h-5 text-[#4D7C0F]" /> },
-              { label: 'Silver', count: stats.silver, threshold: '100–499', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#656D5E]', icon: <Star className="w-5 h-5 text-zinc-400" /> },
-              { label: 'Bronze', count: stats.bronze, threshold: '1–99', color: 'bg-[#F7F8F5] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Award className="w-5 h-5 text-orange-400" /> },
+              { label: 'Gold', count: stats.gold, threshold: '500–999', color: 'bg-[#FFF8EC] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Medal className="w-5 h-5 text-[#4D7C0F]" /> },
+              { label: 'Silver', count: stats.silver, threshold: '100–499', color: 'bg-[#FFF8EC] border-[#E3E7DF]', badge: 'text-[#656D5E]', icon: <Star className="w-5 h-5 text-zinc-400" /> },
+              { label: 'Bronze', count: stats.bronze, threshold: '1–99', color: 'bg-[#FFF8EC] border-[#E3E7DF]', badge: 'text-[#3F6212]', icon: <Award className="w-5 h-5 text-orange-400" /> },
             ].map((tier) => (
               <div key={tier.label} className={`rounded-xl border p-4 ${tier.color} flex items-center gap-3`}>
                 {tier.icon}
@@ -322,9 +322,9 @@ export default function LoyaltyPage() {
                     const tier = getTier(customer.loyalty_points || 0);
                     const pointsValue = (customer.loyalty_points || 0) * (settings.loyalty_redemption_value ?? 0.5);
                     return (
-                      <div key={customer.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[#F7F8F5]/80 transition-colors">
+                      <div key={customer.id} className="flex items-center gap-3 px-4 py-3 hover:bg-[#FFF8EC]/80 transition-colors">
                         {/* Rank */}
-                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${idx === 0 ? 'bg-[#F7F8F5]0 text-white' : idx === 1 ? 'bg-zinc-400 text-white' : idx === 2 ? 'bg-orange-400 text-white' : 'bg-zinc-100 text-[#656D5E]'}`}>
+                        <div className={`w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${idx === 0 ? 'bg-[#FFF8EC]0 text-white' : idx === 1 ? 'bg-zinc-400 text-white' : idx === 2 ? 'bg-orange-400 text-white' : 'bg-zinc-100 text-[#656D5E]'}`}>
                           {idx + 1}
                         </div>
 
@@ -543,7 +543,7 @@ export default function LoyaltyPage() {
               </div>
 
               {/* Preview summary */}
-              <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl p-4">
+              <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl p-4">
                 <p className="text-xs font-bold text-[#1A2E05] mb-2 flex items-center gap-1.5">
                   <Sparkles className="w-3.5 h-3.5" /> Program Preview
                 </p>
@@ -569,9 +569,9 @@ export default function LoyaltyPage() {
             <CardContent>
               <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
                 {[
-                  { label: 'Bronze', range: '1–99 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-[#3F6212]' },
-                  { label: 'Silver', range: '100–499 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700' },
-                  { label: 'Gold', range: '500–999 pts', color: 'bg-[#F7F8F5] border-[#E3E7DF] text-[#3F6212]' },
+                  { label: 'Bronze', range: '1–99 pts', color: 'bg-[#FFF8EC] border-[#E3E7DF] text-[#3F6212]' },
+                  { label: 'Silver', range: '100–499 pts', color: 'bg-[#FFF8EC] border-[#E3E7DF] text-zinc-700' },
+                  { label: 'Gold', range: '500–999 pts', color: 'bg-[#FFF8EC] border-[#E3E7DF] text-[#3F6212]' },
                   { label: 'Platinum', range: '1000+ pts', color: 'bg-purple-50 border-purple-200 text-purple-700' },
                 ].map((t) => (
                   <div key={t.label} className={`rounded-lg border p-3 text-center ${t.color}`}>

@@ -116,7 +116,7 @@ export default function TenantsAdminPage() {
         <button
           onClick={fetchTenants}
           disabled={loading}
-          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
+          className="self-start sm:self-auto flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold transition-colors disabled:opacity-50 shadow-2xs"
         >
           <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh Data</span>
@@ -186,7 +186,7 @@ export default function TenantsAdminPage() {
       <div className="rounded-2xl border border-[#E3E7DF] bg-white overflow-hidden shadow-xs">
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F5] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
+            <thead className="bg-[#FFF8EC] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
               <tr>
                 <th className="py-3 px-4">Cafe Name & Slug</th>
                 <th className="py-3 px-4">Owner Contact</th>
@@ -215,7 +215,7 @@ export default function TenantsAdminPage() {
                 </tr>
               ) : (
                 filteredTenants.map((t) => (
-                  <tr key={t.id} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                  <tr key={t.id} className="hover:bg-[#FFF8EC]/40 transition-colors">
                     {/* Name & Slug */}
                     <td className="py-3.5 px-4">
                       <div className="font-bold text-[#1A2E05] text-sm">{t.name}</div>
@@ -364,7 +364,7 @@ export default function TenantsAdminPage() {
               <button
                 type="button"
                 onClick={() => setDeleteTarget(null)}
-                className="px-3 py-2 rounded-xl border border-[#E3E7DF] text-zinc-700 font-bold text-xs hover:bg-[#F7F8F5]"
+                className="px-3 py-2 rounded-xl border border-[#E3E7DF] text-zinc-700 font-bold text-xs hover:bg-[#FFF8EC]"
               >
                 Cancel
               </button>

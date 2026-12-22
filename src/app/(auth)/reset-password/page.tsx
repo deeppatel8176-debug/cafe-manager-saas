@@ -134,7 +134,7 @@ function ResetPasswordForm() {
                   required
                   minLength={6}
                   placeholder="Min 6 characters"
-                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-11 py-3 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
                 <button
                   type="button"
@@ -155,7 +155,7 @@ function ResetPasswordForm() {
                   type="password"
                   required
                   placeholder="Repeat password"
-                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-3 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm text-[#1A2E05] focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>

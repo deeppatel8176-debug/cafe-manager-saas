@@ -93,7 +93,7 @@ export default function AdminSupportSettingsPage() {
         <button
           onClick={loadData}
           disabled={loading}
-          className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
+          className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 self-start md:self-auto cursor-pointer"
         >
           <RefreshCw className={`w-3.5 h-3.5 text-[#3F6212] ${loading ? 'animate-spin' : ''}`} />
           <span>Refresh</span>
@@ -136,7 +136,7 @@ export default function AdminSupportSettingsPage() {
                 value={form.support_email}
                 onChange={(e) => setForm({ ...form, support_email: e.target.value })}
                 placeholder="support@yourdomain.com"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -150,7 +150,7 @@ export default function AdminSupportSettingsPage() {
                 value={form.support_phone}
                 onChange={(e) => setForm({ ...form, support_phone: e.target.value })}
                 placeholder="+91 98765 43210"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -164,7 +164,7 @@ export default function AdminSupportSettingsPage() {
                 value={form.support_hours}
                 onChange={(e) => setForm({ ...form, support_hours: e.target.value })}
                 placeholder="Mon – Sat, 9:00 AM – 8:00 PM IST"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -178,7 +178,7 @@ export default function AdminSupportSettingsPage() {
                 value={form.company_name}
                 onChange={(e) => setForm({ ...form, company_name: e.target.value })}
                 placeholder="CafeSync Hospitality Technologies"
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
               />
             </div>
 
@@ -192,7 +192,7 @@ export default function AdminSupportSettingsPage() {
                 value={form.office_address}
                 onChange={(e) => setForm({ ...form, office_address: e.target.value })}
                 placeholder="Full office address..."
-                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
+                className="w-full px-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264] resize-none"
               />
             </div>
 
@@ -233,7 +233,7 @@ export default function AdminSupportSettingsPage() {
                 return (
                   <div
                     key={inq.id}
-                    className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-4 space-y-1.5"
+                    className="rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] p-4 space-y-1.5"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div className="font-extrabold text-xs text-[#1A2E05]">

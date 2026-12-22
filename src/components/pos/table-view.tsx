@@ -235,7 +235,7 @@ export function PosTableView({
               {onRefresh && (
                 <button
                   onClick={onRefresh}
-                  className="sm:hidden p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 transition-colors"
+                  className="sm:hidden p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-zinc-700 transition-colors"
                   title="Refresh Tables"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -277,7 +277,7 @@ export function PosTableView({
             {onRefresh && (
               <button
                 onClick={onRefresh}
-                className="hidden sm:inline-flex p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 transition-colors shrink-0"
+                className="hidden sm:inline-flex p-1.5 rounded-md border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-zinc-700 transition-colors shrink-0"
                 title="Refresh Tables"
               >
                 <RefreshCw className="w-4 h-4" />
@@ -577,7 +577,7 @@ export function PosTableView({
               )}
 
               {tableLimitReached && !addTableError && (
-                <div className="p-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
+                <div className="p-2.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
                   <Lock className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold">Starter Plan Table Limit Reached (10/10)</p>
@@ -618,7 +618,7 @@ export function PosTableView({
                       className={`py-1 rounded-md text-xs font-bold border transition-colors ${
                         newSection === sec
                           ? 'bg-[#3F6212] text-white border-amber-600'
-                          : 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700 hover:bg-zinc-100'
+                          : 'bg-[#FFF8EC] border-[#E3E7DF] text-zinc-700 hover:bg-zinc-100'
                       }`}
                     >
                       {sec}

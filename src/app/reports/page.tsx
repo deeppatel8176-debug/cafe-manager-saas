@@ -633,7 +633,7 @@ export default function ReportsPage() {
                   itemSummaryData.slice(0, 5).map((it, idx) => (
                     <div
                       key={idx}
-                      className="p-2.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF]/80 flex items-center justify-between text-xs hover:border-[#D9F99D] transition-colors"
+                      className="p-2.5 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF]/80 flex items-center justify-between text-xs hover:border-[#D9F99D] transition-colors"
                     >
                       <div className="flex items-center gap-2">
                         <span className="w-6 h-6 rounded-md bg-[#ECFCCB] text-[#1A2E05] font-bold flex items-center justify-center text-[11px]">
@@ -707,7 +707,7 @@ export default function ReportsPage() {
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search report data..."
-                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg focus:bg-white focus:outline-none focus:border-[#3F6212]"
+                className="w-full pl-8 pr-3 py-1.5 text-xs bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg focus:bg-white focus:outline-none focus:border-[#3F6212]"
               />
             </div>
           </div>
@@ -715,7 +715,7 @@ export default function ReportsPage() {
           {/* 1. Category Summary Table View */}
           {activeReport === 'category_summary' && (
             <Card className="border-[#E3E7DF] bg-white shadow-2xs overflow-hidden">
-              <CardHeader className="bg-[#F7F8F5] border-b border-[#E3E7DF] pb-3">
+              <CardHeader className="bg-[#FFF8EC] border-b border-[#E3E7DF] pb-3">
                 <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
                   <PieChart className="w-4 h-4 text-[#3F6212]" />
                   Category Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
@@ -728,7 +728,7 @@ export default function ReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
+                      <tr className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Category Name</th>
                         <th className="py-3 px-4 text-center">Items Sold (Qty)</th>
                         <th className="py-3 px-4 text-right">Gross Sales (₹)</th>
@@ -745,7 +745,7 @@ export default function ReportsPage() {
                         </tr>
                       ) : (
                         categorySummaryData.map((cat, idx) => (
-                          <tr key={idx} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                          <tr key={idx} className="hover:bg-[#FFF8EC]/40 transition-colors">
                             <td className="py-3 px-4 font-bold text-[#1A2E05]">{cat.categoryName}</td>
                             <td className="py-3 px-4 text-center font-mono font-bold text-zinc-700">
                               {cat.itemsSold}
@@ -772,7 +772,7 @@ export default function ReportsPage() {
           {/* 2. Item Summary Table View */}
           {activeReport === 'item_summary' && (
             <Card className="border-[#E3E7DF] bg-white shadow-2xs overflow-hidden">
-              <CardHeader className="bg-[#F7F8F5] border-b border-[#E3E7DF] pb-3">
+              <CardHeader className="bg-[#FFF8EC] border-b border-[#E3E7DF] pb-3">
                 <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
                   <Layers className="w-4 h-4 text-[#3F6212]" />
                   Item Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
@@ -785,7 +785,7 @@ export default function ReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
+                      <tr className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Item Name</th>
                         <th className="py-3 px-4">Category</th>
                         <th className="py-3 px-4 text-center">Quantity Sold</th>
@@ -802,7 +802,7 @@ export default function ReportsPage() {
                         </tr>
                       ) : (
                         itemSummaryData.map((item, idx) => (
-                          <tr key={idx} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                          <tr key={idx} className="hover:bg-[#FFF8EC]/40 transition-colors">
                             <td className="py-3 px-4 font-bold text-[#1A2E05]">{item.itemName}</td>
                             <td className="py-3 px-4 text-[#656D5E]">
                               <span className="bg-zinc-100 px-2 py-0.5 rounded text-[11px] font-medium">
@@ -829,7 +829,7 @@ export default function ReportsPage() {
           {/* 3. Sales Summary Table View (Invoice / Order-wise) */}
           {activeReport === 'sales_summary' && (
             <Card className="border-[#E3E7DF] bg-white shadow-2xs overflow-hidden">
-              <CardHeader className="bg-[#F7F8F5] border-b border-[#E3E7DF] pb-3">
+              <CardHeader className="bg-[#FFF8EC] border-b border-[#E3E7DF] pb-3">
                 <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
                   <TrendingUp className="w-4 h-4 text-[#3F6212]" />
                   Sales Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
@@ -842,7 +842,7 @@ export default function ReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
+                      <tr className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Invoice #</th>
                         <th className="py-3 px-4">Date & Time</th>
                         <th className="py-3 px-4">Type</th>
@@ -862,7 +862,7 @@ export default function ReportsPage() {
                         </tr>
                       ) : (
                         salesSummaryData.map((ord) => (
-                          <tr key={ord.id} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                          <tr key={ord.id} className="hover:bg-[#FFF8EC]/40 transition-colors">
                             <td className="py-3 px-4 font-mono font-bold text-[#1A2E05]">{ord.order_number}</td>
                             <td className="py-3 px-4 text-[#656D5E]">{new Date(ord.created_at).toLocaleString('en-IN')}</td>
                             <td className="py-3 px-4 capitalize font-semibold">
@@ -898,7 +898,7 @@ export default function ReportsPage() {
           {/* 4. Order Report Table View */}
           {activeReport === 'order_report' && (
             <Card className="border-[#E3E7DF] bg-white shadow-2xs overflow-hidden">
-              <CardHeader className="bg-[#F7F8F5] border-b border-[#E3E7DF] pb-3">
+              <CardHeader className="bg-[#FFF8EC] border-b border-[#E3E7DF] pb-3">
                 <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
                   <BarChart3 className="w-4 h-4 text-[#3F6212]" />
                   Order Report ({dateFilter.replace('_', ' ').toUpperCase()})
@@ -911,7 +911,7 @@ export default function ReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
+                      <tr className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Order Ref</th>
                         <th className="py-3 px-4">KOT Ticket</th>
                         <th className="py-3 px-4">Channel</th>
@@ -930,7 +930,7 @@ export default function ReportsPage() {
                         </tr>
                       ) : (
                         orderReportData.map((o) => (
-                          <tr key={o.id} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                          <tr key={o.id} className="hover:bg-[#FFF8EC]/40 transition-colors">
                             <td className="py-3 px-4 font-mono font-bold text-[#1A2E05]">{o.order_number}</td>
                             <td className="py-3 px-4 font-mono font-bold text-[#1A2E05]">
                               {o.kot_number || '-'}
@@ -983,7 +983,7 @@ export default function ReportsPage() {
                 <Card className="border-[#E3E7DF] bg-white p-4 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#656D5E] uppercase">🍽️ Dine-In Sales</span>
-                    <Badge variant="outline" className="text-[10px] bg-[#F7F8F5] text-[#1A2E05] border-[#E3E7DF]">
+                    <Badge variant="outline" className="text-[10px] bg-[#FFF8EC] text-[#1A2E05] border-[#E3E7DF]">
                       {executiveSalesData.dineInOrders} Orders
                     </Badge>
                   </div>
@@ -996,7 +996,7 @@ export default function ReportsPage() {
                 <Card className="border-[#E3E7DF] bg-white p-4 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#656D5E] uppercase">🛍️ Takeaway Sales</span>
-                    <Badge variant="outline" className="text-[10px] bg-[#F7F8F5] text-[#1A2E05] border-[#E3E7DF]">
+                    <Badge variant="outline" className="text-[10px] bg-[#FFF8EC] text-[#1A2E05] border-[#E3E7DF]">
                       {executiveSalesData.takeawayOrders} Orders
                     </Badge>
                   </div>
@@ -1009,7 +1009,7 @@ export default function ReportsPage() {
                 <Card className="border-[#E3E7DF] bg-white p-4 shadow-2xs space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-[#656D5E] uppercase">🛵 Delivery Sales</span>
-                    <Badge variant="outline" className="text-[10px] bg-[#F7F8F5] text-[#1A2E05] border-[#E3E7DF]">
+                    <Badge variant="outline" className="text-[10px] bg-[#FFF8EC] text-[#1A2E05] border-[#E3E7DF]">
                       {executiveSalesData.deliveryOrders} Orders
                     </Badge>
                   </div>
@@ -1030,7 +1030,7 @@ export default function ReportsPage() {
                 </CardHeader>
                 <CardContent className="pt-4 space-y-4">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="p-4 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2">
+                    <div className="p-4 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] space-y-2">
                       <span className="text-xs font-bold text-zinc-700">Average Order Value (AOV)</span>
                       <p className="text-2xl font-black font-mono text-[#1A2E05]">
                         {formatCurrency(stats.avgOrderValue)}
@@ -1038,7 +1038,7 @@ export default function ReportsPage() {
                       <p className="text-[11px] text-[#656D5E]">Calculated across all settled customer tickets</p>
                     </div>
 
-                    <div className="p-4 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2">
+                    <div className="p-4 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] space-y-2">
                       <span className="text-xs font-bold text-zinc-700">Total Tax Collected (GST 5%)</span>
                       <p className="text-2xl font-black font-mono text-blue-900">
                         {formatCurrency(stats.totalTax)}
@@ -1056,7 +1056,7 @@ export default function ReportsPage() {
           {/* 6. Employee Summary Table View */}
           {activeReport === 'employee_summary' && (
             <Card className="border-[#E3E7DF] bg-white shadow-2xs overflow-hidden">
-              <CardHeader className="bg-[#F7F8F5] border-b border-[#E3E7DF] pb-3">
+              <CardHeader className="bg-[#FFF8EC] border-b border-[#E3E7DF] pb-3">
                 <CardTitle className="text-sm font-bold text-[#1A2E05] flex items-center gap-2">
                   <Users className="w-4 h-4 text-[#3F6212]" />
                   Employee & Staff Summary Report ({dateFilter.replace('_', ' ').toUpperCase()})
@@ -1069,7 +1069,7 @@ export default function ReportsPage() {
                 <div className="overflow-x-auto">
                   <table className="w-full min-w-[640px] text-left text-xs whitespace-nowrap">
                     <thead>
-                      <tr className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
+                      <tr className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] font-bold text-[#656D5E] uppercase text-[11px]">
                         <th className="py-3 px-4">Staff Member</th>
                         <th className="py-3 px-4">System Role</th>
                         <th className="py-3 px-4 text-center">Orders Handled</th>
@@ -1089,7 +1089,7 @@ export default function ReportsPage() {
                           const avgPerOrder =
                             emp.ordersHandled > 0 ? emp.totalCollected / emp.ordersHandled : 0;
                           return (
-                            <tr key={idx} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                            <tr key={idx} className="hover:bg-[#FFF8EC]/40 transition-colors">
                               <td className="py-3 px-4">
                                 <span className="font-bold text-[#1A2E05] flex items-center gap-2">
                                   <UserCheck className="w-3.5 h-3.5 text-[#3F6212]" />

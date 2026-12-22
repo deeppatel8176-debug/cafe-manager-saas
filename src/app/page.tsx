@@ -359,17 +359,17 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-[#1A2E05] selection:bg-[#3F6212] selection:text-white">
+    <div className="min-h-screen bg-[#FFF8EC] text-[#1A2E05] selection:bg-[#3F6212] selection:text-white">
       {/* TOP NAVIGATION */}
-      <nav className="sticky top-0 z-50 bg-[#F7F8F5]/95 backdrop-blur-sm border-b border-[#E3E7DF]">
+      <nav className="sticky top-0 z-50 bg-[#FFF8EC]/95 backdrop-blur-sm border-b border-[#E3E7DF]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between h-16">
             <Link href="/" className="flex items-center gap-2.5">
-              <div className="h-9 w-9 rounded-full bg-[#F1F4EC] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
+              <div className="h-10 w-10 rounded-full bg-[#FFF8EC] border border-[#E6DCCB] overflow-hidden flex items-center justify-center shrink-0">
                 <img src="/logo.png" alt="CafeSync" className="h-full w-full object-cover" />
               </div>
-              <span className="font-[family-name:var(--font-serif-cafe)] font-bold text-xl tracking-tight text-[#1A2E05]">
-                Cafe<span className="text-[#3F6212]">Sync</span>
+              <span className="font-[family-name:var(--font-script-cafe)] font-normal text-2xl leading-none text-[#2B460E]">
+                Cafe Sync
               </span>
             </Link>
 
@@ -516,7 +516,7 @@ export default function LandingPage() {
               return (
                 <div
                   key={feat.title}
-                  className="p-6 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-2.5"
+                  className="p-6 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] space-y-2.5"
                 >
                   <div className="w-9 h-9 rounded-lg bg-white border border-[#E3E7DF] text-[#3F6212] flex items-center justify-center">
                     <Icon className="w-4 h-4" />
@@ -531,7 +531,7 @@ export default function LandingPage() {
       </section>
 
       {/* DUAL STATION WORKFLOW */}
-      <section id="dual-station" className="py-16 lg:py-20 bg-[#F7F8F5]">
+      <section id="dual-station" className="py-16 lg:py-20 bg-[#FFF8EC]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="max-w-2xl space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">Workflow</p>
@@ -614,7 +614,7 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="inline-flex items-center p-1 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] self-start">
+            <div className="inline-flex items-center p-1 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF] self-start">
               <button
                 onClick={() => setBillingCycle('monthly')}
                 className={`px-3.5 py-1.5 rounded-md text-xs font-semibold transition-colors cursor-pointer ${
@@ -652,7 +652,7 @@ export default function LandingPage() {
                   className={`rounded-xl p-6 sm:p-7 flex flex-col justify-between ${
                     plan.highlight
                       ? 'bg-white border-2 border-[#3F6212]'
-                      : 'bg-[#F7F8F5] border border-[#E3E7DF]'
+                      : 'bg-[#FFF8EC] border border-[#E3E7DF]'
                   }`}
                 >
                   <div className="space-y-5">
@@ -738,7 +738,7 @@ export default function LandingPage() {
             })}
           </div>
 
-          <div className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+          <div className="rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
             <div>
               <p className="text-xs font-semibold text-[#1A2E05]">No auto-charge after trial</p>
               <p className="text-xs text-[#656D5E] mt-1 leading-relaxed">
@@ -762,7 +762,7 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ */}
-      <section id="faq" className="py-16 lg:py-20 bg-[#F7F8F5] border-t border-[#E3E7DF]">
+      <section id="faq" className="py-16 lg:py-20 bg-[#FFF8EC] border-t border-[#E3E7DF]">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="space-y-2">
             <p className="text-xs font-semibold uppercase tracking-widest text-[#3F6212]">FAQ</p>
@@ -776,7 +776,7 @@ export default function LandingPage() {
                 <div key={faq.question}>
                   <button
                     onClick={() => toggleFaq(index)}
-                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#1A2E05] hover:bg-[#F7F8F5] transition-colors cursor-pointer"
+                    className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 font-semibold text-sm text-[#1A2E05] hover:bg-[#FFF8EC] transition-colors cursor-pointer"
                   >
                     <span>{faq.question}</span>
                     {isOpen ? (
@@ -871,7 +871,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="lg:col-span-3 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-6 sm:p-7">
+            <div className="lg:col-span-3 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] p-6 sm:p-7">
               <h3 className="text-base font-semibold text-[#1A2E05] mb-4">Send a message</h3>
 
               {supportStatus && (
@@ -949,7 +949,7 @@ export default function LandingPage() {
       </section>
 
       {/* BOTTOM CTA */}
-      <section className="py-14 bg-[#1A2E05] text-[#F7F8F5]">
+      <section className="py-14 bg-[#1A2E05] text-[#FFF8EC]">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-5">
           <h2 className="font-[family-name:var(--font-serif-cafe)] text-2xl sm:text-3xl font-semibold tracking-tight">
             Ready to set up your cafe on CafeSync?
@@ -979,10 +979,10 @@ export default function LandingPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
           <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-white/10">
             <div className="flex items-center gap-2.5">
-              <div className="h-7 w-7 rounded-full bg-[#F1F4EC] overflow-hidden flex items-center justify-center shrink-0">
+              <div className="h-8 w-8 rounded-full bg-[#FFF8EC] overflow-hidden flex items-center justify-center shrink-0">
                 <img src="/logo.png" alt="CafeSync" className="h-full w-full object-cover" />
               </div>
-              <span className="font-semibold text-sm text-white">CafeSync</span>
+              <span className="font-[family-name:var(--font-script-cafe)] font-normal text-xl leading-none text-[#FFF8EC]">Cafe Sync</span>
             </div>
             <div className="flex flex-wrap items-center justify-center gap-5">
               <a href="#features" className="hover:text-white transition-colors">Features</a>
@@ -1023,7 +1023,7 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div className="p-4 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] space-y-3">
+            <div className="p-4 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF] space-y-3">
               <p className="text-xs text-[#656D5E] leading-relaxed">
                 {deferredPrompt
                   ? 'Click below to install CafeSync directly to your Desktop and Start Menu.'

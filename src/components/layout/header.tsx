@@ -376,7 +376,7 @@ export function Header() {
       <div className="flex items-center gap-2 sm:gap-3">
         <button
           onClick={toggleMobileSidebar}
-          className="md:hidden p-2 -ml-1 rounded-xl text-[#4D5547] hover:bg-[#F7F8F5] hover:text-[#1A2E05] transition-colors"
+          className="md:hidden p-2 -ml-1 rounded-xl text-[#4D5547] hover:bg-[#FFF8EC] hover:text-[#1A2E05] transition-colors"
           title="Open Navigation Menu"
         >
           <Menu className="w-5 h-5" />
@@ -384,7 +384,7 @@ export function Header() {
 
         {/* Cafe Logo & Brand in Header for Mobile */}
         <div className="md:hidden flex items-center gap-2 mr-1">
-          <div className="h-8 w-8 rounded-full bg-[#F7F8F5] border border-[#E3E7DF] overflow-hidden shrink-0">
+          <div className="h-8 w-8 rounded-full bg-[#FFF8EC] border border-[#E3E7DF] overflow-hidden shrink-0">
             <img src={settings.logo_url || '/logo.png'} alt={settings.cafe_name || 'Cafe Logo'} className="h-full w-full object-cover" />
           </div>
           <span className="font-semibold text-xs text-[#1A2E05] sm:hidden truncate max-w-[80px]">
@@ -409,7 +409,7 @@ export function Header() {
               variant="outline"
               size="sm"
               onClick={() => setShowHeldOrders(!showHeldOrders)}
-              className="border-[#E3E7DF] bg-[#F7F8F5] text-[#1A2E05] hover:bg-[#ECFCCB]/60 text-xs px-2 sm:px-3"
+              className="border-[#E3E7DF] bg-[#FFF8EC] text-[#1A2E05] hover:bg-[#ECFCCB]/60 text-xs px-2 sm:px-3"
             >
               <Layers className="w-3.5 h-3.5 sm:mr-1 text-[#3F6212]" />
               <span className="hidden sm:inline">Held Orders</span>
@@ -430,7 +430,7 @@ export function Header() {
                   {heldOrders.map((ho) => (
                     <div
                       key={ho.id}
-                      className="p-2 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] text-xs flex items-center justify-between"
+                      className="p-2 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF] text-xs flex items-center justify-between"
                     >
                       <div>
                         <p className="font-semibold text-zinc-800">
@@ -469,7 +469,7 @@ export function Header() {
           <div className="relative">
             <button
               onClick={() => setShowOutletMenu(!showOutletMenu)}
-              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF] hover:bg-[#ECFCCB]/60 text-[#1A2E05] text-xs font-semibold transition-colors"
+              className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF] hover:bg-[#ECFCCB]/60 text-[#1A2E05] text-xs font-semibold transition-colors"
               title="Switch Outlet"
             >
               <Building2 className="w-3.5 h-3.5 text-[#3F6212]" />
@@ -495,7 +495,7 @@ export function Header() {
                         className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between transition-colors ${
                           active
                             ? 'bg-[#ECFCCB] text-[#3F6212] font-bold'
-                            : 'hover:bg-[#F7F8F5] text-[#1A2E05]'
+                            : 'hover:bg-[#FFF8EC] text-[#1A2E05]'
                         } ${!o.is_active ? 'opacity-50 cursor-not-allowed' : ''}`}
                       >
                         <span className="truncate">{o.name}</span>
@@ -516,13 +516,13 @@ export function Header() {
           </div>
         )}
         {/* Live Clock */}
-        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-xs font-mono text-[#1A2E05]">
+        <div className="hidden sm:flex items-center gap-1.5 px-3 py-1 bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg text-xs font-mono text-[#1A2E05]">
           <Clock className="w-3.5 h-3.5 text-[#3F6212]" />
           <span>{time || '--:--:--'}</span>
         </div>
 
         {/* GST Status Chip */}
-        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-[#F7F8F5] border border-[#E3E7DF] text-[#4D5547] rounded-md text-xs font-medium">
+        <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 bg-[#FFF8EC] border border-[#E3E7DF] text-[#4D5547] rounded-md text-xs font-medium">
           <span className={`w-1.5 h-1.5 rounded-full ${settings.gstin?.trim() ? 'bg-[#65A30D]' : 'bg-amber-500'}`} />
           <span>GSTIN: {settings.gstin?.trim() ? settings.gstin : 'Not Added'}</span>
         </div>

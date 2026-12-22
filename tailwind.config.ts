@@ -44,8 +44,8 @@ const config: Config = {
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
         cafe: {
-          50: "#F7F8F5",
-          100: "#F1F4EC",
+          50: "#FFF8EC",
+          100: "#F8EFE0",
           200: "#E3E7DF",
           300: "#CBD3C2",
           400: "#9CA892",
@@ -57,8 +57,8 @@ const config: Config = {
           950: "#111F03",
         },
         oat: {
-          50: "#F7F8F5",
-          100: "#F1F4EC",
+          50: "#FFF8EC",
+          100: "#F8EFE0",
           200: "#E3E7DF",
           300: "#CBD3C2",
           400: "#9CA892",

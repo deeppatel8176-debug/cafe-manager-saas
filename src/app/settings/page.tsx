@@ -425,7 +425,7 @@ export default function SettingsPage() {
               </CardHeader>
               <CardContent className="space-y-4">
                 {/* Custom Cafe Logo Upload */}
-                <div className="p-4 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="p-4 rounded-2xl bg-[#FFF8EC] border border-[#E3E7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-4">
                     <div className="h-16 w-16 rounded-full bg-white border-2 border-[#D9F99D] overflow-hidden shadow-sm shrink-0 flex items-center justify-center">
                       <img
@@ -458,7 +458,7 @@ export default function SettingsPage() {
                           <button
                             type="button"
                             onClick={handleResetLogo}
-                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-700 text-xs font-semibold cursor-pointer"
+                            className="inline-flex items-center gap-1 px-3 py-2 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-zinc-700 text-xs font-semibold cursor-pointer"
                             title="Reset to default logo"
                           >
                             <RotateCcw className="w-3.5 h-3.5" />
@@ -686,7 +686,7 @@ export default function SettingsPage() {
                     size="sm"
                     disabled={pwdLoading}
                     onClick={handleChangeOwnPassword}
-                    className="border-[#D9F99D] bg-[#F7F8F5] text-[#3F6212] hover:bg-[#ECFCCB]"
+                    className="border-[#D9F99D] bg-[#FFF8EC] text-[#3F6212] hover:bg-[#ECFCCB]"
                   >
                     <KeyRound className="w-3.5 h-3.5 mr-1.5" />
                     {pwdLoading ? 'Updating...' : 'Update Password'}
@@ -823,7 +823,7 @@ export default function SettingsPage() {
 
               <CardContent className="space-y-6 pt-6">
                 {/* PRINTER 1: CASHIER PRINTER */}
-                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
+                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#FFF8EC]/20 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E3E7DF]">
                     <div className="flex items-start sm:items-center gap-2.5">
                       <div className="w-9 h-9 shrink-0 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
@@ -872,8 +872,8 @@ export default function SettingsPage() {
                       <div className="flex gap-2">
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.cashier_printer_paper_width === 80
-                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] shadow-2xs'
-                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                            ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                         }`}>
                           <span>80mm (Standard)</span>
                           <input
@@ -886,8 +886,8 @@ export default function SettingsPage() {
                         </label>
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.cashier_printer_paper_width === 58
-                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] shadow-2xs'
-                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                            ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                         }`}>
                           <span>58mm (Compact)</span>
                           <input
@@ -917,7 +917,7 @@ export default function SettingsPage() {
                 </div>
 
                 {/* PRINTER 2: KITCHEN KOT PRINTER */}
-                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#F7F8F5]/20 space-y-4">
+                <div className="p-4 rounded-xl border-2 border-[#E3E7DF] bg-[#FFF8EC]/20 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-orange-100">
                     <div className="flex items-start sm:items-center gap-2.5">
                       <div className="w-9 h-9 shrink-0 rounded-lg bg-[#3F6212] text-white flex items-center justify-center font-bold shadow-2xs">
@@ -966,8 +966,8 @@ export default function SettingsPage() {
                       <div className="flex gap-2">
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.kitchen_printer_paper_width === 80
-                            ? 'border-orange-600 bg-[#F7F8F5] text-orange-950 shadow-2xs'
-                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                            ? 'border-orange-600 bg-[#FFF8EC] text-orange-950 shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                         }`}>
                           <span>80mm (Recommended for Kitchen)</span>
                           <input
@@ -980,8 +980,8 @@ export default function SettingsPage() {
                         </label>
                         <label className={`flex-1 flex items-center justify-between p-2.5 rounded-lg border text-xs font-bold cursor-pointer transition-all ${
                           formData.kitchen_printer_paper_width === 58
-                            ? 'border-orange-600 bg-[#F7F8F5] text-orange-950 shadow-2xs'
-                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                            ? 'border-orange-600 bg-[#FFF8EC] text-orange-950 shadow-2xs'
+                            : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                         }`}>
                           <span>58mm (Compact)</span>
                           <input
@@ -1065,13 +1065,13 @@ export default function SettingsPage() {
                       <span className="px-2 py-0.5 rounded-md bg-[#ECFCCB] text-[#3F6212] font-semibold border border-[#D9F99D]">
                         Waiters: {waiterCnt} / {waiterMax}
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF8EC] text-[#1A2E05] font-medium border border-[#E3E7DF]">
                         Cashier: {cashierCnt} / 1
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF8EC] text-[#1A2E05] font-medium border border-[#E3E7DF]">
                         Kitchen Chef: {kitchenCnt} / 1
                       </span>
-                      <span className="px-2 py-0.5 rounded-md bg-[#F7F8F5] text-[#1A2E05] font-medium border border-[#E3E7DF]">
+                      <span className="px-2 py-0.5 rounded-md bg-[#FFF8EC] text-[#1A2E05] font-medium border border-[#E3E7DF]">
                         Store Manager: {managerCnt} / 1
                       </span>
                     </div>
@@ -1171,7 +1171,7 @@ export default function SettingsPage() {
                       return (
                         <div
                           key={staff.id}
-                          className="p-3 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                          className="p-3 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] flex flex-col sm:flex-row sm:items-center justify-between gap-3"
                         >
                           <div>
                             <div className="flex items-center gap-2 flex-wrap">

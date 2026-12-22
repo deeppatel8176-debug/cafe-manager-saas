@@ -100,7 +100,7 @@ export default function ExpensesPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[680px] text-left text-xs whitespace-nowrap">
             <thead>
-              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
+              <tr className="border-b border-[#E3E7DF] bg-[#FFF8EC]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Expense Title</th>
                 <th className="py-3 px-4">Category</th>
@@ -119,7 +119,7 @@ export default function ExpensesPage() {
                 </tr>
               ) : (
                 expenses.map((exp) => (
-                  <tr key={exp.id} className="hover:bg-[#F7F8F5]/70 transition-colors">
+                  <tr key={exp.id} className="hover:bg-[#FFF8EC]/70 transition-colors">
                     <td className="py-3 px-4 font-mono text-[#656D5E]">{exp.expense_date}</td>
 
                     <td className="py-3 px-4">

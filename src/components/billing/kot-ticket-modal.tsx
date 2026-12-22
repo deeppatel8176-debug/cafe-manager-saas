@@ -146,7 +146,7 @@ export function KotTicketModal({
         {/* =========================================================================
             PRINTER ROUTING INFO STRIP
         ========================================================================= */}
-        <div className="bg-[#F7F8F5]/90 border-b border-[#E3E7DF] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div className="bg-[#FFF8EC]/90 border-b border-[#E3E7DF] px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
           <div className="flex items-center gap-2">
             <span className="font-bold text-[#1A2E05] bg-[#D9F99D] px-2 py-0.5 rounded border border-[#D9F99D]">
               {tableLabel}
@@ -197,7 +197,7 @@ export function KotTicketModal({
         {/* =========================================================================
             TICKET PREVIEW BODY
         ========================================================================= */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F8F5]">
+        <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#FFF8EC]">
           {activePreviewTab === 'kitchen' ? (
             /* Kitchen Preview - Food items only (Sandwiches, etc.) */
             <div className="bg-white rounded-xl p-4 border-2 border-[#E3E7DF] shadow-sm space-y-3 font-mono">
@@ -224,7 +224,7 @@ export function KotTicketModal({
                 </div>
               ) : (
                 <div className="divide-y divide-dashed divide-zinc-300 space-y-2">
-                  <div className="text-[11px] font-black uppercase text-[#1A2E05] bg-[#F7F8F5] px-2 py-0.5 rounded border border-[#E3E7DF]">
+                  <div className="text-[11px] font-black uppercase text-[#1A2E05] bg-[#FFF8EC] px-2 py-0.5 rounded border border-[#E3E7DF]">
                     🥪 Kitchen Items to Make:
                   </div>
                   {kitchenItems.map((item: OrderItem, idx: number) => (
@@ -239,12 +239,12 @@ export function KotTicketModal({
                           )}
                         </p>
                         {item.special_instructions && (
-                          <p className="text-xs text-[#3F6212] font-bold mt-1 bg-[#F7F8F5] px-2 py-0.5 rounded border border-[#E3E7DF] inline-block font-sans">
+                          <p className="text-xs text-[#3F6212] font-bold mt-1 bg-[#FFF8EC] px-2 py-0.5 rounded border border-[#E3E7DF] inline-block font-sans">
                             ⚡ Note: {item.special_instructions}
                           </p>
                         )}
                       </div>
-                      <span className="font-mono font-black text-base text-[#1A2E05] bg-[#F7F8F5] border border-[#E3E7DF] px-2.5 py-0.5 rounded-lg">
+                      <span className="font-mono font-black text-base text-[#1A2E05] bg-[#FFF8EC] border border-[#E3E7DF] px-2.5 py-0.5 rounded-lg">
                         x{item.quantity}
                       </span>
                     </div>
@@ -253,7 +253,7 @@ export function KotTicketModal({
               )}
 
               {order.notes && (
-                <div className="p-2 bg-[#F7F8F5] rounded-lg border border-[#E3E7DF] text-xs text-[#1A2E05] font-semibold font-sans">
+                <div className="p-2 bg-[#FFF8EC] rounded-lg border border-[#E3E7DF] text-xs text-[#1A2E05] font-semibold font-sans">
                   📌 Special Table Note: {order.notes}
                 </div>
               )}
@@ -367,7 +367,7 @@ export function KotTicketModal({
         {/* =========================================================================
             FOOTER ACTIONS - 3 CLEAR DUAL PRINT OPTIONS
         ========================================================================= */}
-        <div className="bg-[#F7F8F5] border-t border-[#E3E7DF] p-3 sm:p-4 space-y-2.5">
+        <div className="bg-[#FFF8EC] border-t border-[#E3E7DF] p-3 sm:p-4 space-y-2.5">
           {/* Print Buttons Bar */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             {/* 1. Print Kitchen KOT */}
@@ -375,7 +375,7 @@ export function KotTicketModal({
               variant="outline"
               size="sm"
               onClick={handlePrintKitchenKot}
-              className="border-[#D9F99D] text-orange-950 hover:bg-[#F7F8F5] font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"
+              className="border-[#D9F99D] text-orange-950 hover:bg-[#FFF8EC] font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"
               title="Prints directly formatted for the Kitchen Chef Printer"
             >
               <ChefHat className="w-3.5 h-3.5 text-[#3F6212]" />
@@ -387,7 +387,7 @@ export function KotTicketModal({
               variant="outline"
               size="sm"
               onClick={handlePrintCashierKot}
-              className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5] font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"
+              className="border-[#D9F99D] text-[#1A2E05] hover:bg-[#FFF8EC] font-bold text-xs flex items-center justify-center gap-1.5 shadow-2xs"
               title="Prints counter duplicate copy for cashier record"
             >
               <Receipt className="w-3.5 h-3.5 text-[#3F6212]" />
@@ -417,7 +417,7 @@ export function KotTicketModal({
                   onClose();
                   onSettleNow(order);
                 }}
-                className="border-[#D9F99D] text-[#3F6212] hover:bg-[#F7F8F5] text-xs font-semibold flex items-center gap-1.5"
+                className="border-[#D9F99D] text-[#3F6212] hover:bg-[#FFF8EC] text-xs font-semibold flex items-center gap-1.5"
               >
                 <Receipt className="w-3.5 h-3.5 text-[#3F6212]" />
                 <span>Settle & Bill Now</span>

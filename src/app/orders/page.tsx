@@ -104,7 +104,7 @@ export default function OrdersPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-left text-xs">
             <thead>
-              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
+              <tr className="border-b border-[#E3E7DF] bg-[#FFF8EC]/70 text-[#656D5E] font-semibold uppercase tracking-wider whitespace-nowrap">
                 <th className="py-3 px-4">Order / KOT #</th>
                 <th className="py-3 px-4">Type & Table</th>
                 <th className="py-3 px-4">Customer</th>
@@ -124,7 +124,7 @@ export default function OrdersPage() {
                 </tr>
               ) : (
                 filteredOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors whitespace-nowrap">
+                  <tr key={order.id} className="hover:bg-[#FFF8EC]/70 transition-colors whitespace-nowrap">
                     <td className="py-3 px-4">
                       <span className="font-mono font-bold text-[#1A2E05] block">
                         {order.order_number}

@@ -181,7 +181,7 @@ export function BillSettlementDock({
       {/* =========================================================================
           FINANCIAL SUMMARY STRIP
       ========================================================================= */}
-      <div className="bg-[#F7F8F5]/80 border-b border-[#E3E7DF] px-3.5 py-2 flex items-center justify-between shrink-0">
+      <div className="bg-[#FFF8EC]/80 border-b border-[#E3E7DF] px-3.5 py-2 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-1.5 text-xs text-[#1A2E05] font-bold">
           <Sparkles className="w-3.5 h-3.5 text-[#3F6212]" />
           <span>Total Pending:</span>
@@ -205,7 +205,7 @@ export function BillSettlementDock({
           SEARCH BAR (If multiple orders)
       ========================================================================= */}
       {pendingOrders.length > 2 && (
-        <div className="p-2 border-b border-[#E3E7DF] bg-[#F7F8F5]/70 shrink-0">
+        <div className="p-2 border-b border-[#E3E7DF] bg-[#FFF8EC]/70 shrink-0">
           <div className="relative">
             <Search className="w-3.5 h-3.5 absolute left-2.5 top-2 text-zinc-400" />
             <input
@@ -230,7 +230,7 @@ export function BillSettlementDock({
       {/* =========================================================================
           SCROLLABLE ACTIVE BILLS CARDS
       ========================================================================= */}
-      <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-[#F7F8F5]">
+      <div className="flex-1 overflow-y-auto p-3 space-y-3 bg-[#FFF8EC]">
         {pendingOrders.length === 0 ? (
           <div className="h-full flex flex-col items-center justify-center text-center p-6 text-zinc-400">
             <div className="w-14 h-14 rounded-full bg-emerald-50 border border-emerald-200 flex items-center justify-center text-emerald-600 mb-3 shadow-2xs">
@@ -244,7 +244,7 @@ export function BillSettlementDock({
               variant="outline"
               size="sm"
               onClick={onQuickBill}
-              className="mt-4 text-xs font-bold border-[#D9F99D] text-[#1A2E05] bg-[#F7F8F5] hover:bg-[#ECFCCB]"
+              className="mt-4 text-xs font-bold border-[#D9F99D] text-[#1A2E05] bg-[#FFF8EC] hover:bg-[#ECFCCB]"
             >
               <Zap className="w-3.5 h-3.5 mr-1 text-[#3F6212]" />
               Quick Walk-In Bill
@@ -323,7 +323,7 @@ export function BillSettlementDock({
                 </div>
 
                 {/* Items Summary */}
-                <div className="p-2.5 space-y-1.5 max-h-36 overflow-y-auto text-[11px] bg-[#F7F8F5]/50">
+                <div className="p-2.5 space-y-1.5 max-h-36 overflow-y-auto text-[11px] bg-[#FFF8EC]/50">
                   {items.map((it, idx) => (
                     <div key={idx} className="flex items-center justify-between gap-2">
                       <span className="truncate max-w-[190px] text-zinc-800">
@@ -352,7 +352,7 @@ export function BillSettlementDock({
                       {ord.table && (
                         <button
                           onClick={() => onAddItemsToOrder(ord)}
-                          className="px-2 py-1 rounded-md border border-zinc-300 hover:border-[#3F6212] bg-white hover:bg-[#F7F8F5] text-zinc-700 font-bold text-[11px] transition-colors flex items-center gap-1"
+                          className="px-2 py-1 rounded-md border border-zinc-300 hover:border-[#3F6212] bg-white hover:bg-[#FFF8EC] text-zinc-700 font-bold text-[11px] transition-colors flex items-center gap-1"
                           title="Add more items to this table"
                         >
                           <Plus className="w-3 h-3 text-[#3F6212]" />
@@ -389,7 +389,7 @@ export function BillSettlementDock({
           BOTTOM DOCK BAR
       ========================================================================= */}
       {pendingOrders.length > 0 && (
-        <div className="p-2.5 bg-[#F7F8F5] border-t border-[#E3E7DF] text-center text-[11px] text-[#656D5E] shrink-0">
+        <div className="p-2.5 bg-[#FFF8EC] border-t border-[#E3E7DF] text-center text-[11px] text-[#656D5E] shrink-0">
           Click <span className="font-bold text-emerald-700">Settle Bill</span> to collect Cash, UPI QR code, or Card payment.
         </div>
       )}

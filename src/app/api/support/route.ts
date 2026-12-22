@@ -66,7 +66,7 @@ async function sendViaGmailSmtp({
 
   const html = `
     <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; max-width: 560px; margin: 0 auto; color: #1A2E05; border: 1px solid #E3E7DF; border-radius: 12px; overflow: hidden;">
-      <div style="background: #1A2E05; color: #F7F8F5; padding: 18px 24px;">
+      <div style="background: #1A2E05; color: #FFF8EC; padding: 18px 24px;">
         <h2 style="margin: 0; font-size: 18px; font-weight: 600;">New CafeSync Contact Inquiry</h2>
       </div>
       <div style="padding: 20px 24px; background: #ffffff;">
@@ -84,7 +84,7 @@ async function sendViaGmailSmtp({
             <td style="padding: 6px 0;">${escapeHtml(contact)}</td>
           </tr>
         </table>
-        <div style="background: #F7F8F5; border: 1px solid #E3E7DF; border-radius: 8px; padding: 14px;">
+        <div style="background: #FFF8EC; border: 1px solid #E3E7DF; border-radius: 8px; padding: 14px;">
           <p style="margin: 0 0 6px; font-size: 12px; color: #656D5E; text-transform: uppercase; letter-spacing: 0.05em;"><strong>Message</strong></p>
           <p style="margin: 0; font-size: 14px; line-height: 1.5; white-space: pre-wrap;">${escapeHtml(message)}</p>
         </div>

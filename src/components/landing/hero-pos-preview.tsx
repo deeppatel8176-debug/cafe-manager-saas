@@ -218,7 +218,7 @@ export function HeroPosPreview() {
   const editingTable = tables.find((t) => t.id === editingTableId) || null;
 
   return (
-    <div className="bg-[#F7F8F5] text-[#1A2E05] text-left relative select-none">
+    <div className="bg-[#FFF8EC] text-[#1A2E05] text-left relative select-none">
       {/* Live Toast inside Interactive Preview */}
       {toastMsg && (
         <div className="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-[#1A2E05] text-white text-[11px] font-medium px-3 py-1.5 rounded-full shadow-lg flex items-center gap-1.5 animate-in fade-in">
@@ -244,7 +244,7 @@ export function HeroPosPreview() {
               </div>
             </div>
 
-            <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg p-2">
+            <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg p-2">
               <div className="flex items-center justify-between mb-0.5">
                 <span className="text-[9px] font-semibold text-[#656D5E] uppercase">Current Session</span>
                 <span className="text-[9px] px-1 py-0.2 rounded bg-purple-100 text-purple-800 border border-purple-200 font-medium">
@@ -315,11 +315,11 @@ export function HeroPosPreview() {
             </button>
 
             <div className="flex items-center gap-2">
-              <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded text-[10px] font-mono text-[#1A2E05]">
+              <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded text-[10px] font-mono text-[#1A2E05]">
                 <Clock className="w-3 h-3 text-[#3F6212]" />
                 <span>Live</span>
               </div>
-              <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded text-[10px] text-[#4D5547]">
+              <div className="hidden sm:flex items-center gap-1 px-2 py-0.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded text-[10px] text-[#4D5547]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#65A30D]" />
                 <span>GSTIN: 27AABCT3518Q1ZV</span>
               </div>
@@ -366,7 +366,7 @@ export function HeroPosPreview() {
                         setKotSearch('');
                         showToast('Demo tables reset');
                       }}
-                      className="p-1 rounded border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-[#656D5E]"
+                      className="p-1 rounded border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-[#656D5E]"
                       title="Reset Demo Tables"
                     >
                       <RefreshCw className="w-3 h-3" />
@@ -409,7 +409,7 @@ export function HeroPosPreview() {
                     className={`px-2 py-0.5 rounded-full font-semibold flex items-center gap-1 border transition-colors ${
                       moveMode
                         ? 'bg-[#3F6212] text-white border-[#3F6212]'
-                        : 'bg-[#F7F8F5] text-[#1A2E05] border-[#E3E7DF] hover:bg-[#ECFCCB]'
+                        : 'bg-[#FFF8EC] text-[#1A2E05] border-[#E3E7DF] hover:bg-[#ECFCCB]'
                     }`}
                   >
                     <ArrowRightLeft className="w-2.5 h-2.5" />
@@ -441,7 +441,7 @@ export function HeroPosPreview() {
                       <button
                         type="button"
                         onClick={() => setEditingTableId(null)}
-                        className="p-1 rounded hover:bg-[#F7F8F5] text-[#656D5E]"
+                        className="p-1 rounded hover:bg-[#FFF8EC] text-[#656D5E]"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -458,7 +458,7 @@ export function HeroPosPreview() {
                             className={`p-2 rounded-lg border text-left transition-all ${
                               inCart
                                 ? 'bg-[#ECFCCB]/60 border-[#3F6212]'
-                                : 'bg-[#F7F8F5] border-[#E3E7DF] hover:border-[#BEF264]'
+                                : 'bg-[#FFF8EC] border-[#E3E7DF] hover:border-[#BEF264]'
                             }`}
                           >
                             <div className="text-[11px] font-semibold text-[#1A2E05] truncate">{item.name}</div>
@@ -481,7 +481,7 @@ export function HeroPosPreview() {
                           {draftItems.map((d) => (
                             <span
                               key={d.item.id}
-                              className="inline-flex items-center gap-1 text-[10px] bg-[#F7F8F5] border border-[#E3E7DF] px-2 py-0.5 rounded-full"
+                              className="inline-flex items-center gap-1 text-[10px] bg-[#FFF8EC] border border-[#E3E7DF] px-2 py-0.5 rounded-full"
                             >
                               <span>
                                 {d.qty}x {d.item.name}
@@ -589,7 +589,7 @@ export function HeroPosPreview() {
                   </div>
                 </div>
 
-                <div className="px-3 py-2 border-b border-[#E3E7DF] flex items-center justify-between text-[11px] bg-[#F7F8F5]">
+                <div className="px-3 py-2 border-b border-[#E3E7DF] flex items-center justify-between text-[11px] bg-[#FFF8EC]">
                   <span className="text-[#656D5E] font-medium">Total Pending:</span>
                   <span className="font-bold font-mono text-[#1A2E05]">₹{totalPending.toFixed(2)}</span>
                 </div>
@@ -635,7 +635,7 @@ export function HeroPosPreview() {
                             <button
                               type="button"
                               onClick={() => openTableMenu(t)}
-                              className="text-[10px] px-2 py-0.5 rounded border border-[#E3E7DF] hover:bg-[#F7F8F5] text-[#1A2E05] font-medium"
+                              className="text-[10px] px-2 py-0.5 rounded border border-[#E3E7DF] hover:bg-[#FFF8EC] text-[#1A2E05] font-medium"
                             >
                               + Add Items
                             </button>
@@ -655,7 +655,7 @@ export function HeroPosPreview() {
                 </div>
               </div>
 
-              <div className="p-2 border-t border-[#E3E7DF] text-[9px] text-center text-[#656D5E] bg-[#F7F8F5]">
+              <div className="p-2 border-t border-[#E3E7DF] text-[9px] text-center text-[#656D5E] bg-[#FFF8EC]">
                 Click any table or <strong>Settle Bill</strong> to test live POS
               </div>
             </div>

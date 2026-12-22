@@ -214,7 +214,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
         </div>
 
         {/* Modal Content / Preview */}
-        <div className="p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-[#F7F8F5]/50">
+        <div className="p-6 overflow-y-auto flex-1 flex flex-col items-center justify-center bg-[#FFF8EC]/50">
           {/* Printable Acrylic Table Tent Card */}
           <div className="w-64 bg-white rounded-2xl p-5 border-2 border-[#D9F99D] shadow-md text-center flex flex-col items-center">
             <div ref={printAreaRef} className="w-full">
@@ -283,7 +283,7 @@ export function TableQrModal({ table, settings, isOpen, onClose }: TableQrModalP
         </div>
 
         {/* Action Buttons */}
-        <div className="p-4 bg-[#F7F8F5] border-t border-[#E3E7DF] flex items-center justify-between gap-2">
+        <div className="p-4 bg-[#FFF8EC] border-t border-[#E3E7DF] flex items-center justify-between gap-2">
           <Button
             variant="outline"
             size="sm"

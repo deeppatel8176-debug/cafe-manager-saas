@@ -273,7 +273,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
             variant="secondary"
             size="sm"
             onClick={handlePrintBatchAll}
-            className="bg-white text-[#1A2E05] hover:bg-[#F7F8F5] font-bold text-xs shadow-md border-0 flex items-center gap-1.5 py-2.5 px-4"
+            className="bg-white text-[#1A2E05] hover:bg-[#FFF8EC] font-bold text-xs shadow-md border-0 flex items-center gap-1.5 py-2.5 px-4"
           >
             <Layers className="w-4 h-4 text-[#3F6212]" />
             Batch Print All Tables ({tables.length})
@@ -295,8 +295,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
                   key={tbl.id}
                   onClick={() => setSelectedTableId(tbl.id)}
                   className={`p-2.5 rounded-xl border text-left transition-all ${selectedTableId === tbl.id
-                      ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
-                      : 'border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-700'
+                      ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
+                      : 'border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-700'
                     }`}
                 >
                   <span className="font-mono font-bold text-xs block">{tbl.table_number}</span>
@@ -307,8 +307,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setSelectedTableId('custom')}
                 className={`p-2.5 rounded-xl border text-center transition-all ${selectedTableId === 'custom'
-                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30 font-bold'
-                    : 'border-dashed border-zinc-300 hover:bg-[#F7F8F5] text-[#656D5E]'
+                    ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] ring-2 ring-[#3F6212]/30 font-bold'
+                    : 'border-dashed border-zinc-300 hover:bg-[#FFF8EC] text-[#656D5E]'
                   }`}
               >
                 <span className="text-xs font-semibold block">+ Custom Table</span>
@@ -337,8 +337,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('standee')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'standee'
-                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
-                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                    ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                   }`}
               >
                 Acrylic Tent
@@ -348,8 +348,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('sticker')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'sticker'
-                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
-                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                    ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                   }`}
               >
                 Table Sticker
@@ -359,8 +359,8 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
               <button
                 onClick={() => setQrSize('thermal')}
                 className={`p-2 rounded-xl border text-xs font-semibold transition-all ${qrSize === 'thermal'
-                    ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
-                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                    ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] font-bold ring-1 ring-[#3F6212]/30'
+                    : 'border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
                   }`}
               >
                 Thermal Roll
@@ -406,7 +406,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
           </div>
 
           {/* 4. Live URL Pill */}
-          <div className="p-3 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] space-y-1.5">
+          <div className="p-3 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] space-y-1.5">
             <span className="text-[10px] font-bold text-[#1A2E05] uppercase tracking-wider block">
               QR Target Mobile URL
             </span>
@@ -435,7 +435,7 @@ export function TableQrGenerator({ tables, settings }: TableQrGeneratorProps) {
         </div>
 
         {/* Right Column: Live Standee Visual Preview (7 cols) */}
-        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-[#F7F8F5] rounded-2xl p-6 border border-[#E3E7DF]/80">
+        <div className="lg:col-span-7 flex flex-col items-center justify-center bg-[#FFF8EC] rounded-2xl p-6 border border-[#E3E7DF]/80">
           <div className="text-center mb-4">
             <span className="text-xs font-bold text-[#656D5E] uppercase tracking-wider">
               Live Preview: Table {activeTableNumber}

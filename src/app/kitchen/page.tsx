@@ -196,7 +196,7 @@ export default function KitchenPage() {
       ref={kdsRef}
       className={
         isFullscreen
-          ? 'fixed inset-0 z-50 bg-[#F7F8F5] overflow-y-auto p-4 sm:p-6 space-y-5 select-none'
+          ? 'fixed inset-0 z-50 bg-[#FFF8EC] overflow-y-auto p-4 sm:p-6 space-y-5 select-none'
           : 'p-3 sm:p-6 pb-20 md:pb-6 max-w-7xl mx-auto space-y-4 sm:space-y-6 select-none'
       }
     >
@@ -233,7 +233,7 @@ export default function KitchenPage() {
               isFullscreen
                 ? 'bg-zinc-900 text-white border-zinc-900 hover:bg-zinc-800'
                 : isPro
-                ? 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05] hover:bg-[#ECFCCB] shadow-2xs'
+                ? 'bg-[#FFF8EC] border-[#D9F99D] text-[#1A2E05] hover:bg-[#ECFCCB] shadow-2xs'
                 : 'bg-zinc-100 border-[#E3E7DF] text-[#656D5E] hover:bg-zinc-200/70'
             }`}
             title={isPro ? 'Toggle Full Screen KDS View' : 'Full Screen KDS is a PRO feature'}
@@ -261,7 +261,7 @@ export default function KitchenPage() {
             onClick={handleToggleSound}
             className={`px-3 py-2 rounded-lg border text-xs font-semibold flex items-center justify-center gap-1.5 whitespace-nowrap transition-colors cursor-pointer ${
               soundEnabled && isPro
-                ? 'bg-[#F7F8F5] border-[#E3E7DF] text-[#1A2E05] hover:bg-orange-100'
+                ? 'bg-[#FFF8EC] border-[#E3E7DF] text-[#1A2E05] hover:bg-orange-100'
                 : 'bg-zinc-100 border-[#E3E7DF] text-[#656D5E]'
             }`}
             title={isPro ? 'Click to test/toggle kitchen chime bell' : 'Chime sound is a PRO feature'}
@@ -377,7 +377,7 @@ export default function KitchenPage() {
                       ? 'bg-emerald-50 border-emerald-200'
                       : isNew
                       ? 'bg-orange-100 border-[#D9F99D]'
-                      : 'bg-[#F7F8F5]/70 border-[#E3E7DF]/70'
+                      : 'bg-[#FFF8EC]/70 border-[#E3E7DF]/70'
                   }`}
                 >
                   <div>
@@ -441,14 +441,14 @@ export default function KitchenPage() {
                   ))}
 
                   {order.notes && (
-                    <div className="pt-2 text-xs text-[#1A2E05] bg-[#F7F8F5] p-2 rounded-lg border border-[#E3E7DF]">
+                    <div className="pt-2 text-xs text-[#1A2E05] bg-[#FFF8EC] p-2 rounded-lg border border-[#E3E7DF]">
                       <b>Order Note:</b> {order.notes}
                     </div>
                   )}
                 </div>
 
                 {/* Ticket Controls */}
-                <div className="p-3 bg-[#F7F8F5] border-t border-[#E3E7DF] space-y-2">
+                <div className="p-3 bg-[#FFF8EC] border-t border-[#E3E7DF] space-y-2">
                   {isPending && (
                     <Button
                       variant="primary"

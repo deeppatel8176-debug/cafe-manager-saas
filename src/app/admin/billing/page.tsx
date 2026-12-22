@@ -116,7 +116,7 @@ export default function AdminBillingPage() {
           <button
             onClick={handleExportCsv}
             disabled={filteredPayments.length === 0}
-            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] disabled:opacity-50 text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
+            className="px-3.5 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] disabled:opacity-50 text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5 text-[#3F6212]" />
             <span>Export CSV</span>
@@ -208,7 +208,7 @@ export default function AdminBillingPage() {
             {planBreakdown.map((item) => (
               <div
                 key={item.planId}
-                className="rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] p-4 flex items-center justify-between"
+                className="rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] p-4 flex items-center justify-between"
               >
                 <div>
                   <p className="text-xs font-bold uppercase tracking-wider text-[#1A2E05]">
@@ -240,7 +240,7 @@ export default function AdminBillingPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search cafe, email, plan, or Razorpay ID..."
-              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
+              className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] focus:outline-none focus:ring-2 focus:ring-[#3F6212]/30 focus:border-[#BEF264]"
             />
           </div>
 
@@ -264,7 +264,7 @@ export default function AdminBillingPage() {
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-[#E3E7DF] bg-[#F7F8F5]/40 text-[11px] font-bold uppercase tracking-wider text-[#656D5E]">
+              <tr className="border-b border-[#E3E7DF] bg-[#FFF8EC]/40 text-[11px] font-bold uppercase tracking-wider text-[#656D5E]">
                 <th className="py-3 px-4">Date</th>
                 <th className="py-3 px-4">Cafe / Tenant</th>
                 <th className="py-3 px-4">Plan &amp; Cycle</th>
@@ -289,7 +289,7 @@ export default function AdminBillingPage() {
                 </tr>
               ) : (
                 filteredPayments.map((p) => (
-                  <tr key={p.id} className="hover:bg-[#F7F8F5]/30 transition-colors">
+                  <tr key={p.id} className="hover:bg-[#FFF8EC]/30 transition-colors">
                     <td className="py-3.5 px-4 whitespace-nowrap text-[#656D5E]">
                       <div className="font-semibold text-[#1A2E05]">
                         {new Date(p.paid_at || p.created_at).toLocaleDateString('en-IN', {
@@ -330,7 +330,7 @@ export default function AdminBillingPage() {
                           <XCircle className="w-3 h-3" /> Failed
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#F7F8F5] text-[#3F6212] border border-[#E3E7DF] text-[11px] font-bold">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#FFF8EC] text-[#3F6212] border border-[#E3E7DF] text-[11px] font-bold">
                           <Clock className="w-3 h-3" /> Pending
                         </span>
                       )}

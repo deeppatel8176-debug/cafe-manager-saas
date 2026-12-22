@@ -201,7 +201,7 @@ export function Sidebar() {
         {/* Brand Header */}
         <div className="p-4 border-b border-[#E3E7DF] flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-full bg-[#F7F8F5] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
+            <div className="h-10 w-10 rounded-full bg-[#FFF8EC] border border-[#E3E7DF] overflow-hidden flex items-center justify-center shrink-0">
               <img
                 src={settings.logo_url || '/logo.png'}
                 alt={settings.cafe_name || 'Cafe Logo'}
@@ -222,7 +222,7 @@ export function Sidebar() {
           {/* Close button on mobile drawer */}
           <button
             onClick={closeMobileSidebar}
-            className="md:hidden p-1.5 rounded-lg text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#F7F8F5] transition-colors"
+            className="md:hidden p-1.5 rounded-lg text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#FFF8EC] transition-colors"
             title="Close navigation"
           >
             <X className="w-5 h-5" />
@@ -231,7 +231,7 @@ export function Sidebar() {
 
       {/* Current Session / Role Pill */}
       <div className="px-3 pt-3 pb-2">
-        <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg p-2.5">
+        <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg p-2.5">
           <div className="flex items-center justify-between mb-1.5">
             <span className="text-[10px] font-semibold tracking-wider text-[#656D5E] uppercase">
               Current Session
@@ -279,8 +279,8 @@ export function Sidebar() {
                     ? 'bg-[#3F6212] text-white'
                     : 'bg-[#ECFCCB] text-[#3F6212] font-semibold'
                   : item.highlight
-                  ? 'bg-[#F7F8F5] text-[#3F6212] hover:bg-[#ECFCCB]/70 border border-[#E3E7DF]'
-                  : 'text-[#656D5E] hover:bg-[#F7F8F5] hover:text-[#1A2E05]'
+                  ? 'bg-[#FFF8EC] text-[#3F6212] hover:bg-[#ECFCCB]/70 border border-[#E3E7DF]'
+                  : 'text-[#656D5E] hover:bg-[#FFF8EC] hover:text-[#1A2E05]'
               )}
             >
               <div className="flex items-center gap-3">
@@ -300,7 +300,7 @@ export function Sidebar() {
                       'text-[9px] px-1.5 py-0.5 rounded font-mono border',
                       isActive && item.highlight
                         ? 'border-[#65A30D] bg-[#365314] text-[#ECFCCB]'
-                        : 'border-[#E3E7DF] bg-[#F7F8F5] text-[#656D5E]'
+                        : 'border-[#E3E7DF] bg-[#FFF8EC] text-[#656D5E]'
                     )}
                   >
                     {item.shortcut}
@@ -328,7 +328,7 @@ export function Sidebar() {
       </nav>
 
       {/* Footer Info & Sign Out */}
-      <div className="p-3 border-t border-[#E3E7DF] text-[11px] text-[#656D5E] flex flex-col gap-2 bg-[#F7F8F5]/60">
+      <div className="p-3 border-t border-[#E3E7DF] text-[11px] text-[#656D5E] flex flex-col gap-2 bg-[#FFF8EC]/60">
         <div className="flex items-center justify-end">
           <span className="flex items-center gap-1 text-emerald-600 font-medium">
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" /> Online

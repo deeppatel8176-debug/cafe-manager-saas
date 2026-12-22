@@ -450,7 +450,7 @@ export default function CustomerTableMenuPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F7F8F5] flex flex-col items-center justify-center p-6 text-center">
+      <div className="min-h-screen bg-[#FFF8EC] flex flex-col items-center justify-center p-6 text-center">
         <div className="h-16 w-16 rounded-full bg-[#F1F4EC] border border-[#D9F99D] flex items-center justify-center animate-pulse mb-4 shadow-sm">
           <img src={settings?.logo_url || '/logo.png'} alt="Logo" className="h-12 w-12 object-cover rounded-full" />
         </div>
@@ -462,7 +462,7 @@ export default function CustomerTableMenuPage() {
 
   if (qrError) {
     return (
-      <div className="min-h-screen bg-[#F7F8F5] flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
+      <div className="min-h-screen bg-[#FFF8EC] flex flex-col items-center justify-center p-6 text-center max-w-md mx-auto">
         <div className="bg-white border border-[#E3E7DF] rounded-2xl p-6 space-y-3 shadow-sm">
           <div className="w-12 h-12 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center mx-auto">
             <AlertCircle className="w-6 h-6 text-rose-600" />
@@ -481,7 +481,7 @@ export default function CustomerTableMenuPage() {
   // ---------------------------------------------------------------------------
   if (placedOrder) {
     return (
-      <div className="min-h-screen bg-[#F7F8F5] flex flex-col max-w-md mx-auto shadow-2xl pb-12">
+      <div className="min-h-screen bg-[#FFF8EC] flex flex-col max-w-md mx-auto shadow-2xl pb-12">
         {/* Top Header */}
         <div className="bg-gradient-to-b from-amber-600 to-amber-700 text-white p-6 text-center rounded-b-3xl shadow-lg relative">
           <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-3 backdrop-blur-sm border border-white/30 animate-bounce">
@@ -513,14 +513,14 @@ export default function CustomerTableMenuPage() {
                 <span className="text-[10px] text-zinc-400 uppercase font-bold tracking-wider">
                   Kitchen Ticket
                 </span>
-                <p className="text-sm font-bold text-[#3F6212] bg-[#F7F8F5] px-2 py-0.5 rounded border border-[#E3E7DF]">
+                <p className="text-sm font-bold text-[#3F6212] bg-[#FFF8EC] px-2 py-0.5 rounded border border-[#E3E7DF]">
                   {placedOrder.kot_number}
                 </p>
               </div>
             </div>
 
             {/* Live Progress Indicator */}
-            <div className="bg-[#F7F8F5] border border-[#E3E7DF]/80 rounded-xl p-3.5 flex items-center gap-3">
+            <div className="bg-[#FFF8EC] border border-[#E3E7DF]/80 rounded-xl p-3.5 flex items-center gap-3">
               <div className="h-9 w-9 rounded-full bg-[#3F6212] text-white flex items-center justify-center shrink-0">
                 <Clock className="w-5 h-5 animate-spin" />
               </div>
@@ -572,7 +572,7 @@ export default function CustomerTableMenuPage() {
                   variant="outline"
                   size="sm"
                   onClick={handleCallWaiter}
-                  className="w-full border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5] text-xs py-2.5 h-auto flex items-center justify-center gap-2"
+                  className="w-full border-[#D9F99D] text-[#1A2E05] hover:bg-[#FFF8EC] text-xs py-2.5 h-auto flex items-center justify-center gap-2"
                 >
                   <Bell className="w-4 h-4 text-[#3F6212]" />
                   {waiterCalled ? 'Staff Notified! Coming to your table' : 'Call Captain / Waiter'}
@@ -603,7 +603,7 @@ export default function CustomerTableMenuPage() {
   // MAIN SCREEN: CUSTOMER DIGITAL MENU
   // ---------------------------------------------------------------------------
   return (
-    <div className="min-h-screen bg-[#F7F8F5] flex flex-col max-w-md mx-auto shadow-2xl pb-24 relative select-none">
+    <div className="min-h-screen bg-[#FFF8EC] flex flex-col max-w-md mx-auto shadow-2xl pb-24 relative select-none">
       {/* Top Banner & Cafe Info */}
       <div className="bg-white border-b border-[#E3E7DF]/80 px-4 pt-4 pb-3 sticky top-0 z-30 shadow-xs">
         <div className="flex items-center justify-between mb-3">
@@ -640,7 +640,7 @@ export default function CustomerTableMenuPage() {
               </button>
             )}
 
-            <div className="bg-[#F7F8F5] border border-[#D9F99D]/80 rounded-xl px-2.5 py-1 text-right shadow-xs">
+            <div className="bg-[#FFF8EC] border border-[#D9F99D]/80 rounded-xl px-2.5 py-1 text-right shadow-xs">
               <span className="text-[9px] font-bold text-[#3F6212] uppercase tracking-wider block">
                 Dine-In Table
               </span>
@@ -660,7 +660,7 @@ export default function CustomerTableMenuPage() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search coffee, panini, shakes..."
-              className="w-full bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl pl-8 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
+              className="w-full bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl pl-8 pr-7 py-2 text-xs focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 transition-all"
             />
             {searchQuery && (
               <button
@@ -677,7 +677,7 @@ export default function CustomerTableMenuPage() {
             className={`px-2.5 py-2 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition-all shrink-0 ${
               vegOnly
                 ? 'bg-emerald-50 border-emerald-500 text-emerald-800 ring-2 ring-emerald-500/20'
-                : 'bg-white border-[#E3E7DF] text-[#656D5E] hover:bg-[#F7F8F5]'
+                : 'bg-white border-[#E3E7DF] text-[#656D5E] hover:bg-[#FFF8EC]'
             }`}
           >
             <span className="w-2.5 h-2.5 rounded-full bg-emerald-600" />
@@ -687,13 +687,13 @@ export default function CustomerTableMenuPage() {
       </div>
 
       {/* Sticky Category Pills */}
-      <div className="bg-[#F7F8F5] px-4 py-2.5 border-b border-[#E3E7DF]/60 sticky top-[108px] z-20 overflow-x-auto no-scrollbar flex items-center gap-1.5 backdrop-blur-md bg-opacity-90">
+      <div className="bg-[#FFF8EC] px-4 py-2.5 border-b border-[#E3E7DF]/60 sticky top-[108px] z-20 overflow-x-auto no-scrollbar flex items-center gap-1.5 backdrop-blur-md bg-opacity-90">
         <button
           onClick={() => setActiveCategory('all')}
           className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
             activeCategory === 'all'
               ? 'bg-[#3F6212] text-white shadow-sm'
-              : 'bg-white text-zinc-700 border border-[#E3E7DF]/60 hover:bg-[#F7F8F5]'
+              : 'bg-white text-zinc-700 border border-[#E3E7DF]/60 hover:bg-[#FFF8EC]'
           }`}
         >
           All Items ({menuItems.length})
@@ -706,7 +706,7 @@ export default function CustomerTableMenuPage() {
             className={`px-3 py-1.5 rounded-full text-xs font-bold whitespace-nowrap transition-all shrink-0 ${
               activeCategory === cat.id
                 ? 'bg-[#3F6212] text-white shadow-sm'
-                : 'bg-white text-zinc-700 border border-[#E3E7DF]/60 hover:bg-[#F7F8F5]'
+                : 'bg-white text-zinc-700 border border-[#E3E7DF]/60 hover:bg-[#FFF8EC]'
             }`}
           >
             {cat.name}
@@ -791,7 +791,7 @@ export default function CustomerTableMenuPage() {
                       ₹{Number(item.base_price || 0).toFixed(2)}
                     </span>
                     {hasOptions && (
-                      <span className="text-[10px] text-[#3F6212] bg-[#F7F8F5] px-1.5 py-0.2 rounded border border-[#E3E7DF] font-medium">
+                      <span className="text-[10px] text-[#3F6212] bg-[#FFF8EC] px-1.5 py-0.2 rounded border border-[#E3E7DF] font-medium">
                         Customisable
                       </span>
                     )}
@@ -801,7 +801,7 @@ export default function CustomerTableMenuPage() {
                 {/* Add / Quantity Button */}
                 <div className="flex flex-col items-center shrink-0">
                   {inCartQty > 0 && !hasOptions ? (
-                    <div className="flex items-center border border-amber-500 rounded-xl bg-[#F7F8F5] shadow-xs overflow-hidden">
+                    <div className="flex items-center border border-amber-500 rounded-xl bg-[#FFF8EC] shadow-xs overflow-hidden">
                       <button
                         onClick={() => {
                           const ci = cartItems.find((c) => c.menuItem.id === item.id);
@@ -824,7 +824,7 @@ export default function CustomerTableMenuPage() {
                   ) : (
                     <button
                       onClick={() => handleItemClick(item)}
-                      className="px-4 py-1.5 rounded-xl text-xs font-black text-[#3F6212] bg-[#F7F8F5] hover:bg-[#ECFCCB] border border-[#D9F99D] shadow-xs flex items-center gap-1 active:scale-95 transition-all"
+                      className="px-4 py-1.5 rounded-xl text-xs font-black text-[#3F6212] bg-[#FFF8EC] hover:bg-[#ECFCCB] border border-[#D9F99D] shadow-xs flex items-center gap-1 active:scale-95 transition-all"
                     >
                       <span>ADD</span>
                       <Plus className="w-3.5 h-3.5 text-[#3F6212]" />
@@ -904,8 +904,8 @@ export default function CustomerTableMenuPage() {
                         key={v.id}
                         className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${
                           selectedVariant?.id === v.id
-                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-1 ring-amber-500/30'
-                            : 'border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-700'
+                            ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] ring-1 ring-amber-500/30'
+                            : 'border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-700'
                         }`}
                       >
                         <div className="flex items-center gap-2">
@@ -939,8 +939,8 @@ export default function CustomerTableMenuPage() {
                           key={a.id}
                           className={`flex items-center justify-between p-2.5 rounded-xl border cursor-pointer transition-all ${
                             isChecked
-                              ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-1 ring-amber-500/30'
-                              : 'border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-700'
+                              ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] ring-1 ring-amber-500/30'
+                              : 'border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-700'
                           }`}
                         >
                           <div className="flex items-center gap-2">
@@ -981,7 +981,7 @@ export default function CustomerTableMenuPage() {
               </div>
             </div>
 
-            <div className="p-4 border-t border-[#E3E7DF] bg-[#F7F8F5] flex items-center justify-between">
+            <div className="p-4 border-t border-[#E3E7DF] bg-[#FFF8EC] flex items-center justify-between">
               <div>
                 <span className="text-[10px] text-zinc-400 uppercase font-bold block">Total</span>
                 <span className="text-base font-black text-[#1A2E05] font-mono">
@@ -1015,7 +1015,7 @@ export default function CustomerTableMenuPage() {
             <div className="p-4 border-b border-[#E3E7DF] flex items-center justify-between">
               <div>
                 <h3 className="font-black text-sm text-[#1A2E05]">Review Table Order</h3>
-                <span className="text-xs text-[#3F6212] font-semibold bg-[#F7F8F5] px-2 py-0.5 rounded border border-[#E3E7DF]">
+                <span className="text-xs text-[#3F6212] font-semibold bg-[#FFF8EC] px-2 py-0.5 rounded border border-[#E3E7DF]">
                   🍽️ Table {table?.table_number || 'Dine-In'}
                 </span>
               </div>
@@ -1037,7 +1037,7 @@ export default function CustomerTableMenuPage() {
               )}
 
               {/* Items List */}
-              <div className="bg-[#F7F8F5] rounded-2xl p-3 border border-[#E3E7DF]/80 divide-y divide-zinc-200/60">
+              <div className="bg-[#FFF8EC] rounded-2xl p-3 border border-[#E3E7DF]/80 divide-y divide-zinc-200/60">
                 {cartItems.map((ci) => (
                   <div key={ci.cartId} className="py-2.5 first:pt-0 last:pb-0 flex items-start justify-between">
                     <div className="pr-2">
@@ -1078,7 +1078,7 @@ export default function CustomerTableMenuPage() {
               </div>
 
               {/* Customer Contact Inputs */}
-              <div className="bg-[#F7F8F5] rounded-2xl p-3.5 border border-[#E3E7DF]/70 space-y-3">
+              <div className="bg-[#FFF8EC] rounded-2xl p-3.5 border border-[#E3E7DF]/70 space-y-3">
                 <span className="text-xs font-bold text-[#1A2E05] uppercase tracking-wider block">
                   Customer Details (For Bill & Updates)
                 </span>
@@ -1125,7 +1125,7 @@ export default function CustomerTableMenuPage() {
               </div>
 
               {/* Bill Breakdown */}
-              <div className="p-3 bg-[#F7F8F5] rounded-xl space-y-1.5 text-xs">
+              <div className="p-3 bg-[#FFF8EC] rounded-xl space-y-1.5 text-xs">
                 <div className="flex justify-between text-[#656D5E]">
                   <span>Subtotal:</span>
                   <span className="font-mono">₹{cartSubtotal.toFixed(2)}</span>

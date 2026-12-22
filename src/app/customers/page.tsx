@@ -249,7 +249,7 @@ export default function CustomersPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-3 border-b border-[#E3E7DF]/70">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-9 h-9 rounded-xl bg-[#F7F8F5]0 text-white flex items-center justify-center shadow-xs">
+            <div className="w-9 h-9 rounded-xl bg-[#FFF8EC]0 text-white flex items-center justify-center shadow-xs">
               <Users className="w-5 h-5" />
             </div>
             <div>
@@ -257,7 +257,7 @@ export default function CustomersPage() {
                 <h1 className="text-xl sm:text-2xl font-bold tracking-tight text-[#1A2E05]">
                   Customers & Loyalty CRM
                 </h1>
-                <Badge variant="outline" className="bg-[#F7F8F5] border-[#D9F99D] text-[#3F6212] font-bold px-2 py-0.5">
+                <Badge variant="outline" className="bg-[#FFF8EC] border-[#D9F99D] text-[#3F6212] font-bold px-2 py-0.5">
                   {overallStats.totalCustomers} Customers
                 </Badge>
               </div>
@@ -366,7 +366,7 @@ export default function CustomersPage() {
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder="Search by name, 10-digit mobile, email, address..."
-            className="pl-9 pr-8 text-xs h-9 bg-[#F7F8F5]/80 border-[#E3E7DF] focus:bg-white"
+            className="pl-9 pr-8 text-xs h-9 bg-[#FFF8EC]/80 border-[#E3E7DF] focus:bg-white"
           />
           {searchQuery && (
             <button
@@ -419,7 +419,7 @@ export default function CustomersPage() {
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="text-xs bg-[#F7F8F5] border border-zinc-300 rounded-md py-1 px-1.5 text-zinc-700 outline-none"
+              className="text-xs bg-[#FFF8EC] border border-zinc-300 rounded-md py-1 px-1.5 text-zinc-700 outline-none"
             >
               <option value="spent">Top Spend (₹)</option>
               <option value="orders">Most Orders</option>
@@ -457,7 +457,7 @@ export default function CustomersPage() {
           <div className="overflow-x-auto">
             <table className="w-full min-w-[720px] text-left border-collapse whitespace-nowrap">
               <thead>
-                <tr className="bg-[#F7F8F5] border-b border-[#E3E7DF] text-[11px] font-bold text-zinc-700 uppercase tracking-wider whitespace-nowrap">
+                <tr className="bg-[#FFF8EC] border-b border-[#E3E7DF] text-[11px] font-bold text-zinc-700 uppercase tracking-wider whitespace-nowrap">
                   <th className="py-3 px-4">Customer Details</th>
                   <th className="py-3 px-3">Contact</th>
                   <th className="py-3 px-3 text-center">Orders</th>
@@ -491,7 +491,7 @@ export default function CustomersPage() {
                   return (
                     <tr
                       key={cust.id}
-                      className="hover:bg-[#F7F8F5]/30 transition-colors group"
+                      className="hover:bg-[#FFF8EC]/30 transition-colors group"
                     >
                       {/* Name & Badge */}
                       <td className="py-3 px-4">
@@ -546,7 +546,7 @@ export default function CustomersPage() {
                           className={
                             totalOrders > 1
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300 font-bold'
-                              : 'bg-[#F7F8F5] text-[#656D5E] border-[#E3E7DF]'
+                              : 'bg-[#FFF8EC] text-[#656D5E] border-[#E3E7DF]'
                           }
                         >
                           {totalOrders} {totalOrders === 1 ? 'order' : 'orders'}
@@ -600,7 +600,7 @@ export default function CustomersPage() {
                           {/* Edit */}
                           <button
                             onClick={() => handleOpenEdit(cust)}
-                            className="p-1.5 rounded-lg text-[#3F6212] hover:bg-[#F7F8F5] hover:text-[#3F6212] transition-colors"
+                            className="p-1.5 rounded-lg text-[#3F6212] hover:bg-[#FFF8EC] hover:text-[#3F6212] transition-colors"
                             title="Edit Details"
                           >
                             <Edit2 className="w-4 h-4" />
@@ -629,7 +629,7 @@ export default function CustomersPage() {
       {isAddEditOpen && (
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl max-w-md w-full border border-[#E3E7DF] overflow-hidden">
-            <div className="flex items-center justify-between p-4 bg-[#F7F8F5] border-b border-[#E3E7DF]">
+            <div className="flex items-center justify-between p-4 bg-[#FFF8EC] border-b border-[#E3E7DF]">
               <div className="flex items-center gap-2">
                 <div className="w-8 h-8 rounded-lg bg-[#3F6212] text-white flex items-center justify-center">
                   <UserPlus className="w-4 h-4" />
@@ -767,7 +767,7 @@ export default function CustomersPage() {
         <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 animate-in fade-in duration-200">
           <div className="bg-white rounded-2xl shadow-2xl max-w-2xl w-full border border-[#E3E7DF] max-h-[85vh] flex flex-col overflow-hidden">
             {/* Header */}
-            <div className="flex items-center justify-between p-4 bg-[#F7F8F5]/80 border-b border-[#E3E7DF] shrink-0">
+            <div className="flex items-center justify-between p-4 bg-[#FFF8EC]/80 border-b border-[#E3E7DF] shrink-0">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-[#3F6212] text-white font-bold flex items-center justify-center text-sm shadow-xs">
                   {viewHistoryCustomer.name.slice(0, 2).toUpperCase()}
@@ -813,7 +813,7 @@ export default function CustomersPage() {
                 activeCustomerOrders.map((ord) => (
                   <div
                     key={ord.id}
-                    className="p-3 rounded-xl border border-[#E3E7DF] hover:border-[#D9F99D] bg-[#F7F8F5]/50 hover:bg-[#F7F8F5]/20 transition-all text-xs space-y-2"
+                    className="p-3 rounded-xl border border-[#E3E7DF] hover:border-[#D9F99D] bg-[#FFF8EC]/50 hover:bg-[#FFF8EC]/20 transition-all text-xs space-y-2"
                   >
                     <div className="flex items-center justify-between">
                       <div className="flex items-center gap-2">
@@ -823,7 +823,7 @@ export default function CustomersPage() {
                           className={
                             ord.payment_status === 'paid'
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                              : 'bg-[#F7F8F5] text-[#3F6212] border-[#D9F99D]'
+                              : 'bg-[#FFF8EC] text-[#3F6212] border-[#D9F99D]'
                           }
                         >
                           {ord.payment_status.toUpperCase()}
@@ -859,7 +859,7 @@ export default function CustomersPage() {
             </div>
 
             {/* Footer */}
-            <div className="p-3 bg-[#F7F8F5] border-t border-[#E3E7DF] flex justify-end">
+            <div className="p-3 bg-[#FFF8EC] border-t border-[#E3E7DF] flex justify-end">
               <Button
                 variant="outline"
                 size="sm"

@@ -140,7 +140,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleGoogleLogin}
           disabled={googleLoading || loading}
-          className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+          className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
         >
           {googleLoading ? (
             <Loader2 className="w-4 h-4 animate-spin text-[#656D5E]" />
@@ -190,7 +190,7 @@ export default function LoginPage() {
                 required
                 autoComplete="off"
                 placeholder="owner@mycafe.in"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />
             </div>
           </div>
@@ -213,7 +213,7 @@ export default function LoginPage() {
                 required
                 autoComplete="new-password"
                 placeholder="••••••••"
-                className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
+                className="w-full pl-10 pr-11 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC]/70 text-sm text-[#1A2E05] placeholder:text-zinc-400 focus:outline-none focus:bg-white focus:ring-2 focus:ring-[#7A242B]/15 focus:border-[#3F6212] transition-all"
               />
               <button
                 type="button"

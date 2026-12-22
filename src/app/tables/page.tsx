@@ -137,7 +137,7 @@ export default function TablesPage() {
   const statusStyles: Record<TableStatus, { bg: string; text: string; border: string }> = {
     available: { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200' },
     occupied: { bg: 'bg-rose-50', text: 'text-rose-800', border: 'border-rose-300' },
-    reserved: { bg: 'bg-[#F7F8F5]', text: 'text-[#3F6212]', border: 'border-[#D9F99D]' },
+    reserved: { bg: 'bg-[#FFF8EC]', text: 'text-[#3F6212]', border: 'border-[#D9F99D]' },
     cleaning: { bg: 'bg-blue-50', text: 'text-blue-800', border: 'border-blue-300' },
   };
 
@@ -160,7 +160,7 @@ export default function TablesPage() {
             className={
               activeView === 'qr'
                 ? 'bg-[#3F6212] text-white border-amber-600'
-                : 'border-[#D9F99D] text-[#1A2E05] hover:bg-[#F7F8F5]'
+                : 'border-[#D9F99D] text-[#1A2E05] hover:bg-[#FFF8EC]'
             }
           >
             <QrCode className="w-4 h-4 mr-1.5 text-[#3F6212]" />
@@ -196,8 +196,8 @@ export default function TablesPage() {
       {maxTables > 0 && (
         <div className={`p-3.5 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs ${
           tableLimitReached
-            ? 'bg-[#F7F8F5] border-[#D9F99D] text-[#1A2E05]'
-            : 'bg-[#F7F8F5] border-[#E3E7DF] text-zinc-700'
+            ? 'bg-[#FFF8EC] border-[#D9F99D] text-[#1A2E05]'
+            : 'bg-[#FFF8EC] border-[#E3E7DF] text-zinc-700'
         }`}>
           <div className="flex items-center gap-2.5">
             <span className={`w-2 h-2 rounded-full shrink-0 ${tableLimitReached ? 'bg-[#3F6212] animate-pulse' : 'bg-emerald-500'}`} />
@@ -333,14 +333,14 @@ export default function TablesPage() {
                         <div className="flex items-center gap-1 shrink-0">
                           <button
                             onClick={() => setSelectedQrTable(tbl)}
-                            className="p-1 rounded-md text-[#3F6212] bg-[#F7F8F5] hover:bg-[#ECFCCB] border border-[#E3E7DF] transition-colors"
+                            className="p-1 rounded-md text-[#3F6212] bg-[#FFF8EC] hover:bg-[#ECFCCB] border border-[#E3E7DF] transition-colors"
                             title="View / Print Table QR Code"
                           >
                             <QrCode className="w-3.5 h-3.5" />
                           </button>
                           <button
                             onClick={() => handleOpenEdit(tbl)}
-                            className="p-1 rounded-md text-[#656D5E] hover:text-[#3F6212] hover:bg-[#F7F8F5] border border-[#E3E7DF] hover:border-[#E3E7DF] transition-colors"
+                            className="p-1 rounded-md text-[#656D5E] hover:text-[#3F6212] hover:bg-[#FFF8EC] border border-[#E3E7DF] hover:border-[#E3E7DF] transition-colors"
                             title={`Edit Table ${tbl.table_number}`}
                           >
                             <Edit2 className="w-3.5 h-3.5" />
@@ -349,7 +349,7 @@ export default function TablesPage() {
                       </div>
 
                       {activeOrder ? (
-                        <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs space-y-1">
+                        <div className="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] text-xs space-y-1">
                           <div className="flex justify-between font-bold text-[#1A2E05]">
                             <span>{activeOrder.order_number}</span>
                             <span>{formatCurrency(activeOrder.total_amount)}</span>
@@ -359,7 +359,7 @@ export default function TablesPage() {
                           </p>
                         </div>
                       ) : (
-                        <div className="p-2.5 rounded-xl bg-[#F7F8F5] border border-[#E3E7DF] text-xs text-zinc-400 text-center">
+                        <div className="p-2.5 rounded-xl bg-[#FFF8EC] border border-[#E3E7DF] text-xs text-zinc-400 text-center">
                           No active bill
                         </div>
                       )}
@@ -370,7 +370,7 @@ export default function TablesPage() {
                       <select
                         value={tbl.status}
                         onChange={(e) => setTableStatus(tbl.id, e.target.value as TableStatus)}
-                        className="text-xs bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#3F6212] cursor-pointer flex-1 min-w-0 w-full"
+                        className="text-xs bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg px-2 py-1.5 text-zinc-800 focus:outline-none focus:ring-1 focus:ring-[#3F6212] cursor-pointer flex-1 min-w-0 w-full"
                       >
                         <option value="available">Mark Available</option>
                         <option value="occupied">Mark Occupied</option>
@@ -415,7 +415,7 @@ export default function TablesPage() {
 
             {/* Check if table has active order */}
             {tableToDelete.current_order_id && (
-              <div className="p-3 bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl text-xs text-[#3F6212] space-y-1">
+              <div className="p-3 bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl text-xs text-[#3F6212] space-y-1">
                 <p className="font-bold flex items-center gap-1 text-[#1A2E05]">
                   <AlertTriangle className="w-4 h-4 text-[#3F6212] shrink-0" />
                   <span>Warning: Active Order Attached</span>
@@ -575,7 +575,7 @@ export default function TablesPage() {
               )}
 
               {tableLimitReached && !addError && (
-                <div className="p-2.5 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
+                <div className="p-2.5 bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg text-[#1A2E05] text-xs flex items-start gap-2">
                   <Lock className="w-4 h-4 text-[#3F6212] shrink-0 mt-0.5" />
                   <div>
                     <p className="font-semibold capitalize">{planName} Plan Limit Reached</p>

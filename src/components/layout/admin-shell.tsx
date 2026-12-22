@@ -38,14 +38,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   ];
 
   return (
-    <div className="flex flex-col md:flex-row min-h-screen w-full bg-[#F7F8F5] text-[#1A2E05]">
+    <div className="flex flex-col md:flex-row min-h-screen w-full bg-[#FFF8EC] text-[#1A2E05]">
       {/* Mobile Top Header */}
       <header className="md:hidden sticky top-0 z-30 h-14 bg-white border-b border-[#E3E7DF] px-4 flex items-center justify-between shrink-0">
         <div className="flex items-center gap-2.5">
           <button
             type="button"
             onClick={() => setMobileMenuOpen(true)}
-            className="p-2 -ml-2 rounded-lg text-[#4D5547] hover:bg-[#F7F8F5] hover:text-[#1A2E05]"
+            className="p-2 -ml-2 rounded-lg text-[#4D5547] hover:bg-[#FFF8EC] hover:text-[#1A2E05]"
             aria-label="Open Admin Menu"
           >
             <Menu className="w-5 h-5" />
@@ -98,7 +98,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             <button
               type="button"
               onClick={() => setMobileMenuOpen(false)}
-              className="md:hidden p-1.5 rounded-lg text-[#656D5E] hover:bg-[#F7F8F5]"
+              className="md:hidden p-1.5 rounded-lg text-[#656D5E] hover:bg-[#FFF8EC]"
               aria-label="Close Admin Menu"
             >
               <X className="w-5 h-5" />
@@ -118,7 +118,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-colors ${
                     active
                       ? 'bg-[#ECFCCB] text-[#3F6212] font-semibold'
-                      : 'text-[#656D5E] hover:bg-[#F7F8F5] hover:text-[#1A2E05]'
+                      : 'text-[#656D5E] hover:bg-[#FFF8EC] hover:text-[#1A2E05]'
                   }`}
                 >
                   <Icon className="w-4 h-4 text-[#3F6212] shrink-0" />
@@ -160,7 +160,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <main className="flex-1 min-w-0 overflow-y-auto bg-[#F7F8F5] p-4 sm:p-6 lg:p-8">
+      <main className="flex-1 min-w-0 overflow-y-auto bg-[#FFF8EC] p-4 sm:p-6 lg:p-8">
         <div className="max-w-7xl mx-auto">{children}</div>
       </main>
     </div>

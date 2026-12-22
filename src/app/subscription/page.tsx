@@ -273,7 +273,7 @@ export default function SubscriptionPage() {
 
       {/* Onboarding Banner for Unsubscribed / Paused Accounts */}
       {isPaywall && (
-        <div className="p-4 rounded-2xl bg-[#F7F8F5] border-2 border-[#BEF264] text-[#1A2E05] flex items-center gap-3 shadow-sm">
+        <div className="p-4 rounded-2xl bg-[#FFF8EC] border-2 border-[#BEF264] text-[#1A2E05] flex items-center gap-3 shadow-sm">
           <Crown className="w-5 h-5 text-[#3F6212] shrink-0" />
           <div className="text-xs">
             <p className="font-extrabold text-sm">Complete Your Subscription to Unlock Dashboard</p>
@@ -394,7 +394,7 @@ export default function SubscriptionPage() {
                 </div>
                 <CardDescription className="text-xs">{plan.description}</CardDescription>
 
-                <div className="mt-3 p-3.5 rounded-2xl bg-[#F7F8F5] border border-[#E3E7DF]/70">
+                <div className="mt-3 p-3.5 rounded-2xl bg-[#FFF8EC] border border-[#E3E7DF]/70">
                   <div className="flex items-baseline gap-1">
                     <span className="text-3xl font-black text-[#1A2E05]">
                       ₹{(billingCycle === 'yearly' ? yearlyRate : monthly).toLocaleString('en-IN')}

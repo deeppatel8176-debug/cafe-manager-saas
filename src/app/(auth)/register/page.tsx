@@ -159,7 +159,7 @@ export default function RegisterPage() {
               type="button"
               onClick={handleGoogleSignUp}
               disabled={googleLoading || loading}
-              className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
+              className="w-full py-2.5 px-4 rounded-xl border border-[#E3E7DF] bg-white hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold flex items-center justify-center gap-2.5 transition-all shadow-2xs cursor-pointer disabled:opacity-60"
             >
               {googleLoading ? (
                 <Loader2 className="w-4 h-4 animate-spin text-[#656D5E]" />
@@ -209,7 +209,7 @@ export default function RegisterPage() {
           ) : null}
 
           {selectedPlan === 'enterprise' && (
-            <div className="bg-[#F7F8F5] border border-[#E3E7DF] rounded-xl px-4 py-2.5 text-xs text-[#1A2E05] font-semibold flex items-center justify-between">
+            <div className="bg-[#FFF8EC] border border-[#E3E7DF] rounded-xl px-4 py-2.5 text-xs text-[#1A2E05] font-semibold flex items-center justify-between">
               <span>Selected Plan: Multi-Outlet Chain</span>
               <span className="bg-[#365314] text-white px-2 py-0.5 rounded-full text-[10px]">Up to 4 Outlets</span>
             </div>
@@ -232,7 +232,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="The Artisan Roastery"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -246,7 +246,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="Owner Name"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -263,7 +263,7 @@ export default function RegisterPage() {
                   type="tel"
                   required
                   placeholder="+91 9999999999"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function RegisterPage() {
                   type="text"
                   required
                   placeholder="owner@mycafe.in"
-                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>
@@ -295,7 +295,7 @@ export default function RegisterPage() {
                   required
                   minLength={6}
                   placeholder="Min 6 chars"
-                  className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-9 pr-9 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
                 <button
                   type="button"
@@ -316,7 +316,7 @@ export default function RegisterPage() {
                   type="password"
                   required
                   placeholder="Repeat"
-                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#F7F8F5] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
+                  className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-[#E3E7DF] bg-[#FFF8EC] text-sm focus:outline-none focus:ring-2 focus:ring-[#3F6212] focus:border-transparent"
                 />
               </div>
             </div>

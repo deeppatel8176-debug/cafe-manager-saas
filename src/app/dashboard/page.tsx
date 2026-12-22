@@ -262,7 +262,7 @@ export default function DashboardPage() {
               className={`flex-1 sm:flex-initial whitespace-nowrap px-2.5 sm:px-3 py-1.5 text-[11px] sm:text-xs font-semibold rounded-lg transition-all ${
                 filter === item.key
                   ? 'bg-[#3F6212] text-white shadow-sm'
-                  : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#F7F8F5]'
+                  : 'text-[#656D5E] hover:text-[#1A2E05] hover:bg-[#FFF8EC]'
               }`}
             >
               {item.label}
@@ -468,7 +468,7 @@ export default function DashboardPage() {
               metrics.bestSellers.map((item, idx) => (
                 <div
                   key={item.name}
-                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#F7F8F5] border border-[#E3E7DF]"
+                  className="flex items-center justify-between p-2.5 rounded-lg bg-[#FFF8EC] border border-[#E3E7DF]"
                 >
                   <div className="flex items-center gap-3">
                     <span className="w-6 h-6 rounded-md bg-[#ECFCCB] text-[#1A2E05] font-bold text-xs flex items-center justify-center">
@@ -521,7 +521,7 @@ export default function DashboardPage() {
               </thead>
               <tbody className="divide-y divide-zinc-100">
                 {orders.slice(0, 5).map((order) => (
-                  <tr key={order.id} className="hover:bg-[#F7F8F5]/70 transition-colors whitespace-nowrap">
+                  <tr key={order.id} className="hover:bg-[#FFF8EC]/70 transition-colors whitespace-nowrap">
                     <td className="py-3 px-3 font-mono font-semibold text-[#1A2E05]">
                       {order.order_number}
                     </td>
@@ -604,7 +604,7 @@ export default function DashboardPage() {
                     key={b.id}
                     className={`p-3.5 rounded-xl border text-xs space-y-1.5 ${
                       b.id === currentTenantId
-                        ? 'border-[#3F6212] bg-[#F7F8F5]'
+                        ? 'border-[#3F6212] bg-[#FFF8EC]'
                         : 'border-[#E3E7DF] bg-white'
                     }`}
                   >

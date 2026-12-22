@@ -338,7 +338,7 @@ export function ThermalInvoiceModal({
         </button>
 
         {/* Left Side: Payment Settlement Controls */}
-        <div className="p-4 sm:p-6 bg-[#F7F8F5] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E3E7DF] overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
+        <div className="p-4 sm:p-6 bg-[#FFF8EC] flex flex-col justify-between border-b md:border-b-0 md:border-r border-[#E3E7DF] overflow-y-auto max-h-[60vh] md:max-h-[90vh]">
           <div>
             <div className="flex items-center justify-between pb-3 border-b border-[#E3E7DF]">
               <h2 className="text-base font-bold text-[#1A2E05]">Order Payment Settlement</h2>
@@ -428,7 +428,7 @@ export function ThermalInvoiceModal({
 
             {/* ── Loyalty Points Block (Pro feature) ── */}
             {loyaltyEnabled && !isSettled && (
-              <div className="p-3 bg-[#F7F8F5] rounded-xl border border-[#E3E7DF] space-y-2 mb-3">
+              <div className="p-3 bg-[#FFF8EC] rounded-xl border border-[#E3E7DF] space-y-2 mb-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-1.5 text-xs font-bold text-[#1A2E05]">
                     <Gift className="w-3.5 h-3.5 text-[#3F6212]" />
@@ -530,7 +530,7 @@ export function ThermalInvoiceModal({
                       onClick={() => setSelectedMethod(m.id as any)}
                       className={`flex items-center gap-2 p-2 rounded-lg border text-xs font-semibold transition-all ${
                         active
-                          ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
+                          ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05] ring-2 ring-[#3F6212]/30'
                           : 'border-[#E3E7DF] bg-white text-zinc-700 hover:bg-zinc-100'
                       }`}
                     >
@@ -570,7 +570,7 @@ export function ThermalInvoiceModal({
           <div className="space-y-2 pt-3 border-t border-[#E3E7DF]">
             {/* Loyalty discount summary */}
             {!isSettled && loyaltyEnabled && redeemPoints && pointsDiscount > 0 && (
-              <div className="p-2 bg-[#F7F8F5] border border-[#E3E7DF] rounded-lg text-xs text-[#1A2E05] flex items-center justify-between font-semibold">
+              <div className="p-2 bg-[#FFF8EC] border border-[#E3E7DF] rounded-lg text-xs text-[#1A2E05] flex items-center justify-between font-semibold">
                 <span className="flex items-center gap-1"><Gift className="w-3.5 h-3.5" /> Loyalty Discount</span>
                 <span>−{formatCurrency(pointsDiscount)} → Pay <strong>{formatCurrency(finalAmount)}</strong></span>
               </div>
@@ -615,7 +615,7 @@ export function ThermalInvoiceModal({
                 size="md"
                 onClick={handleDownloadPdf}
                 disabled={isGeneratingPdf}
-                className="text-xs px-2 border-[#D9F99D] bg-[#F7F8F5] text-[#1A2E05] hover:bg-[#ECFCCB] font-semibold"
+                className="text-xs px-2 border-[#D9F99D] bg-[#FFF8EC] text-[#1A2E05] hover:bg-[#ECFCCB] font-semibold"
                 title="Download 80mm GST Invoice PDF"
               >
                 <Download className="w-3.5 h-3.5 mr-1 text-[#3F6212]" />

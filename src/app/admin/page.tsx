@@ -35,7 +35,7 @@ export default async function AdminDashboardPage() {
         <div className="flex items-center gap-3">
           <Link
             href="/admin/pricing"
-            className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#F7F8F5] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5"
+            className="px-4 py-2.5 rounded-xl bg-white border border-[#E3E7DF] hover:bg-[#FFF8EC] text-zinc-800 text-xs font-bold shadow-2xs transition-all flex items-center gap-1.5"
           >
             <CreditCard className="w-3.5 h-3.5 text-[#3F6212]" />
             <span>Manage Pricing</span>
@@ -138,7 +138,7 @@ export default async function AdminDashboardPage() {
 
       {/* Recent Tenants Table */}
       <div className="rounded-2xl border border-[#E3E7DF] bg-white overflow-hidden shadow-xs">
-        <div className="p-5 border-b border-[#E3E7DF] flex items-center justify-between bg-[#F7F8F5]/50">
+        <div className="p-5 border-b border-[#E3E7DF] flex items-center justify-between bg-[#FFF8EC]/50">
           <div>
             <h2 className="text-sm font-bold text-[#1A2E05]">Registered Cafe Tenants</h2>
             <p className="text-xs text-[#656D5E]">Live cafe instances running in cloud database</p>
@@ -154,7 +154,7 @@ export default async function AdminDashboardPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F5] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
+            <thead className="bg-[#FFF8EC] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
               <tr>
                 <th className="py-3 px-4">Cafe / Outlet</th>
                 <th className="py-3 px-4">Owner Contact</th>
@@ -179,7 +179,7 @@ export default async function AdminDashboardPage() {
                   const isExpired = expiryDate ? expiryDate.getTime() < Date.now() : false;
 
                   return (
-                    <tr key={t.id} className="hover:bg-[#F7F8F5]/40 transition-colors">
+                    <tr key={t.id} className="hover:bg-[#FFF8EC]/40 transition-colors">
                       <td className="py-3.5 px-4">
                         <div className="font-bold text-[#1A2E05]">{t.name}</div>
                         <div className="text-[11px] text-[#656D5E] font-mono">slug: /{t.slug}</div>
@@ -284,7 +284,7 @@ export default async function AdminDashboardPage() {
 
       {/* Contact Form Inquiries */}
       <div className="rounded-2xl border border-[#E3E7DF] bg-white overflow-hidden shadow-xs">
-        <div className="p-5 border-b border-[#E3E7DF] flex items-center justify-between bg-[#F7F8F5]/50">
+        <div className="p-5 border-b border-[#E3E7DF] flex items-center justify-between bg-[#FFF8EC]/50">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-[#ECFCCB] text-[#1A2E05] flex items-center justify-center">
               <MessageSquare className="w-4 h-4" />
@@ -309,7 +309,7 @@ export default async function AdminDashboardPage() {
 
         <div className="overflow-x-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-[#F7F8F5] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
+            <thead className="bg-[#FFF8EC] text-[#656D5E] uppercase tracking-wider text-[10px] font-bold border-b border-[#E3E7DF]">
               <tr>
                 <th className="py-3 px-4">Name &amp; Cafe</th>
                 <th className="py-3 px-4">Email / Phone</th>
@@ -329,7 +329,7 @@ export default async function AdminDashboardPage() {
                   const isEmail = inq.contact.includes('@');
                   const dt = new Date(inq.created_at);
                   return (
-                    <tr key={inq.id} className="hover:bg-[#F7F8F5]/40 transition-colors align-top">
+                    <tr key={inq.id} className="hover:bg-[#FFF8EC]/40 transition-colors align-top">
                       <td className="py-3.5 px-4 whitespace-nowrap">
                         <div className="font-bold text-[#1A2E05]">{inq.name}</div>
                         {inq.cafe_name ? (

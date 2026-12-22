@@ -304,7 +304,7 @@ export function TableMenuModal({
         </div>
 
         {/* Mobile View Tab Switcher (Visible on < lg screens) */}
-        <div className="lg:hidden flex bg-[#F7F8F5] border-b border-[#E3E7DF] p-1 gap-1 shrink-0">
+        <div className="lg:hidden flex bg-[#FFF8EC] border-b border-[#E3E7DF] p-1 gap-1 shrink-0">
           <button
             onClick={() => setMobileTab('menu')}
             className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all ${
@@ -330,7 +330,7 @@ export function TableMenuModal({
         {/* =========================================================================
             MODAL BODY: 2-Column Layout (Left: Search + Menu | Right: Cart + Bill)
         ========================================================================= */}
-        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#F7F8F5]">
+        <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-[#FFF8EC]">
           {/* -----------------------------------------------------------------------
               LEFT SECTION: SEARCH BAR, CATEGORY TABS & MENU ITEMS GRID
           ----------------------------------------------------------------------- */}
@@ -348,7 +348,7 @@ export function TableMenuModal({
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Search coffee, panini, pizza, burger, mojito... (Type to filter)"
-                  className="pl-10 pr-9 h-10 bg-[#F7F8F5] border-[#E3E7DF] text-xs rounded-xl focus:bg-white focus:border-[#3F6212] font-medium"
+                  className="pl-10 pr-9 h-10 bg-[#FFF8EC] border-[#E3E7DF] text-xs rounded-xl focus:bg-white focus:border-[#3F6212] font-medium"
                 />
                 {searchQuery && (
                   <button
@@ -360,7 +360,7 @@ export function TableMenuModal({
                 )}
               </div>
 
-              <span className="text-xs font-bold text-[#1A2E05] bg-[#F7F8F5] border border-[#E3E7DF] px-2.5 py-2 rounded-xl hidden sm:inline-block shrink-0">
+              <span className="text-xs font-bold text-[#1A2E05] bg-[#FFF8EC] border border-[#E3E7DF] px-2.5 py-2 rounded-xl hidden sm:inline-block shrink-0">
                 {filteredItems.length} Available
               </span>
             </div>
@@ -417,7 +417,7 @@ export function TableMenuModal({
                         key={item.id}
                         onClick={() => handleItemClick(item)}
                         className={`group relative flex flex-col justify-between p-3 rounded-xl border bg-white transition-all cursor-pointer shadow-2xs hover:border-[#BEF264] hover:shadow-md hover:-translate-y-0.5 active:scale-98 ${
-                          inCartCount > 0 ? 'border-[#3F6212] bg-[#F7F8F5]/40 ring-1 ring-[#4D7C0F]' : 'border-[#E3E7DF]'
+                          inCartCount > 0 ? 'border-[#3F6212] bg-[#FFF8EC]/40 ring-1 ring-[#4D7C0F]' : 'border-[#E3E7DF]'
                         }`}
                       >
                         {/* Top: Veg dot & Price */}
@@ -501,7 +501,7 @@ export function TableMenuModal({
             }`}
           >
             {/* Dock Header */}
-            <div className="p-3 bg-[#F7F8F5]/80 border-b border-[#E3E7DF] flex items-center justify-between shrink-0">
+            <div className="p-3 bg-[#FFF8EC]/80 border-b border-[#E3E7DF] flex items-center justify-between shrink-0">
               <div>
                 <h4 className="font-bold text-xs text-[#1A2E05] flex items-center gap-1.5">
                   <Receipt className="w-4 h-4 text-[#3F6212]" />
@@ -526,7 +526,7 @@ export function TableMenuModal({
             <div className="flex-1 overflow-y-auto p-3 space-y-3">
               {/* ALREADY ORDERED ITEMS (If table was already running KOT) */}
               {existingOrder && existingOrder.items && existingOrder.items.length > 0 && (
-                <div className="bg-[#F7F8F5]/90 rounded-xl border border-[#E3E7DF] p-2.5 space-y-1.5 shadow-2xs">
+                <div className="bg-[#FFF8EC]/90 rounded-xl border border-[#E3E7DF] p-2.5 space-y-1.5 shadow-2xs">
                   <div className="flex items-center justify-between font-black text-xs text-[#1A2E05] pb-1 border-b border-[#E3E7DF]">
                     <span className="flex items-center gap-1 text-emerald-700">
                       <Check className="w-3.5 h-3.5" />
@@ -640,7 +640,7 @@ export function TableMenuModal({
             </div>
 
             {/* FINANCIAL SUMMARY & BILL SETTLEMENT ACTIONS */}
-            <div className="p-3 bg-[#F7F8F5] border-t border-[#E3E7DF] space-y-2 shrink-0">
+            <div className="p-3 bg-[#FFF8EC] border-t border-[#E3E7DF] space-y-2 shrink-0">
               {/* Financial Calculation */}
               <div className="space-y-1 text-xs">
                 {existingOrder && (
@@ -736,7 +736,7 @@ export function TableMenuModal({
                       onClick={() => setSelectedVariant(v)}
                       className={`p-2 rounded-lg border text-xs font-semibold flex items-center justify-between ${
                         selectedVariant?.id === v.id
-                          ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05]'
+                          ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05]'
                           : 'border-[#E3E7DF] text-zinc-700'
                       }`}
                     >
@@ -767,7 +767,7 @@ export function TableMenuModal({
                         }}
                         className={`p-2 rounded-lg border text-xs flex items-center justify-between cursor-pointer ${
                           isChecked
-                            ? 'border-amber-600 bg-[#F7F8F5] text-[#1A2E05]'
+                            ? 'border-amber-600 bg-[#FFF8EC] text-[#1A2E05]'
                             : 'border-[#E3E7DF] text-zinc-700'
                         }`}
                       >
@@ -817,7 +817,7 @@ export function TableMenuModal({
               <p className="text-xs text-[#656D5E] mt-1">
                 Send <b>{cartItems.reduce((s, i) => s + i.quantity, 0)} items</b> for <b>Table {table.table_number}</b>?
               </p>
-              <div className="text-[11px] text-[#1A2E05] bg-[#F7F8F5] rounded-lg p-2.5 mt-2.5 text-left space-y-1">
+              <div className="text-[11px] text-[#1A2E05] bg-[#FFF8EC] rounded-lg p-2.5 mt-2.5 text-left space-y-1">
                 <p className="font-semibold flex items-center gap-1.5">
                   <span>☕</span>
                   <span>Barista &amp; Drinks &rarr; Cashier Bar KOT</span>

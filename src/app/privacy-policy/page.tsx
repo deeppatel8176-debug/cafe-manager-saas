@@ -9,8 +9,8 @@ export default async function PrivacyPolicyPage() {
   const contact = await getPlatformContactInfo();
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] text-[#1A2E05]">
-      <header className="border-b border-[#E3E7DF] bg-[#F7F8F5]/90 backdrop-blur-md sticky top-0 z-20">
+    <div className="min-h-screen bg-[#FFF8EC] text-[#1A2E05]">
+      <header className="border-b border-[#E3E7DF] bg-[#FFF8EC]/90 backdrop-blur-md sticky top-0 z-20">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-4 flex items-center justify-between">
           <Link
             href="/"

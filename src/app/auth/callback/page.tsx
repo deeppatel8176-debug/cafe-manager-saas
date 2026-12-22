@@ -80,7 +80,7 @@ export default function AuthCallbackPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#F7F8F5] flex items-center justify-center p-4">
+    <div className="min-h-screen bg-[#FFF8EC] flex items-center justify-center p-4">
       <div className="bg-white rounded-3xl shadow-xl border border-[#E3E7DF]/70 p-8 max-w-sm w-full text-center space-y-4">
         {error ? (
           <>
@@ -92,7 +92,7 @@ export default function AuthCallbackPage() {
             <div className="flex gap-2 pt-2">
               <Link
                 href="/login"
-                className="flex-1 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-[#F7F8F5]"
+                className="flex-1 py-2.5 rounded-xl border border-zinc-300 text-xs font-bold text-zinc-700 hover:bg-[#FFF8EC]"
               >
                 Back to Login
               </Link>
